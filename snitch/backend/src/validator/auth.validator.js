@@ -25,6 +25,9 @@ export const validateRegisterUser = [
     .withMessage("Full-Name is Required")
     .isLength({ min: 3 })
     .withMessage("Full-Name must be at least 3 Characters long"),
+  body("isSeller")
+    .isBoolean()
+    .withMessage("isSeller must be a boolean value"),
 
   validationRequset,
 ];
