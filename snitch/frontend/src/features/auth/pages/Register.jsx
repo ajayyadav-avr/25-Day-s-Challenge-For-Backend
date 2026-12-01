@@ -314,7 +314,19 @@ const Register = () => {
                   Register as Seller
                 </span>
               </label>
-
+              <a
+                href="/api/auth/google"
+                className="transition-colors duration-200"
+                style={{
+                  color: "#7A6E63",
+                  textDecoration: "underline",
+                  textUnderlineOffset: "3px",
+                }}
+                onMouseEnter={(e) => (e.target.style.color = "#C9A96E")}
+                onMouseLeave={(e) => (e.target.style.color = "#7A6E63")}
+              >
+                continue with google
+              </a>
               {/* Sign Up Button */}
               <button
                 type="submit"
