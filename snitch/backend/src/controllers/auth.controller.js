@@ -1,4 +1,4 @@
-import userModel from "../models/user.model";
+import userModel from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
 
@@ -26,13 +26,13 @@ async function sendTokenResponse(user, res, message) {
       role: user.role,
     },
   });
-}
+};
 
 export const register = async (req, res) => {
   const { email, contact, password, fullName, isSeller } = req.body;
 
   try {
-    const existingUser = await userModel.email({
+    const existingUser = await userModel.findOne({
       $or: [{ email }, { contact }],
     });
 
@@ -47,13 +47,67 @@ export const register = async (req, res) => {
       contact,
       password,
       fullName,
-      role : isSeller ? "Seller" : "buyer"
+      role: isSeller ? "seller" : "buyer",
     });
 
     await sendTokenResponse(user, res, "User Register Successfully");
-    
   } catch (error) {
     console.log(error);
     return res.status(500).json({ message: "Server error" });
   }
+};
+
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+  const user = await userModel.findOne({ email });
+
+  if (!user || !(await user.comparePassword(password))) {
+    return res
+      .status(401)
+      .json({ success: false, message: "Invalid email or password" });
+  }
+
+  return sendTokenResponse(user, res, "Login successful");
+};
+
+export const getMe = async (req, res) => {
+  const token = req.cookies?.token;
+
+  if (!token) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(token, config.JWT_Secret_Key);
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    throw error;
+  }
+
+  if (typeof payload !== "object" || typeof payload.id !== "string") {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  const user = await userModel
+    .findById(payload.id)
+    .select("email contact fullName role");
+
+  if (!user) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  return res.status(200).json({
+    success: true,
+    user: {
+      id: user._id,
+      email: user.email,
+      contact: user.contact,
+      fullName: user.fullName,
+      role: user.role,
+    },
+  });
 };
