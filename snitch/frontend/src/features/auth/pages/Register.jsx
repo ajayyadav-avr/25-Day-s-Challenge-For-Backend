@@ -1,11 +1,11 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useAuth } from "../hook/useAuth";
 import { useNavigate } from "react-router";
+import ContinueWithGoogle from "../components/ContinueWithGoogle";
 
 const Register = () => {
   const { handleRegister } = useAuth();
   const navigate = useNavigate();
-  const [submitError, setSubmitError] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -25,27 +25,14 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitError("");
-
-    try {
-      await handleRegister({
-        email: formData.email,
-        contact: formData.contactNumber,
-        password: formData.password,
-        isSeller: formData.isSeller,
-        fullName: formData.fullName,
-      });
-      navigate("/");
-    } catch (error) {
-      const validationMessages = error.response?.data?.errors?.map(
-        ({ msg }) => msg,
-      );
-      setSubmitError(
-        error.response?.data?.message ||
-          validationMessages?.join(". ") ||
-          "Registration failed. Please try again.",
-      );
-    }
+    await handleRegister({
+      email: formData.email,
+      contact: formData.contactNumber,
+      password: formData.password,
+      isSeller: formData.isSeller,
+      fullname: formData.fullName,
+    });
+    navigate("/");
   };
 
   const inputStyle = {
@@ -164,12 +151,6 @@ const Register = () => {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-9">
-              {submitError && (
-                <p role="alert" className="text-sm text-red-700">
-                  {submitError}
-                </p>
-              )}
-
               {/* Full Name */}
               <div className="flex flex-col gap-2">
                 <label
@@ -210,7 +191,7 @@ const Register = () => {
                   value={formData.contactNumber}
                   onChange={handleChange}
                   required
-                  placeholder="9876543210"
+                  placeholder="+91 98765 43210"
                   className="w-full bg-transparent outline-none py-3 text-sm transition-colors duration-300"
                   style={inputStyle}
                   onFocus={handleFocus}
@@ -314,19 +295,7 @@ const Register = () => {
                   Register as Seller
                 </span>
               </label>
-              <a
-                href="/api/auth/google"
-                className="transition-colors duration-200"
-                style={{
-                  color: "#7A6E63",
-                  textDecoration: "underline",
-                  textUnderlineOffset: "3px",
-                }}
-                onMouseEnter={(e) => (e.target.style.color = "#C9A96E")}
-                onMouseLeave={(e) => (e.target.style.color = "#7A6E63")}
-              >
-                continue with google
-              </a>
+
               {/* Sign Up Button */}
               <button
                 type="submit"
@@ -365,6 +334,30 @@ const Register = () => {
                   style={{ backgroundColor: "#e4e2df" }}
                 />
               </div>
+
+              {/* Google SSO */}
+              <ContinueWithGoogle />
+
+              {/* Footer Link */}
+              <p
+                className="text-center text-[11px]"
+                style={{ color: "#B5ADA3" }}
+              >
+                Already have an account?{" "}
+                <a
+                  href="/login"
+                  className="transition-colors duration-200"
+                  style={{
+                    color: "#7A6E63",
+                    textDecoration: "underline",
+                    textUnderlineOffset: "3px",
+                  }}
+                  onMouseEnter={(e) => (e.target.style.color = "#C9A96E")}
+                  onMouseLeave={(e) => (e.target.style.color = "#7A6E63")}
+                >
+                  Sign in
+                </a>
+              </p>
             </form>
           </div>
         </div>
