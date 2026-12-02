@@ -21,11 +21,16 @@ if (!process.env.GOOGLE_CLIENT_SECRET) {
   throw new Error("GOOGLE_CLIENT_SECRET is not defind in environment variable");
 }
 
+if (!process.env.IMAGEKIT_KEY) {
+  throw new Error("IMAGEKIT_KEY is not defind in environment variable");
+}
+
 export const config = {
-  PORT:process.env.PORT,
+  PORT: process.env.PORT,
   MONGO_URI: process.env.MONGO_URI,
   JWT_Secret_Key: process.env.JWT_Secret_Key,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-  NODE_ENV: process.env.NODE_ENV || "development"
+  NODE_ENV: process.env.NODE_ENV || "development",
+  IMAGEKIT_KEY: process.env.IMAGEKIT_KEY,
 };
