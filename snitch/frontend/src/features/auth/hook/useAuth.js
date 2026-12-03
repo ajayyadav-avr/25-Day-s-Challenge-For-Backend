@@ -32,21 +32,17 @@ export const useAuth = () => {
     return data.user;
   }
 
-  const handleGetMe = useCallback(async () => {
+  async function handleGetMe() {
     try {
       dispatch(setLoading(true));
       const data = await getMe();
       dispatch(setUser(data.user));
     } catch (err) {
-      if (err.response?.status === 401) {
-        dispatch(setUser(null));
-      } else {
-        console.error("Failed to get the current user", err);
-      }
+      console.log(err);
     } finally {
       dispatch(setLoading(false));
     }
-  }, [dispatch]);
+  }
 
   return { handleRegister, handleLogin, handleGetMe };
 };

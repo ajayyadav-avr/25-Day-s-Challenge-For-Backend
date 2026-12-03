@@ -3,6 +3,7 @@ import { RouterProvider } from "react-router";
 import { routes } from "./app.routes";
 import { useAuth } from "../features/auth/hook/useAuth";
 import { useEffect } from "react";
+import { useSelector } from "react-redux";
 
 function App() {
   const { handleGetMe } = useAuth();
@@ -10,6 +11,10 @@ function App() {
   useEffect(() => {
     handleGetMe();
   }, []);
+
+  const user = useSelector(state => state.auth.user)
+  console.log(user);
+  
 
   return (
     <>

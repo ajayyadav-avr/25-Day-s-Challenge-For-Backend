@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { authenticateSeller } from "../middlewares/auth.middleware.js";
-import { createProduct, getSellerProducts } from "../controllers/product.controller.js";
+import {
+  createProduct,
+  getSellerProducts,
+  getAllProducts,
+} from "../controllers/product.controller.js";
 import multer from "multer";
 import { createProductValidator } from "../validator/product.validator.js";
 
@@ -13,8 +17,16 @@ const upload = multer({
 
 const productrouter = Router();
 
-productrouter.post("/", authenticateSeller, upload.array("images", 7), createProductValidator, createProduct);
+productrouter.post(
+  "/",
+  authenticateSeller,
+  upload.array("images", 7),
+  createProductValidator,
+  createProduct,
+);
 
-productrouter.get("/seller", authenticateSeller, getSellerProducts, )
+productrouter.get("/seller", authenticateSeller, getSellerProducts);
+
+productrouter.get("/", getAllProducts);
 
 export default productrouter;

@@ -103,43 +103,17 @@ export const googleCallback = async (req, res) => {
 };
 
 export const getMe = async (req, res) => {
-  const token = req.cookies?.token;
+    const user = req.user;
 
-  if (!token) {
-    return res.status(401).json({ success: false, message: "Unauthorized" });
-  }
-
-  let payload;
-  try {
-    payload = jwt.verify(token, config.JWT_Secret_Key);
-  } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
-    }
-
-    throw error;
-  }
-
-  if (typeof payload !== "object" || typeof payload.id !== "string") {
-    return res.status(401).json({ success: false, message: "Unauthorized" });
-  }
-
-  const user = await userModel
-    .findById(payload.id)
-    .select("email contact fullName role");
-
-  if (!user) {
-    return res.status(401).json({ success: false, message: "Unauthorized" });
-  }
-
-  return res.status(200).json({
-    success: true,
-    user: {
-      id: user._id,
-      email: user.email,
-      contact: user.contact,
-      fullName: user.fullName,
-      role: user.role,
-    },
-  });
-};
+    res.status(200).json({
+        message: "User fetched successfully",
+        success: true,
+        user: {
+            id: user._id,
+            email: user.email,
+            contact: user.contact,
+            fullname: user.fullname,
+            role: user.role
+        }
+    })
+}
