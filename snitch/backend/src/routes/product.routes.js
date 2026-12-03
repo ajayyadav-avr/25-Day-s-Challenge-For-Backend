@@ -4,6 +4,8 @@ import {
   createProduct,
   getSellerProducts,
   getAllProducts,
+  getProductDetails,
+  addProductVariant
 } from "../controllers/product.controller.js";
 import multer from "multer";
 import { createProductValidator } from "../validator/product.validator.js";
@@ -28,5 +30,9 @@ productrouter.post(
 productrouter.get("/seller", authenticateSeller, getSellerProducts);
 
 productrouter.get("/", getAllProducts);
+
+productrouter.get("/detail/:id", getProductDetails)
+
+productrouter.post("/:productId/variants", authenticateSeller, upload.array('images', 7), addProductVariant)
 
 export default productrouter;
