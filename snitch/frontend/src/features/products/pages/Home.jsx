@@ -1,19 +1,72 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct";
 import { Link } from "react-router";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 const Home = () => {
   const products = useSelector((state) => state.product.products);
   const user = useSelector((state) => state.auth.user);
   const { handleGetAllProducts } = useProduct();
-
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchTerm = searchParams.get("search")?.trim() ?? "";
+  const [isLoadingProducts, setIsLoadingProducts] = useState(
+    products.length === 0,
+  );
+  const [productsError, setProductsError] = useState("");
 
   useEffect(() => {
-    handleGetAllProducts();
+    let isActive = true;
+    handleGetAllProducts()
+      .catch((error) => {
+        console.error("Failed to load products", error);
+        if (isActive) {
+          setProductsError("Unable to load products. Please try again.");
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoadingProducts(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
+
+  const matchingProducts = useMemo(() => {
+    const availableProducts = Array.isArray(products) ? products : [];
+    if (!searchTerm) return availableProducts;
+
+    const normalize = (text) =>
+      String(text ?? "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    const searchTerms = normalize(searchTerm).split(/\s+/).filter(Boolean);
+
+    if (searchTerms.length === 0) return availableProducts;
+
+    return availableProducts.filter((product) => {
+      const variantAttributes = (product.variants ?? []).flatMap((variant) =>
+        Object.entries(variant.attributes ?? {}).flat(),
+      );
+      const searchableText = normalize(
+        [
+          product.title,
+          product.description,
+          product.category,
+          product.brand,
+          ...(product.tags ?? []),
+          ...variantAttributes,
+        ].join(" "),
+      );
+
+      return searchTerms.every((term) => searchableText.includes(term));
+    });
+  }, [products, searchTerm]);
 
   return (
     <>
@@ -32,36 +85,64 @@ const Home = () => {
       >
         <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
           {/* ── Hero / Header ── */}
-          <div className="pt-20 pb-20 text-center flex flex-col items-center">
-            <span
-              className="text-[10px] uppercase tracking-[0.24em] font-medium mb-6"
-              style={{ color: "#C9A96E" }}
-            >
-              The Collection
-            </span>
-            <h1
-              className="text-5xl lg:text-7xl font-light leading-tight mb-6"
-              style={{
-                fontFamily: "'Cormorant Garamond', serif",
-                color: "#1b1c1a",
-              }}
-            >
-              Curated Archive
-            </h1>
-            <p
-              className="max-w-xl mx-auto text-sm leading-relaxed"
-              style={{ color: "#7A6E63" }}
-            >
-              Discover our latest curation of premium minimalist pieces,
-              meticulously designed for effortless elegance and enduring
-              quality.
-            </p>
-          </div>
+          {searchTerm ? (
+            <div className="pt-14 pb-10">
+              <span
+                className="text-[10px] uppercase tracking-[0.24em] font-medium"
+                style={{ color: "#C9A96E" }}
+              >
+                Search results
+              </span>
+              <h1
+                className="mt-3 text-4xl lg:text-5xl font-light"
+                style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  color: "#1b1c1a",
+                }}
+              >
+                “{searchTerm}”
+              </h1>
+            </div>
+          ) : (
+            <div className="pt-20 pb-20 text-center flex flex-col items-center">
+              <span
+                className="text-[10px] uppercase tracking-[0.24em] font-medium mb-6"
+                style={{ color: "#C9A96E" }}
+              >
+                The Collection
+              </span>
+              <h1
+                className="text-5xl lg:text-7xl font-light leading-tight mb-6"
+                style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  color: "#1b1c1a",
+                }}
+              >
+                Curated Archive
+              </h1>
+              <p
+                className="max-w-xl mx-auto text-sm leading-relaxed"
+                style={{ color: "#7A6E63" }}
+              >
+                Discover our latest curation of premium minimalist pieces,
+                meticulously designed for effortless elegance and enduring
+                quality.
+              </p>
+            </div>
+          )}
 
           {/* ── Product Grid ── */}
-          {products && products.length > 0 ? (
+          {isLoadingProducts && products.length === 0 ? (
+            <div className="py-24 text-center text-sm" style={{ color: "#7A6E63" }}>
+              Loading products...
+            </div>
+          ) : productsError && products.length === 0 ? (
+            <div className="py-24 text-center text-sm text-red-600" role="alert">
+              {productsError}
+            </div>
+          ) : matchingProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16 pb-32">
-              {products.map((product) => {
+              {matchingProducts.map((product) => {
                 const imageUrl =
                   product.images && product.images.length > 0
                     ? product.images[0].url
@@ -117,6 +198,18 @@ const Home = () => {
                   </div>
                 );
               })}
+            </div>
+          ) : searchTerm ? (
+            <div className="py-24 text-center flex flex-col items-center">
+              <h2
+                className="text-2xl mb-4"
+                style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  color: "#1b1c1a",
+                }}
+              >
+                No product found.
+              </h2>
             </div>
           ) : (
             <div className="py-24 text-center flex flex-col items-center">

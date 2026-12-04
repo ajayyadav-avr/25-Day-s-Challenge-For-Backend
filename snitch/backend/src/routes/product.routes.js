@@ -4,6 +4,7 @@ import {
   createProduct,
   getSellerProducts,
   getAllProducts,
+  searchProducts,
   getProductDetails,
   addProductVariant
 } from "../controllers/product.controller.js";
@@ -28,6 +29,8 @@ productrouter.post(
 );
 
 productrouter.get("/seller", authenticateSeller, getSellerProducts);
+
+productrouter.get("/search", searchProducts);
 
 productrouter.get("/", getAllProducts);
 

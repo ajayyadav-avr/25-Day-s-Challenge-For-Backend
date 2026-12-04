@@ -54,6 +54,92 @@ export async function getAllProducts(req, res) {
   });
 }
 
+export async function searchProducts(req, res) {
+  const query = typeof req.query.query === "string" ? req.query.query.trim() : "";
+
+  if (!query) {
+    return res.status(400).json({
+      message: "A search query is required",
+      success: false,
+    });
+  }
+
+  const searchTerms = query
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (searchTerms.length === 0) {
+    return res.status(400).json({
+      message: "A search query is required",
+      success: false,
+    });
+  }
+
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const variantAttributeText = {
+    $reduce: {
+      input: { $ifNull: ["$variants", []] },
+      initialValue: "",
+      in: {
+        $concat: [
+          "$$value",
+          " ",
+          {
+            $reduce: {
+              input: {
+                $objectToArray: { $ifNull: ["$$this.attributes", {}] },
+              },
+              initialValue: "",
+              in: {
+                $concat: ["$$value", " ", "$$this.k", " ", "$$this.v"],
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+  const products = await productModel.aggregate([
+    {
+      $addFields: {
+        searchableText: {
+          $concat: [
+            { $ifNull: ["$title", ""] },
+            " ",
+            { $ifNull: ["$description", ""] },
+            " ",
+            { $ifNull: ["$category", ""] },
+            " ",
+            { $ifNull: ["$brand", ""] },
+            " ",
+            variantAttributeText,
+          ],
+        },
+      },
+    },
+    {
+      $match: {
+        $and: searchTerms.map((term) => ({
+          searchableText: {
+            $regex: escapeRegex(term),
+            $options: "i",
+          },
+        })),
+      },
+    },
+    { $project: { searchableText: 0 } },
+  ]);
+
+  return res.status(200).json({
+    message: "Products searched successfully",
+    success: true,
+    products,
+  });
+}
+
 export async function getProductDetails(req, res) {
   const { id } = req.params;
 
