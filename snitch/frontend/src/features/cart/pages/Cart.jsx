@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useCart } from "../hook/useCart";
-import { Link, useNavigate } from "react-router";
-
+import { Link, useLocation, useNavigate } from "react-router";
+import Toast from "../../Shared/Components/Toast";
 
 /* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
 const tokens = {
@@ -30,16 +30,30 @@ const Cart = () => {
     handleRemoveCartItem,
   } = useCart();
   const navigate = useNavigate();
-  
-  
+  const location = useLocation();
+
   const user = useSelector((state) => state.user);
 
   const [checkoutMessage, setCheckoutMessage] = useState("");
   const [cartActionError, setCartActionError] = useState("");
+  const [toast, setToast] = useState(null);
+  const toastSequence = useRef(0);
+
+  const showToast = useCallback((message) => {
+    setToast({ id: ++toastSequence.current, message });
+  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
     handleGetCart();
   }, []);
+
+  useEffect(() => {
+    if (!location.state?.toastMessage) return;
+
+    showToast(location.state.toastMessage);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate, showToast]);
 
   /* ─── Helpers ─── */
   const getVariantDetails = (product, variantId) => {
@@ -66,7 +80,21 @@ const Cart = () => {
       await handleRemoveCartItem({ productId, variantId });
     } catch (error) {
       setCartActionError(
-        error.response?.data?.message || "Unable to remove this item. Please try again.",
+        error.response?.data?.message ||
+          "Unable to remove this item. Please try again.",
+      );
+    }
+  };
+
+  const handleQuantityChange = async (updateQuantity, item) => {
+    setCartActionError("");
+    try {
+      await updateQuantity(item);
+      showToast("Cart updated successfully");
+    } catch (error) {
+      setCartActionError(
+        error.response?.data?.message ||
+          "Unable to update this item. Please try again.",
       );
     }
   };
@@ -75,6 +103,11 @@ const Cart = () => {
   if (!cart?.items?.length) {
     return (
       <>
+        <Toast
+          key={toast?.id}
+          message={toast?.message}
+          onDismiss={dismissToast}
+        />
         <link
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
           rel="stylesheet"
@@ -84,32 +117,7 @@ const Cart = () => {
           style={{
             backgroundColor: tokens.surface,
             fontFamily: "'Inter', sans-serif",
-          }}
-        >
-          {/* Nav */}
-          <nav
-            className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between"
-            style={{ borderBottom: `1px solid ${tokens.surfaceHighest}` }}
-          >
-            <Link
-              to="/"
-              className="text-sm font-medium tracking-[0.35em] uppercase hover:opacity-80 transition-opacity"
-              style={{
-                fontFamily: "'Cormorant Garamond', serif",
-                color: tokens.primary,
-              }}
-            >
-              Snitch.
-            </Link>
-            <button
-              onClick={() => navigate(-1)}
-              className="text-[10px] uppercase tracking-[0.22em] font-medium transition-colors hover:opacity-70"
-              style={{ color: tokens.secondary }}
-            >
-              Return to Archive
-            </button>
-          </nav>
-
+          }}>
           <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-24 px-8">
             <p
               className="text-5xl md:text-6xl font-light leading-tight"
@@ -152,6 +160,11 @@ const Cart = () => {
 
   return (
     <>
+      <Toast
+        key={toast?.id}
+        message={toast?.message}
+        onDismiss={dismissToast}
+      />
       {/* Google Fonts */}
       <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
@@ -211,7 +224,8 @@ const Cart = () => {
                   const cartItemId = item._id;
                   const variantDetail = getVariantDetails(product, variantId);
                   const imageUrl = getDisplayImage(product, variantDetail);
-                  const displayPrice = price ?? variantDetail?.price ?? product?.price;
+                  const displayPrice =
+                    price ?? variantDetail?.price ?? product?.price;
                   const qty = item.quantity ?? 1;
                   const attributes = variantDetail?.attributes ?? {};
                   const stock = variantDetail?.stock;
@@ -343,7 +357,7 @@ const Cart = () => {
                             <button
                               id={`qty-dec-${cartItemId}`}
                               onClick={() =>
-                                handleDecrementCartItem({
+                                handleQuantityChange(handleDecrementCartItem, {
                                   productId: _id,
                                   variantId,
                                 })
@@ -367,7 +381,7 @@ const Cart = () => {
                             <button
                               id={`qty-inc-${cartItemId}`}
                               onClick={() =>
-                                handleIncrementCartItem({
+                                handleQuantityChange(handleIncrementCartItem, {
                                   productId: _id,
                                   variantId,
                                 })

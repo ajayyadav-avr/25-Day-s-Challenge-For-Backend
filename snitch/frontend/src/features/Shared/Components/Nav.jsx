@@ -1,11 +1,38 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { useNavigate, Link } from "react-router";
+import { useLocation, useNavigate, Link } from "react-router";
 
 const Nav = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useSelector((state) => state.auth.user);
   const cartItems = useSelector((state) => state.cart?.items);
+
+  const handleCheckout = () => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
+
+  if (location.pathname === "/cart") {
+    return (
+      <nav
+        className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center border-b"
+        style={{ borderColor: "#e4e2df" }}
+      >
+        <button
+          type="button"
+          onClick={handleCheckout}
+          className="text-[10px] uppercase tracking-[0.2em] font-medium transition-colors hover:text-[#C9A96E]"
+          style={{ color: "#7A6E63" }}
+        >
+          Checkout
+        </button>
+      </nav>
+    );
+  }
 
   return (
     <nav

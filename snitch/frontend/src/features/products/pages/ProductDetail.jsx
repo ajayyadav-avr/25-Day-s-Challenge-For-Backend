@@ -1,7 +1,8 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router";
 import { useProduct } from "../hooks/useProduct";
 import { useCart } from '../../cart/hook/useCart';
+import Toast from "../../Shared/Components/Toast";
 
 
 const ProductDetail = () => {
@@ -11,9 +12,16 @@ const ProductDetail = () => {
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [cartMessage, setCartMessage] = useState("");
   const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastSequence = useRef(0);
   const navigate = useNavigate();
   const { handleGetProductById } = useProduct();
    const { handleAddItem } = useCart()
+
+  const showToast = useCallback((message) => {
+    setToast({ id: ++toastSequence.current, message });
+  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
  
 
   async function fetchProductDetails() {
@@ -131,10 +139,10 @@ const ProductDetail = () => {
     ? activeVariant.price
     : product.price;
 
-  const handleAddToCart = async () => {
+  const addActiveVariantToCart = async () => {
     if (!activeVariant) {
       setCartMessage("This product has no available variant to add to cart.");
-      return;
+      return false;
     }
 
     setCartMessage("");
@@ -145,18 +153,38 @@ const ProductDetail = () => {
         productId: product._id,
         variantId: activeVariant._id,
       });
-      setCartMessage("Added to cart.");
+      return true;
     } catch (error) {
       setCartMessage(
         error.response?.data?.message || "Unable to add this item to cart.",
       );
+      return false;
     } finally {
       setIsAddingToCart(false);
     }
   };
 
+  const handleAddToCart = async () => {
+    if (await addActiveVariantToCart()) {
+      showToast("Cart updated successfully");
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (await addActiveVariantToCart()) {
+      navigate("/cart", {
+        state: { toastMessage: "Cart updated successfully" },
+      });
+    }
+  };
+
   return (
     <>
+      <Toast
+        key={toast?.id}
+        message={toast?.message}
+        onDismiss={dismissToast}
+      />
       {/* Google Fonts */}
       <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
@@ -416,9 +444,13 @@ const ProductDetail = () => {
                 </button>
 
                 <button
+                  type="button"
                   className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300 border"
+                  disabled={!activeVariant || isAddingToCart}
                   style={{
-                    backgroundColor: "transparent",
+                    backgroundColor: !activeVariant || isAddingToCart
+                      ? "#f5f3f0"
+                      : "transparent",
                     borderColor: "#d0c5b5",
                     color: "#1b1c1a",
                     fontFamily: "'Inter', sans-serif",
@@ -429,8 +461,9 @@ const ProductDetail = () => {
                   onMouseLeave={(e) => {
                     e.currentTarget.style.borderColor = "#d0c5b5";
                   }}
+                  onClick={handleBuyNow}
                 >
-                  Buy Now
+                  {isAddingToCart ? "Processing..." : "Buy Now"}
                 </button>
               </div>
 
