@@ -9,8 +9,8 @@ const Nav = () => {
 
   return (
     <nav
-      className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between border-b"
-      style={{ borderColor: "#e4e2df" }}
+      className="sticky top-0 z-50 px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between border-b"
+      style={{ borderColor: "#e4e2df", backgroundColor: "#fbf9f6" }}
     >
       <Link
         to="/"
