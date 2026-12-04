@@ -53,3 +53,25 @@ export const authenticateSeller = async (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized" });
   }
 };
+
+export const optionalAuthenticateUser = async (req, res, next) => {
+  const token = req.cookies?.token;
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, config.JWT_Secret_Key);
+    req.user = await userModel.findById(decoded.id);
+    return next();
+  } catch (err) {
+    if (err instanceof jwt.JsonWebTokenError) {
+      req.user = null;
+      return next();
+    }
+
+    return next(err);
+  }
+};

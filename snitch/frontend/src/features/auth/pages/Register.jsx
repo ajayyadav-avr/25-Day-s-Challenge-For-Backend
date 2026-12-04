@@ -14,7 +14,6 @@ const Register = () => {
     password: "",
     isSeller: false,
   });
-
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -25,14 +24,14 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await handleRegister({
+    const user = await handleRegister({
       email: formData.email,
       contact: formData.contactNumber,
       password: formData.password,
       isSeller: formData.isSeller,
-      fullname: formData.fullName,
+      fullName: formData.fullName,
     });
-    navigate("/");
+   navigate("/");
   };
 
   const inputStyle = {

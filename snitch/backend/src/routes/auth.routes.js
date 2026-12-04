@@ -9,7 +9,7 @@ import {
   login,
   register,
 } from "../controllers/auth.controller.js";
-import { authenticateUser } from "../middlewares/auth.middleware.js";
+import { optionalAuthenticateUser, authenticateUser } from "../middlewares/auth.middleware.js";
 import passport from "passport";
 import { config } from "../config/config.js";
 
@@ -35,6 +35,6 @@ authRouter.get(
   googleCallback,
 );
 
-authRouter.get("/me", authenticateUser, getMe);
+authRouter.get("/me", optionalAuthenticateUser, getMe);
 
 export default authRouter;

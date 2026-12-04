@@ -108,12 +108,12 @@ export const getMe = async (req, res) => {
     res.status(200).json({
         message: "User fetched successfully",
         success: true,
-        user: {
+        user: user ? {
             id: user._id,
             email: user.email,
             contact: user.contact,
             fullName: user.fullName,
             role: user.role
-        }
+        } : null
     })
 }

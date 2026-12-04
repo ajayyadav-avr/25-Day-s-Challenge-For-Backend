@@ -37,7 +37,11 @@ export const useAuth = () => {
       const data = await getMe();
       dispatch(setUser(data.user));
     } catch (err) {
-      console.log(err);
+      if (err.response?.status === 401) {
+        dispatch(setUser(null));
+      } else {
+        console.error("Unable to restore the current user session", err);
+      }
     } finally {
       dispatch(setLoading(false));
     }
