@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../hook/useAuth";
 import { useNavigate } from "react-router";
+import ContinueWithGoogle from "../components/ContinueWithGoogle";
 
 const Login = () => {
   const { handleLogin } = useAuth();
@@ -249,6 +250,29 @@ const Login = () => {
                   style={{ backgroundColor: "#e4e2df" }}
                 />
               </div>
+              {/* Google SSO */}
+              <ContinueWithGoogle />
+
+              {/* Footer Link */}
+              <p
+                className="text-center text-[11px]"
+                style={{ color: "#B5ADA3" }}
+              >
+                Don&apos;t have an account?{" "}
+                <a
+                  href="/register"
+                  className="transition-colors duration-200"
+                  style={{
+                    color: "#7A6E63",
+                    textDecoration: "underline",
+                    textUnderlineOffset: "3px",
+                  }}
+                  onMouseEnter={(e) => (e.target.style.color = "#C9A96E")}
+                  onMouseLeave={(e) => (e.target.style.color = "#7A6E63")}
+                >
+                  Sign up
+                </a>
+              </p>
             </form>
           </div>
         </div>

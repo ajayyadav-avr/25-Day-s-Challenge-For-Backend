@@ -23,3 +23,15 @@ export const validateIncrementCartItemQuantity = [
   param("variantId").optional().isMongoId().withMessage("Invalid variant ID"),
   validateRequest,
 ];
+
+export const validateDecreaseCartItemQuantity = [
+  param("productId").isMongoId().withMessage("Invalid product ID"),
+  param("variantId").isMongoId().withMessage("Invalid variant ID"),
+  validateRequest,
+];
+
+export const validateRemoveCartItem = [
+  param("productId").isMongoId().withMessage("Invalid product ID"),
+  param("variantId").isMongoId().withMessage("Invalid variant ID"),
+  validateRequest,
+];

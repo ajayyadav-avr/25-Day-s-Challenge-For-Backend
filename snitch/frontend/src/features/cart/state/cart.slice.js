@@ -1,19 +1,83 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+
 const cartSlice = createSlice({
   name: "cart",
   initialState: {
+    totalPrice: null,
+    currency: null,
     items: [],
   },
   reducers: {
     setCart: (state, action) => {
       state.items = action.payload.items;
+      state.totalPrice = action.payload.totalPrice;
+      state.currency = action.payload.currency;
     },
     addItem: (state, action) => {
       state.items.push(action.payload);
     },
+    incrementCartItem: (state, action) => {
+      const { productId, variantId } = action.payload;
+      const item = state.items.find(
+        (cartItem) =>
+          cartItem.product._id === productId &&
+          cartItem.variant === variantId,
+      );
+
+      if (item) {
+        const unitPrice = Number(item.product.variants?.price?.amount);
+        if (Number.isFinite(unitPrice)) {
+          state.totalPrice = Number(state.totalPrice ?? 0) + unitPrice;
+        }
+        item.quantity += 1;
+      }
+    },
+    decrementCartItem: (state, action) => {
+      const { productId, variantId } = action.payload;
+      const item = state.items.find(
+        (cartItem) =>
+          cartItem.product._id === productId &&
+          cartItem.variant === variantId,
+      );
+
+      if (item && item.quantity > 1) {
+        const unitPrice = Number(item.product.variants?.price?.amount);
+        if (Number.isFinite(unitPrice)) {
+          state.totalPrice = Number(state.totalPrice ?? 0) - unitPrice;
+        }
+        item.quantity -= 1;
+      }
+    },
+    removeCartItem: (state, action) => {
+      const { productId, variantId } = action.payload;
+      const itemIndex = state.items.findIndex(
+        (cartItem) =>
+          cartItem.product._id === productId &&
+          cartItem.variant === variantId,
+      );
+
+      if (itemIndex !== -1) {
+        const [item] = state.items.splice(itemIndex, 1);
+        const unitPrice = Number(
+          item.product.variants?.price?.amount ?? item.price?.amount,
+        );
+        if (Number.isFinite(unitPrice)) {
+          state.totalPrice = Math.max(
+            0,
+            Number(state.totalPrice ?? 0) - unitPrice * item.quantity,
+          );
+        }
+      }
+    },
   },
 });
 
-export const { setCart, addItem } = cartSlice.actions;
+export const {
+  setCart,
+  addItem,
+  incrementCartItem,
+  decrementCartItem,
+  removeCartItem,
+} = cartSlice.actions;
 export default cartSlice.reducer;

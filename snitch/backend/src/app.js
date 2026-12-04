@@ -45,7 +45,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRouter);
-app.use("/api/product", productrouter)
+app.use("/api/products", productrouter)
 app.use("/api/cart", cartrouter)
 
 export default app;

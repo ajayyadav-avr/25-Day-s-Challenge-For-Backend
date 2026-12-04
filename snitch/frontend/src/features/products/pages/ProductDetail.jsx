@@ -9,6 +9,8 @@ const ProductDetail = () => {
   const [product, setProduct] = useState(null);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedAttributes, setSelectedAttributes] = useState({});
+  const [cartMessage, setCartMessage] = useState("");
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const navigate = useNavigate();
   const { handleGetProductById } = useProduct();
    const { handleAddItem } = useCart()
@@ -49,7 +51,7 @@ const ProductDetail = () => {
     });
   }, [product, selectedAttributes]);
 
-  console.log({ product, activeVariant });
+  //console.log({ product, activeVariant });
 
   const availableAttributes = useMemo(() => {
     if (!product?.variants) return {};
@@ -115,7 +117,7 @@ const ProductDetail = () => {
     );
   }
 
-  console.log(product);
+  //console.log(product);
 
   // Fallbacks
   const displayImages =
@@ -128,6 +130,30 @@ const ProductDetail = () => {
   const displayPrice = activeVariant?.price?.amount
     ? activeVariant.price
     : product.price;
+
+  const handleAddToCart = async () => {
+    if (!activeVariant) {
+      setCartMessage("This product has no available variant to add to cart.");
+      return;
+    }
+
+    setCartMessage("");
+    setIsAddingToCart(true);
+
+    try {
+      await handleAddItem({
+        productId: product._id,
+        variantId: activeVariant._id,
+      });
+      setCartMessage("Added to cart.");
+    } catch (error) {
+      setCartMessage(
+        error.response?.data?.message || "Unable to add this item to cart.",
+      );
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
 
   return (
     <>
@@ -346,29 +372,47 @@ const ProductDetail = () => {
 
               {/* Actions */}
               <div className="flex flex-col gap-4 mt-auto">
+                {cartMessage && (
+                  <p
+                    className="text-center text-xs"
+                    style={{ color: "#7A6E63" }}
+                    role="status"
+                  >
+                    {cartMessage}
+                  </p>
+                )}
+                {!activeVariant && (
+                  <p
+                    className="text-center text-xs"
+                    style={{ color: "#7A6E63" }}
+                    role="status"
+                  >
+                    No available variant for this product.
+                  </p>
+                )}
                 <button
+                  type="button"
+                  disabled={!activeVariant || isAddingToCart}
                   className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
                   style={{
-                    backgroundColor: "#1b1c1a",
+                    backgroundColor:
+                      !activeVariant || isAddingToCart ? "#7A6E63" : "#1b1c1a",
                     color: "#fbf9f6",
                     fontFamily: "'Inter', sans-serif",
                   }}
                   onMouseEnter={(e) => {
+                    if (!activeVariant || isAddingToCart) return;
                     e.currentTarget.style.backgroundColor = "#C9A96E";
                     e.currentTarget.style.color = "#1b1c1a";
                   }}
                   onMouseLeave={(e) => {
+                    if (!activeVariant || isAddingToCart) return;
                     e.currentTarget.style.backgroundColor = "#1b1c1a";
                     e.currentTarget.style.color = "#fbf9f6";
                   }}
-                  onClick={() => {
-                    handleAddItem({
-                      productId: product._id,
-                      variantId: activeVariant._id
-                    });
-                  }}
+                  onClick={handleAddToCart}
                 >
-                  Add to Cart
+                  {isAddingToCart ? "Adding..." : "Add to Cart"}
                 </button>
 
                 <button

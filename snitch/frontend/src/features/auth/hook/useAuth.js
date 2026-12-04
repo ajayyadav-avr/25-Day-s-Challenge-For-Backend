@@ -1,6 +1,5 @@
 import { setLoading, setUser } from "../state/auth.slice.js";
 import { getMe, login, register } from "../service/auth.api";
-import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 
 export const useAuth = () => {
