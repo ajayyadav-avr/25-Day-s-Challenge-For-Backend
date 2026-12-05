@@ -310,6 +310,13 @@ const Nav = () => {
         <Link
           to="/"
           aria-label="Snitch home"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/", { replace: location.pathname === "/" });
+            window.requestAnimationFrame(() =>
+              window.scrollTo({ top: 0, behavior: "smooth" }),
+            );
+          }}
           className="justify-self-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-[2rem]"
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
         >
@@ -324,7 +331,7 @@ const Nav = () => {
               Shop
             </Link>
             <Link
-              to="/#products"
+              to="/#categories"
               className="transition-colors hover:text-[#C9A96E]"
             >
               Categories
@@ -601,7 +608,7 @@ const Nav = () => {
           Shop
         </Link>
         <Link
-          to="/#products"
+          to="/#categories"
           className="transition-colors hover:text-[#C9A96E]"
         >
           Categories

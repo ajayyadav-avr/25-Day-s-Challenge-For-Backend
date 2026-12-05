@@ -11,6 +11,10 @@ const productSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    category: {
+      type: String,
+      trim: true,
+    },
     seller: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "user",

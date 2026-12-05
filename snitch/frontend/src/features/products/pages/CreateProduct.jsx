@@ -4,6 +4,14 @@ import { useProduct } from "../hooks/useProduct";
 
 const CURRENCIES = ["INR", "USD", "EUR", "GBP"];
 const MAX_IMAGES = 7;
+const CATEGORY_SUGGESTIONS = [
+  "Hoodies",
+  "Jacket",
+  "Shoes",
+  "Watch",
+  "Sweatshirt",
+  "Cap",
+];
 
 const CreateProduct = () => {
   const { handleCreateProduct } = useProduct();
@@ -12,6 +20,7 @@ const CreateProduct = () => {
   const [formData, setFormData] = useState({
     title: "",
     description: "",
+    category: "",
     priceAmount: "",
     priceCurrency: "INR",
   });
@@ -72,6 +81,7 @@ const CreateProduct = () => {
       const data = new FormData();
       data.append("title", formData.title);
       data.append("description", formData.description);
+      data.append("category", formData.category);
       data.append("priceAmount", formData.priceAmount);
       data.append("priceCurrency", formData.priceCurrency);
       images.forEach((img) => data.append("images", img.file));
@@ -182,6 +192,35 @@ const CreateProduct = () => {
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                   />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="cp-category"
+                    className="text-[10px] uppercase tracking-[0.2em] font-medium"
+                    style={{ color: "#7A6E63" }}
+                  >
+                    Category
+                  </label>
+                  <input
+                    id="cp-category"
+                    type="text"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                    list="product-category-suggestions"
+                    placeholder="Choose or add a category"
+                    className={inputClass}
+                    style={inputStyle}
+                    onFocus={handleFocus}
+                    onBlur={handleBlur}
+                  />
+                  <datalist id="product-category-suggestions">
+                    {CATEGORY_SUGGESTIONS.map((category) => (
+                      <option key={category} value={category} />
+                    ))}
+                  </datalist>
                 </div>
 
                 {/* Description */}
