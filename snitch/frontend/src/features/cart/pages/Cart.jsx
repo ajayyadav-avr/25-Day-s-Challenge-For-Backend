@@ -118,25 +118,19 @@ const Cart = () => {
             backgroundColor: tokens.surface,
             fontFamily: "'Inter', sans-serif",
           }}>
-          <div className="flex-1 flex flex-col items-center justify-center gap-6 pb-24 px-8">
+          <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 pb-24 text-center">
+            <h1 className="text-4xl font-light leading-tight text-[#1b1c1a] md:text-5xl">
+              Nothing in the bag. Yet.
+            </h1>
             <p
-              className="text-5xl md:text-6xl font-light leading-tight"
-              style={{
-                fontFamily: "'Cormorant Garamond', serif",
-                color: tokens.onSurface,
-              }}
+              className="w-full max-w-none whitespace-normal text-sm leading-relaxed text-[#7A6E63] sm:text-base lg:whitespace-nowrap"
+              style={{ fontFamily: "'Inter', sans-serif" }}
             >
-              Your selection is empty.
-            </p>
-            <p
-              className="text-[10px] uppercase tracking-[0.22em]"
-              style={{ color: tokens.muted }}
-            >
-              Curate your collection
+              Your next favourite fit is waiting to be discovered. Explore the latest drops and find your style.
             </p>
             <Link
               to="/"
-              className="mt-4 px-10 py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
+              className="mt-4 inline-flex items-center gap-3 px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300"
               style={{
                 backgroundColor: tokens.onSurface,
                 color: tokens.surface,
@@ -150,7 +144,8 @@ const Cart = () => {
                 e.currentTarget.style.color = tokens.surface;
               }}
             >
-              Explore the Archive
+              <span>Explore the Collection</span>
+              <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
