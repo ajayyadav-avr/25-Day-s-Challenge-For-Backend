@@ -7,6 +7,7 @@ import {
   getMe,
   googleCallback,
   login,
+  logout,
   register,
 } from "../controllers/auth.controller.js";
 import { optionalAuthenticateUser, authenticateUser } from "../middlewares/auth.middleware.js";
@@ -17,6 +18,7 @@ const authRouter = Router();
 
 authRouter.post("/register", validateRegisterUser, register);
 authRouter.post("/login", validateLoginUser, login);
+authRouter.post("/logout", logout);
 
 authRouter.get(
   "/google",

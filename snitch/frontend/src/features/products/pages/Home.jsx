@@ -83,7 +83,10 @@ const Home = () => {
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
+        <div
+          id="products"
+          className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24"
+        >
           {/* ── Hero / Header ── */}
           {searchTerm ? (
             <div className="pt-14 pb-10">

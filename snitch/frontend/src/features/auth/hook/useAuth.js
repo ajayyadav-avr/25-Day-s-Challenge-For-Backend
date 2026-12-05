@@ -1,6 +1,7 @@
 import { setLoading, setUser } from "../state/auth.slice.js";
-import { getMe, login, register } from "../service/auth.api";
+import { getMe, login, logout, register } from "../service/auth.api";
 import { useDispatch } from "react-redux";
+import { clearCart } from "../../cart/state/cart.slice.js";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
@@ -31,6 +32,12 @@ export const useAuth = () => {
     return data.user;
   }
 
+  async function handleLogout() {
+    await logout();
+    dispatch(setUser(null));
+    dispatch(clearCart());
+  }
+
   async function handleGetMe() {
     try {
       dispatch(setLoading(true));
@@ -47,5 +54,5 @@ export const useAuth = () => {
     }
   }
 
-  return { handleRegister, handleLogin, handleGetMe };
+  return { handleRegister, handleLogin, handleLogout, handleGetMe };
 };

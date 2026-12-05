@@ -14,6 +14,11 @@ const cartSlice = createSlice({
       state.totalPrice = action.payload.totalPrice;
       state.currency = action.payload.currency;
     },
+    clearCart: (state) => {
+      state.items = [];
+      state.totalPrice = null;
+      state.currency = null;
+    },
     addItem: (state, action) => {
       state.items.push(action.payload);
     },
@@ -75,6 +80,7 @@ const cartSlice = createSlice({
 
 export const {
   setCart,
+  clearCart,
   addItem,
   incrementCartItem,
   decrementCartItem,

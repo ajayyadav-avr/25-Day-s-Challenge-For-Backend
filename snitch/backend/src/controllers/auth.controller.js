@@ -70,6 +70,15 @@ export const login = async (req, res) => {
   return sendTokenResponse(user, res, "Login successful");
 };
 
+export const logout = (req, res) => {
+  res.clearCookie("token");
+
+  return res.status(200).json({
+    success: true,
+    message: "Logout successful",
+  });
+};
+
 export const googleCallback = async (req, res) => {
   const { id, displayName, emails, photos } = req.user;
   const email = emails[0].value;
