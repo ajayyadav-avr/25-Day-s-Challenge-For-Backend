@@ -11,6 +11,7 @@ import SellerProductDetails from "../features/products/pages/SellerProductDetail
 import Cart from "../features/cart/pages/Cart";
 import Orders from "../features/orders/pages/Orders";
 import Help from "../features/help/pages/Help";
+import Wishlist from "../features/wishlist/pages/Wishlist";
 import AppLayout from "./AppLayout";
 
 export const routes = createBrowserRouter([
@@ -48,6 +49,10 @@ export const routes = createBrowserRouter([
       {
         path: "/help",
         element: <Help />,
+      },
+      {
+        path: "/wishlist",
+        element: <Wishlist />,
       },
       {
         path: "/seller",

@@ -53,9 +53,13 @@ const Nav = () => {
   const user = useSelector((state) => state.auth.user);
   const cartItems = useSelector((state) => state.cart?.items);
   const searchTerm = new URLSearchParams(location.search).get("query") ?? "";
+  const isHomePage =
+    location.pathname === "/" &&
+    !new URLSearchParams(location.search).has("search");
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const [isHomeNavScrolled, setIsHomeNavScrolled] = useState(false);
   const profileMenuRef = useRef(null);
   const accountMenuItems = user
     ? [
@@ -90,6 +94,20 @@ const Nav = () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isProfileMenuOpen]);
+
+  useEffect(() => {
+    if (!isHomePage) return undefined;
+
+    const updateScrollState = () => {
+    setIsHomeNavScrolled(window.scrollY > 24);
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, [isHomePage]);
+
+  const isOverHomeBanner = isHomePage && !isHomeNavScrolled;
 
   const handleCheckout = () => {
     if (window.history.state?.idx > 0) {
@@ -159,7 +177,7 @@ const Nav = () => {
     <button
       type="button"
       onClick={handleSearchClick}
-      className="flex items-center hover:opacity-70 transition-opacity"
+      className="flex cursor-pointer items-center hover:opacity-70 transition-opacity"
       style={{ color: "#1b1c1a" }}
       aria-label={
         location.pathname === "/search"
@@ -169,12 +187,12 @@ const Nav = () => {
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
+        width="24"
+        height="24"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -242,7 +260,7 @@ const Nav = () => {
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -270,79 +288,113 @@ const Nav = () => {
 
   return (
     <nav
-      className="sticky top-0 z-50 relative px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center justify-between border-b"
-      style={{ borderColor: "#e4e2df", backgroundColor: "#fbf9f6" }}
+      className={`z-50 px-4 sm:px-8 lg:px-16 xl:px-24 py-4 border-b transition-colors duration-300 ${
+        isHomePage ? "fixed inset-x-0 top-0" : "sticky top-0"
+      }`}
+      style={{
+        borderColor: isOverHomeBanner ? "transparent" : "#e4e2df",
+        backgroundColor: "#fbf9f6",
+        color: "#7A6E63",
+      }}
     >
-      <Link
-        to="/"
-        className="text-sm font-medium tracking-[0.35em] uppercase hover:opacity-80 transition-opacity"
-        style={{ fontFamily: "'Cormorant Garamond', serif", color: "#C9A96E" }}
-      >
-        Snitch.
-      </Link>
       <div
-        className="flex items-center gap-3 sm:gap-6 text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.2em] font-medium"
-        style={{ color: "#7A6E63" }}
+        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
       >
-        <div className="flex items-center gap-3 sm:gap-6">
-          <Link to="/" className="transition-colors hover:text-[#C9A96E]">
-            Home
-          </Link>
-          <Link
-            to="/#products"
-            className="transition-colors hover:text-[#C9A96E]"
-          >
-            Shop
-          </Link>
-          <Link
-            to="/#products"
-            className="transition-colors hover:text-[#C9A96E]"
-          >
-            Categories
-          </Link>
+        <div className="justify-self-start">
+          <img
+            src="/snitch-brand-mark.png"
+            alt="Snitch logo mark"
+            className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+          />
         </div>
-        {searchButton}
-        {(!user || user.role === "buyer") && (
-          <Link
-            to="/cart"
-            className="relative flex items-center hover:opacity-70 transition-opacity"
-            style={{ color: "#1b1c1a" }}
-            aria-label="Shopping cart"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <Link
+          to="/"
+          aria-label="Snitch home"
+          className="justify-self-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-[2rem]"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        >
+          SNITCH
+        </Link>
+        <div className="flex min-w-0 items-center justify-self-end gap-4 sm:gap-6 lg:gap-8">
+          <div className="hidden items-center gap-6 text-sm font-bold uppercase tracking-[0.12em] lg:flex lg:text-base">
+            <Link
+              to="/#products"
+              className="transition-colors hover:text-[#C9A96E]"
             >
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-            {cartItems?.length > 0 && (
-              <span
-                className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
-                style={{
-                  backgroundColor: "#C9A96E",
-                  width: "16px",
-                  height: "16px",
-                  fontSize: "9px",
-                  fontFamily: "'Inter', sans-serif",
-                  fontWeight: 600,
-                  letterSpacing: 0,
-                }}
+              Shop
+            </Link>
+            <Link
+              to="/#products"
+              className="transition-colors hover:text-[#C9A96E]"
+            >
+              Categories
+            </Link>
+          </div>
+          {(!user || user.role === "buyer") && (
+            <Link
+              to="/wishlist"
+              className="flex items-center hover:opacity-70 transition-opacity"
+              style={{ color: "#1b1c1a" }}
+              aria-label="Wishlist"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {cartItems.length > 9 ? "9+" : cartItems.length}
-              </span>
-            )}
-          </Link>
-        )}
-        <div className="relative" ref={profileMenuRef}>
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+              </svg>
+            </Link>
+          )}
+          {searchButton}
+          {(!user || user.role === "buyer") && (
+            <Link
+              to="/cart"
+              className="relative flex items-center hover:opacity-70 transition-opacity"
+              style={{ color: "#1b1c1a" }}
+              aria-label="Shopping cart"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              {cartItems?.length > 0 && (
+                <span
+                  className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
+                  style={{
+                    backgroundColor: "#C9A96E",
+                    width: "16px",
+                    height: "16px",
+                    fontSize: "9px",
+                    fontFamily: "'Inter', sans-serif",
+                    fontWeight: 600,
+                    letterSpacing: 0,
+                  }}
+                >
+                  {cartItems.length > 9 ? "9+" : cartItems.length}
+                </span>
+              )}
+            </Link>
+          )}
+          <div className="relative" ref={profileMenuRef}>
           <button
             type="button"
             onClick={() => setIsProfileMenuOpen((isOpen) => !isOpen)}
@@ -355,12 +407,12 @@ const Nav = () => {
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="22"
-              height="22"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -532,7 +584,28 @@ const Nav = () => {
               )}
             </div>
           )}
+          </div>
         </div>
+      </div>
+      <div
+        className="mt-3 flex items-center justify-center gap-8 border-t border-[#e4e2df] pt-3 text-sm font-bold uppercase tracking-[0.16em] lg:hidden"
+        style={{
+          color: "#7A6E63",
+          borderColor: isOverHomeBanner ? "transparent" : "#e4e2df",
+        }}
+      >
+        <Link
+          to="/#products"
+          className="transition-colors hover:text-[#C9A96E]"
+        >
+          Shop
+        </Link>
+        <Link
+          to="/#products"
+          className="transition-colors hover:text-[#C9A96E]"
+        >
+          Categories
+        </Link>
       </div>
     </nav>
   );

@@ -107,31 +107,15 @@ const Home = () => {
               </h1>
             </div>
           ) : (
-            <div className="pt-20 pb-20 text-center flex flex-col items-center">
-              <span
-                className="text-[10px] uppercase tracking-[0.24em] font-medium mb-6"
-                style={{ color: "#C9A96E" }}
-              >
-                The Collection
-              </span>
-              <h1
-                className="text-5xl lg:text-7xl font-light leading-tight mb-6"
-                style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  color: "#1b1c1a",
-                }}
-              >
-                Curated Archive
-              </h1>
-              <p
-                className="max-w-xl mx-auto text-sm leading-relaxed"
-                style={{ color: "#7A6E63" }}
-              >
-                Discover our latest curation of premium minimalist pieces,
-                meticulously designed for effortless elegance and enduring
-                quality.
-              </p>
-            </div>
+            <header
+              className="relative left-1/2 w-screen -translate-x-1/2 bg-[#fbf9f6] pb-12 pt-[4.5rem] md:pt-14"
+            >
+              <img
+                src="/snitch-home-banner.jpg"
+                alt="Snitch streetwear collection"
+                className="block h-auto w-full"
+              />
+            </header>
           )}
 
           {/* ── Product Grid ── */}
