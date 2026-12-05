@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { useCart } from "../hook/useCart";
 import { Link, useLocation, useNavigate } from "react-router";
 import Toast from "../../Shared/Components/Toast";
+import { isStockLimitError, SOLD_OUT_MESSAGE } from "../utils/stock";
 
 /* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
 const tokens = {
@@ -39,8 +40,8 @@ const Cart = () => {
   const [toast, setToast] = useState(null);
   const toastSequence = useRef(0);
 
-  const showToast = useCallback((message) => {
-    setToast({ id: ++toastSequence.current, message });
+  const showToast = useCallback((message, variant = "success") => {
+    setToast({ id: ++toastSequence.current, message, variant });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -86,12 +87,39 @@ const Cart = () => {
     }
   };
 
-  const handleQuantityChange = async (updateQuantity, item) => {
+  const handleQuantityChange = async (
+    updateQuantity,
+    item,
+    { isIncrement = false, quantity, stock } = {},
+  ) => {
     setCartActionError("");
+    const stockLimit = Number(stock);
+    if (
+      isIncrement &&
+      Number.isFinite(stockLimit) &&
+      quantity >= stockLimit
+    ) {
+      showToast(SOLD_OUT_MESSAGE, "error");
+      return;
+    }
+
     try {
       await updateQuantity(item);
-      showToast("Cart updated successfully");
+      if (
+        isIncrement &&
+        Number.isFinite(stockLimit) &&
+        quantity + 1 >= stockLimit
+      ) {
+        showToast(SOLD_OUT_MESSAGE, "error");
+      } else {
+        showToast("Cart updated successfully");
+      }
     } catch (error) {
+      if (isStockLimitError(error)) {
+        showToast(SOLD_OUT_MESSAGE, "error");
+        return;
+      }
+
       setCartActionError(
         error.response?.data?.message ||
           "Unable to update this item. Please try again.",
@@ -107,6 +135,7 @@ const Cart = () => {
           key={toast?.id}
           message={toast?.message}
           onDismiss={dismissToast}
+          variant={toast?.variant}
         />
         <link
           href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
@@ -159,6 +188,7 @@ const Cart = () => {
         key={toast?.id}
         message={toast?.message}
         onDismiss={dismissToast}
+        variant={toast?.variant}
       />
       {/* Google Fonts */}
       <link
@@ -167,452 +197,328 @@ const Cart = () => {
       />
 
       <div
-        className="min-h-screen pb-24 selection:bg-[#C9A96E]/30"
+        className="flex min-h-[calc(100vh-5.5rem)] flex-col selection:bg-[#C9A96E]/30"
         style={{
           backgroundColor: tokens.surface,
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        {/* ── Main Content ── */}
-        <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-12 lg:pt-20">
-          <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start">
-            {/* ═══════════════════════════════════════════════
-                            LEFT COLUMN — Cart Items (65%)
-                        ═══════════════════════════════════════════════ */}
-            <div className="w-full lg:w-[65%]">
-              {/* Heading */}
-              <div className="mb-10">
-                <h1
-                  className="font-light leading-[1.05] mb-2"
-                  style={{
-                    fontFamily: "'Cormorant Garamond', serif",
-                    color: tokens.onSurface,
-                    fontSize: "clamp(2.5rem, 5vw, 3.5rem)",
-                  }}
-                >
-                  Your Selection
-                </h1>
-                <p
-                  className="text-[10px] uppercase tracking-[0.24em] font-medium"
-                  style={{ color: tokens.muted }}
-                >
-                  {cart?.items?.length}{" "}
-                  {cart?.items?.length === 1 ? "piece" : "pieces"}
-                </p>
-              </div>
+        <main className="w-full flex-1">
+          <section className="w-full border-y border-[#e4e2df] bg-[#fbf9f6] px-4 py-6 sm:px-8 sm:py-8 lg:px-16 xl:px-24">
+            <h1
+              className="mb-6 text-3xl font-medium text-[#1b1c1a] sm:text-4xl"
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            >
+              Shopping Cart
+            </h1>
 
-              {cartActionError && (
-                <p className="mb-6 text-sm text-red-600" role="alert">
-                  {cartActionError}
-                </p>
-              )}
+            <div className="grid items-start gap-8 lg:gap-12 xl:gap-16 lg:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.8fr)]">
+              <section className="min-w-0" aria-label="Cart items">
+                {cartActionError && (
+                  <p className="mb-4 text-sm text-red-600" role="alert">
+                    {cartActionError}
+                  </p>
+                )}
 
-              {/* ── Cart Item List ── */}
-              <div className="flex flex-col gap-6">
-                {cart.items.map((item) => {
-                  const {
-                    product,
-                    variant: variantId,
-                    price,
-                    product: { _id },
-                  } = item;
-                  const cartItemId = item._id;
-                  const variantDetail = getVariantDetails(product, variantId);
-                  const imageUrl = getDisplayImage(product, variantDetail);
-                  const displayPrice =
-                    price ?? variantDetail?.price ?? product?.price;
-                  const qty = item.quantity ?? 1;
-                  const attributes = variantDetail?.attributes ?? {};
-                  const stock = variantDetail?.stock;
-                  const variantPrice = variantDetail?.price;
+                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b border-[#e4e2df] pb-3 text-xs font-medium uppercase tracking-[0.15em] text-[#7A6E63] md:grid">
+                  <span>Product</span>
+                  <span className="text-center">Quantity</span>
+                  <span className="text-right">Total</span>
+                  <span className="text-center">Action</span>
+                </div>
 
-                  return (
-                    <div
-                      key={cartItemId}
-                      className="flex gap-6 md:gap-8 p-6 md:p-8 transition-all duration-300"
-                      style={{ backgroundColor: tokens.surfaceLow }}
-                    >
-                      {/* Product Image */}
+                <div className="divide-y divide-[#e4e2df]">
+                  {cart.items.map((item) => {
+                    const {
+                      product,
+                      variant: variantId,
+                      price,
+                      product: { _id },
+                    } = item;
+                    const cartItemId = item._id;
+                    const variantDetail = getVariantDetails(product, variantId);
+                    const imageUrl = getDisplayImage(product, variantDetail);
+                    const displayPrice =
+                      price ?? variantDetail?.price ?? product?.price;
+                    const qty = item.quantity ?? 1;
+                    const attributes = variantDetail?.attributes ?? {};
+                    const stock = variantDetail?.stock;
+                    const variantPrice = variantDetail?.price;
+                    const unitPrice =
+                      variantPrice?.amount ?? displayPrice?.amount;
+                    const lineTotal =
+                      unitPrice == null
+                        ? null
+                        : Number(unitPrice) * Number(qty);
+                    const currency =
+                      variantPrice?.currency ??
+                      displayPrice?.currency ??
+                      cart.currency ??
+                      "INR";
+
+                    return (
                       <div
-                        className="flex-shrink-0 overflow-hidden"
-                        style={{
-                          width: "clamp(100px, 15vw, 160px)",
-                          aspectRatio: "4/5",
-                          backgroundColor: tokens.surfaceHighest,
-                        }}
+                        key={cartItemId}
+                        className="grid grid-cols-2 gap-x-4 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_144px_132px_48px] md:items-center md:gap-4"
                       >
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={product?.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div
-                            className="w-full h-full flex items-center justify-center"
-                            style={{ backgroundColor: tokens.surfaceHigh }}
-                          />
-                        )}
-                      </div>
-
-                      {/* Product Info */}
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div>
-                          {/* Title */}
-                          <h2
-                            className="font-light leading-tight mb-3"
-                            style={{
-                              fontFamily: "'Cormorant Garamond', serif",
-                              fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
-                              color: tokens.onSurface,
-                            }}
-                          >
-                            {product?.title}
-                          </h2>
-
-                          {/* Variant Attribute Chips */}
-                          {Object.keys(attributes).length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-3">
-                              {Object.entries(attributes).map(([key, val]) => (
-                                <span
-                                  key={key}
-                                  className="px-3 py-1 text-[9px] uppercase tracking-[0.18em] font-medium"
-                                  style={{
-                                    backgroundColor: tokens.primary,
-                                    color: "#fff",
-                                  }}
+                        <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
+                          <div className="h-16 w-16 flex-none overflow-hidden rounded-lg bg-[#f5f3f0] sm:h-20 sm:w-20">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={product?.title ?? ""}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="h-full w-full bg-[#eae8e5]" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <h2 className="text-base font-medium leading-snug text-[#1b1c1a] sm:text-lg">
+                              {product?.title}
+                            </h2>
+                            {Object.keys(attributes).length > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-[#7A6E63]">
+                                {Object.entries(attributes).map(
+                                  ([key, value]) => (
+                                    <span key={key}>
+                                      {key}: {value}
+                                    </span>
+                                  ),
+                                )}
+                              </div>
+                            )}
+                            {stock !== undefined && (
+                              <p className="mt-1 text-xs text-[#7A6E63]">
+                                {stock > 0
+                                  ? `${stock} in stock`
+                                  : "Out of stock"}
+                              </p>
+                            )}
+                            {displayPrice?.amount != null &&
+                              variantPrice?.amount != null &&
+                              Number(displayPrice.amount) !==
+                                Number(variantPrice.amount) && (
+                                <p
+                                  className={`mt-1 text-xs ${
+                                    Number(displayPrice.amount) >
+                                    Number(variantPrice.amount)
+                                      ? "text-green-800"
+                                      : "text-red-600"
+                                  }`}
                                 >
-                                  {val}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Price */}
-                          <p
-                            className="text-[11px] uppercase tracking-[0.2em] font-medium mb-1"
-                            style={{ color: tokens.onSurface }}
-                          >
-                            {displayPrice
-                              ? formatCurrency(
-                                  displayPrice.amount,
-                                  displayPrice.currency,
-                                )
-                              : "—"}
-                          </p>
-
-                          {/* Stock */}
-                          {stock !== undefined && (
-                            <p
-                              className="text-[10px] uppercase tracking-[0.15em] mb-4"
-                              style={{ color: tokens.muted }}
-                            >
-                              {stock > 0 ? `${stock} in stock` : "Out of stock"}
-                            </p>
-                          )}
-                          {displayPrice.amount !== variantPrice.amount && (
-                            <>
-                              {displayPrice.amount > variantPrice.amount ? (
-                                <p className="text-[10px] uppercase tracking-[0.15em] mb-4 text-green-800 font-bold">
-                                  {" "}
-                                  you will get this at{" "}
-                                  {formatCurrency(
-                                    variantPrice.amount,
-                                    variantPrice.currency,
-                                  )}{" "}
-                                  save{" "}
-                                  {Math.abs(
-                                    variantPrice.amount - displayPrice.amount,
-                                  )}
-                                  .{" "}
-                                </p>
-                              ) : (
-                                <p className="text-[10px] uppercase tracking-[0.15em] mb-4 text-red-600 font-bold">
-                                  {" "}
-                                  Warning this product will cost you{" "}
-                                  {Math.abs(
-                                    variantPrice.amount - displayPrice.amount,
-                                  )}{" "}
-                                  more.{" "}
+                                  {Number(displayPrice.amount) >
+                                  Number(variantPrice.amount)
+                                    ? `Price reduced to ${formatCurrency(variantPrice.amount, variantPrice.currency)}.`
+                                    : `Price increased by ${formatCurrency(Number(variantPrice.amount) - Number(displayPrice.amount), variantPrice.currency)}.`}
                                 </p>
                               )}
-                            </>
-                          )}
+                          </div>
                         </div>
 
-                        {/* Bottom Row: Quantity + Remove */}
-                        <div className="flex items-center justify-between flex-wrap gap-4">
-                          {/* Quantity Stepper */}
-                          <div
-                            className="flex items-center"
-                            style={{
-                              border: `1px solid ${tokens.outlineVariant}`,
-                            }}
-                          >
-                            <button
-                              id={`qty-dec-${cartItemId}`}
-                              onClick={() =>
-                                handleQuantityChange(handleDecrementCartItem, {
-                                  productId: _id,
-                                  variantId,
-                                })
-                              }
-                              disabled={qty <= 1}
-                              className="w-9 h-9 flex items-center justify-center text-sm font-light transition-colors hover:opacity-60 disabled:cursor-not-allowed disabled:opacity-40"
-                              style={{
-                                color: tokens.onSurface,
-                                borderRight: `1px solid ${tokens.outlineVariant}`,
-                              }}
-                              aria-label="Decrease quantity"
-                            >
-                              −
-                            </button>
-                            <span
-                              className="w-10 text-center text-[11px] tracking-[0.12em] font-medium select-none"
-                              style={{ color: tokens.onSurface }}
-                            >
-                              {qty}
+                        <div className="col-span-2 flex items-center justify-between gap-3 md:contents">
+                          <div className="flex items-center gap-2 md:justify-center">
+                            <span className="text-sm text-[#7A6E63] md:hidden">
+                              Qty
                             </span>
-                            <button
-                              id={`qty-inc-${cartItemId}`}
-                              onClick={() =>
-                                handleQuantityChange(handleIncrementCartItem, {
-                                  productId: _id,
-                                  variantId,
-                                })
-                              }
-                              className="w-9 h-9 flex items-center justify-center text-sm font-light transition-colors hover:opacity-60"
-                              style={{
-                                color: tokens.onSurface,
-                                borderLeft: `1px solid ${tokens.outlineVariant}`,
-                              }}
-                              aria-label="Increase quantity"
-                            >
-                              +
-                            </button>
+                            <div className="inline-flex items-center rounded-full border border-[#d0c5b5] px-1">
+                              <button
+                                id={`qty-dec-${cartItemId}`}
+                                type="button"
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    handleDecrementCartItem,
+                                    {
+                                      productId: _id,
+                                      variantId,
+                                    },
+                                  )
+                                }
+                                disabled={qty <= 1}
+                                className="flex h-8 w-8 items-center justify-center text-base text-[#1b1c1a] transition-colors hover:text-[#C9A96E] disabled:cursor-not-allowed disabled:opacity-40"
+                                aria-label={`Decrease ${product?.title} quantity`}
+                              >
+                                −
+                              </button>
+                              <span
+                                className="min-w-8 text-center text-sm font-medium text-[#1b1c1a]"
+                                aria-live="polite"
+                              >
+                                {qty}
+                              </span>
+                              <button
+                                id={`qty-inc-${cartItemId}`}
+                                type="button"
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    handleIncrementCartItem,
+                                    {
+                                      productId: _id,
+                                      variantId,
+                                    },
+                                    { isIncrement: true, quantity: qty, stock },
+                                  )
+                                }
+                                className="flex h-8 w-8 items-center justify-center text-base text-[#1b1c1a] transition-colors hover:text-[#C9A96E]"
+                                aria-label={`Increase ${product?.title} quantity`}
+                              >
+                                +
+                              </button>
+                            </div>
                           </div>
 
-                          {/* Remove */}
+                          <div className="flex items-center gap-2 md:justify-end">
+                            <span className="text-sm text-[#7A6E63] md:hidden">
+                              Total
+                            </span>
+                            <span className="text-base font-semibold text-[#1b1c1a]">
+                              {lineTotal == null
+                                ? "—"
+                                : formatCurrency(lineTotal, currency)}
+                            </span>
+                          </div>
+
                           <button
                             id={`remove-${cartItemId}`}
+                            type="button"
                             onClick={() =>
                               handleRemove({ productId: _id, variantId })
                             }
-                            className="text-[10px] uppercase tracking-[0.22em] font-medium transition-all duration-200 hover:underline hover:opacity-70"
-                            style={{ color: tokens.muted }}
+                            className="flex h-10 w-10 items-center justify-center text-[#7A6E63] transition-colors hover:text-[#a4473f]"
+                            aria-label={`Remove ${product?.title} from cart`}
                           >
-                            Remove
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M3 6h18" />
+                              <path d="M8 6V4h8v2" />
+                              <path d="m19 6-1 14H6L5 6" />
+                              <path d="M10 11v5m4-5v5" />
+                            </svg>
                           </button>
                         </div>
                       </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <aside className="w-full lg:sticky lg:top-28">
+                <div className="rounded-2xl border border-[#e4e2df] bg-[#fbf9f6] p-5 sm:p-6">
+                  <h2
+                    className="mb-5 text-2xl font-medium text-[#1b1c1a]"
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  >
+                    Order Summary
+                  </h2>
+
+                  <div className="space-y-4 border-y border-[#e4e2df] py-5">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#7A6E63]">Subtotal</span>
+                      <span className="text-sm font-medium text-[#1b1c1a]">
+                        {formatCurrency(cart.totalPrice, cart.currency || "INR")}
+                      </span>
                     </div>
-                  );
-                })}
-              </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#7A6E63]">Shipping</span>
+                      <span className="text-right text-xs font-medium text-[#7A6E63]">
+                        {cart.totalPrice >= 15000
+                          ? "Complimentary"
+                          : "Complimentary over INR 15,000"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-sm text-[#7A6E63]">
+                        Duties &amp; Taxes
+                      </span>
+                      <span className="text-xs text-[#7A6E63]">Included</span>
+                    </div>
+                  </div>
 
-              {/* Policy strip */}
-              <div
-                className="mt-10 pt-8 grid grid-cols-3 gap-4 text-[10px] uppercase tracking-[0.12em]"
-                style={{
-                  borderTop: `1px solid ${tokens.surfaceHighest}`,
-                  color: tokens.muted,
-                }}
-              >
-                <div>
-                  <p
-                    className="font-medium mb-1"
-                    style={{ color: tokens.secondary }}
+                  <div className="flex items-center justify-between py-5">
+                    <span className="font-medium text-[#1b1c1a]">Total</span>
+                    <span className="text-lg font-semibold text-[#1b1c1a]">
+                      {formatCurrency(cart.totalPrice, cart.currency || "INR")}
+                    </span>
+                  </div>
+
+                  {checkoutMessage && (
+                    <p
+                      className="mb-3 text-center text-xs text-[#7A6E63]"
+                      role="status"
+                    >
+                      {checkoutMessage}
+                    </p>
+                  )}
+                  <button
+                    id="proceed-checkout"
+                    type="button"
+                    className="mb-3 w-full rounded-full bg-[#1b1c1a] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a]"
+                    onClick={handleCheckout}
                   >
-                    Shipping
-                  </p>
-                  <p>Complimentary over INR 15,000</p>
-                </div>
-                <div>
-                  <p
-                    className="font-medium mb-1"
-                    style={{ color: tokens.secondary }}
+                    Checkout Now
+                  </button>
+                  <button
+                    id="continue-shopping"
+                    type="button"
+                    className="w-full rounded-full border border-[#d0c5b5] py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1b1c1a] transition-colors hover:border-[#C9A96E]"
+                    onClick={() => navigate("/")}
                   >
-                    Returns
+                    Continue Shopping
+                  </button>
+                  <p className="mt-5 text-center text-xs leading-relaxed text-[#7A6E63]">
+                    Free returns within 14 days · Authenticity guaranteed
                   </p>
-                  <p>Within 14 days of delivery</p>
                 </div>
-                <div>
-                  <p
-                    className="font-medium mb-1"
-                    style={{ color: tokens.secondary }}
-                  >
-                    Authenticity
-                  </p>
-                  <p>100% Guaranteed</p>
-                </div>
-              </div>
+              </aside>
             </div>
+          </section>
+        </main>
 
-            {/* ═══════════════════════════════════════════════
-                            RIGHT COLUMN — Order Summary (35%, Sticky)
-                        ═══════════════════════════════════════════════ */}
-            <div className="w-full lg:w-[35%] lg:sticky lg:top-28">
-              <div
-                className="p-8"
-                style={{
-                  backgroundColor: tokens.surfaceLowest,
-                  boxShadow: "0 20px 40px rgba(27,28,26,0.04)",
-                }}
+        <footer className="sticky bottom-0 z-30 mt-auto w-full border-t border-[#e4e2df] bg-[#fbf9f6]">
+          <div className="mx-auto grid w-full grid-cols-1 gap-5 px-4 py-6 text-[#1b1c1a] sm:grid-cols-3 sm:gap-8 sm:px-8 lg:px-16 xl:px-24">
+            <div>
+              <h2
+                className="mb-2 text-lg font-medium text-[#C9A96E]"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
-                {/* Heading */}
-                <h2
-                  className="font-light mb-6"
-                  style={{
-                    fontFamily: "'Cormorant Garamond', serif",
-                    fontSize: "1.75rem",
-                    color: tokens.onSurface,
-                  }}
-                >
-                  The Total
-                </h2>
-
-                {/* Tonal divider */}
-                <div
-                  className="mb-6"
-                  style={{ height: 1, backgroundColor: tokens.surfaceHighest }}
-                />
-
-                {/* Line items */}
-                <div className="flex flex-col gap-4 mb-6">
-                  <div className="flex justify-between items-baseline">
-                    <span
-                      className="text-[10px] uppercase tracking-[0.18em]"
-                      style={{ color: tokens.secondary }}
-                    >
-                      Subtotal
-                    </span>
-                    <span
-                      className="text-[11px] uppercase tracking-[0.12em] font-medium"
-                      style={{ color: tokens.onSurface }}
-                    >
-                      {formatCurrency(cart.totalPrice)}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-baseline">
-                    <span
-                      className="text-[10px] uppercase tracking-[0.18em]"
-                      style={{ color: tokens.secondary }}
-                    >
-                      Shipping
-                    </span>
-                    <span
-                      className="text-[10px] uppercase tracking-[0.1em]"
-                      style={{
-                        color:
-                          cart.totalPrice >= 15000 ? "#5a7a5a" : tokens.muted,
-                      }}
-                    >
-                      {cart.totalPrice >= 15000
-                        ? "Complimentary"
-                        : `Complimentary over INR 15,000`}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between items-baseline">
-                    <span
-                      className="text-[10px] uppercase tracking-[0.18em]"
-                      style={{ color: tokens.secondary }}
-                    >
-                      Duties & Taxes
-                    </span>
-                    <span
-                      className="text-[10px] uppercase tracking-[0.1em]"
-                      style={{ color: tokens.muted }}
-                    >
-                      Included
-                    </span>
-                  </div>
-                </div>
-
-                {/* Total divider */}
-                <div
-                  className="mb-6"
-                  style={{ height: 1, backgroundColor: tokens.surfaceHighest }}
-                />
-
-                {/* Grand Total */}
-                <div className="flex justify-between items-baseline mb-8">
-                  <span
-                    className="text-[10px] uppercase tracking-[0.22em] font-medium"
-                    style={{ color: tokens.onSurface }}
-                  >
-                    Total
-                  </span>
-                  <span
-                    className="text-base uppercase tracking-[0.18em] font-medium"
-                    style={{ color: tokens.onSurface }}
-                  >
-                    {formatCurrency(cart.totalPrice)}
-                  </span>
-                </div>
-
-                {/* Primary CTA */}
-                {checkoutMessage && (
-                  <p
-                    className="mb-3 text-center text-xs"
-                    style={{ color: tokens.secondary }}
-                    role="status"
-                  >
-                    {checkoutMessage}
-                  </p>
-                )}
-                <button
-                  id="proceed-checkout"
-                  className="w-full py-4 mb-3 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
-                  style={{
-                    backgroundColor: tokens.onSurface,
-                    color: tokens.surface,
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = tokens.primary;
-                    e.currentTarget.style.color = tokens.onSurface;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = tokens.onSurface;
-                    e.currentTarget.style.color = tokens.surface;
-                  }}
-                  onClick={handleCheckout}
-                >
-                  Proceed to Checkout
-                </button>
-
-                {/* Secondary ghost CTA */}
-                <button
-                  id="continue-shopping"
-                  className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300"
-                  style={{
-                    backgroundColor: "transparent",
-                    border: `1px solid ${tokens.outlineVariant}`,
-                    color: tokens.onSurface,
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = tokens.primary;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = tokens.outlineVariant;
-                  }}
-                  onClick={() => navigate("/")}
-                >
-                  Continue Shopping
-                </button>
-
-                {/* Policy footnote */}
-                <p
-                  className="mt-6 text-center text-[9px] uppercase tracking-[0.14em] leading-relaxed"
-                  style={{ color: tokens.muted }}
-                >
-                  Free returns within 14 days · Authenticity guaranteed
-                </p>
-              </div>
+                Shipping
+              </h2>
+              <p className="text-sm text-[#7A6E63]">
+                Complimentary over INR 15,000
+              </p>
+            </div>
+            <div>
+              <h2
+                className="mb-2 text-lg font-medium text-[#C9A96E]"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                Returns
+              </h2>
+              <p className="text-sm text-[#7A6E63]">
+                Within 14 days of delivery
+              </p>
+            </div>
+            <div>
+              <h2
+                className="mb-2 text-lg font-medium text-[#C9A96E]"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                Authenticity
+              </h2>
+              <p className="text-sm text-[#7A6E63]">100% Guaranteed</p>
             </div>
           </div>
-        </div>
+        </footer>
       </div>
     </>
   );

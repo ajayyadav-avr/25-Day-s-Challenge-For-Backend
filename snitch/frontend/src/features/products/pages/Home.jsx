@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useCart } from "../../cart/hook/useCart";
+import { isStockLimitError, SOLD_OUT_MESSAGE } from "../../cart/utils/stock";
 import Toast from "../../Shared/Components/Toast";
+import { toggleWishlistProduct } from "../../wishlist/state/wishlist.slice";
 
 const PRODUCT_CATEGORIES = [
   {
@@ -76,8 +78,10 @@ const FooterItem = ({ children, onClick }) => (
 const Home = () => {
   const products = useSelector((state) => state.product.products);
   const cartItems = useSelector((state) => state.cart?.items ?? []);
+  const wishlistItems = useSelector((state) => state.wishlist);
   const user = useSelector((state) => state.auth.user);
   const isAuthLoading = useSelector((state) => state.auth.loading);
+  const dispatch = useDispatch();
   const { handleGetAllProducts } = useProduct();
   const {
     handleAddItem,
@@ -106,8 +110,8 @@ const Home = () => {
     right: false,
   });
 
-  const showToast = useCallback((message) => {
-    setToast({ id: ++toastSequence.current, message });
+  const showToast = useCallback((message, variant = "success") => {
+    setToast({ id: ++toastSequence.current, message, variant });
   }, []);
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -173,28 +177,30 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    if (location.pathname !== "/" || location.hash !== "#categories") {
-      return undefined;
-    }
+    const targetId = {
+      "#categories": "categories",
+      "#products": "products",
+    }[location.hash];
+    if (location.pathname !== "/" || !targetId) return undefined;
 
-    const categorySection = document.getElementById("categories");
-    if (!categorySection) return undefined;
+    const target = document.getElementById(targetId);
+    if (!target) return undefined;
 
-    const scrollToCategories = () =>
-      categorySection.scrollIntoView({ behavior: "smooth", block: "start" });
+    const scrollToTarget = () =>
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
     const bannerImage = document.querySelector("header img");
 
     if (!bannerImage || bannerImage.complete) {
-      const animationFrame = window.requestAnimationFrame(scrollToCategories);
+      const animationFrame = window.requestAnimationFrame(scrollToTarget);
       return () => window.cancelAnimationFrame(animationFrame);
     }
 
-    bannerImage.addEventListener("load", scrollToCategories, { once: true });
-    bannerImage.addEventListener("error", scrollToCategories, { once: true });
+    bannerImage.addEventListener("load", scrollToTarget, { once: true });
+    bannerImage.addEventListener("error", scrollToTarget, { once: true });
 
     return () => {
-      bannerImage.removeEventListener("load", scrollToCategories);
-      bannerImage.removeEventListener("error", scrollToCategories);
+      bannerImage.removeEventListener("load", scrollToTarget);
+      bannerImage.removeEventListener("error", scrollToTarget);
     };
   }, [location.hash, location.pathname]);
 
@@ -276,6 +282,7 @@ const Home = () => {
     );
 
   const handleAddToCart = async (product, variant) => {
+    setCartError(null);
     if (!variant) {
       setCartError({
         productId: product._id,
@@ -284,17 +291,31 @@ const Home = () => {
       return;
     }
 
-    setCartError(null);
+    const currentQuantity = getCartQuantity(product, variant);
+    const stock = Number(variant.stock);
+    if (Number.isFinite(stock) && currentQuantity >= stock) {
+      showToast(SOLD_OUT_MESSAGE, "error");
+      return;
+    }
+
     setPendingProductId(product._id);
     try {
       await handleAddItem({
         productId: product._id,
         variantId: variant._id,
       });
-      showToast("Cart updated successfully");
+      if (Number.isFinite(stock) && currentQuantity + 1 >= stock) {
+        showToast(SOLD_OUT_MESSAGE, "error");
+      } else {
+        showToast("Cart updated successfully");
+      }
     } catch (error) {
       if (error.response?.status === 401) {
         setIsAuthPromptOpen(true);
+        return;
+      }
+      if (isStockLimitError(error)) {
+        showToast(SOLD_OUT_MESSAGE, "error");
         return;
       }
 
@@ -311,6 +332,17 @@ const Home = () => {
 
   const handleQuantityChange = async (product, variant, direction) => {
     setCartError(null);
+    const currentQuantity = getCartQuantity(product, variant);
+    const stock = Number(variant?.stock);
+    if (
+      direction === "increase" &&
+      Number.isFinite(stock) &&
+      currentQuantity >= stock
+    ) {
+      showToast(SOLD_OUT_MESSAGE, "error");
+      return;
+    }
+
     setPendingProductId(product._id);
     try {
       const item = { productId: product._id, variantId: variant._id };
@@ -321,10 +353,22 @@ const Home = () => {
       } else {
         await handleDecrementCartItem(item);
       }
-      showToast("Cart updated successfully");
+      if (
+        direction === "increase" &&
+        Number.isFinite(stock) &&
+        currentQuantity + 1 >= stock
+      ) {
+        showToast(SOLD_OUT_MESSAGE, "error");
+      } else {
+        showToast("Cart updated successfully");
+      }
     } catch (error) {
       if (error.response?.status === 401) {
         setIsAuthPromptOpen(true);
+        return;
+      }
+      if (isStockLimitError(error)) {
+        showToast(SOLD_OUT_MESSAGE, "error");
         return;
       }
 
@@ -396,6 +440,7 @@ const Home = () => {
         message={toast?.message}
         onDismiss={dismissToast}
         centered
+        variant={toast?.variant}
       />
       {/* Google Fonts */}
       <link
@@ -410,10 +455,7 @@ const Home = () => {
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        <div
-          id="products"
-          className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24"
-        >
+        <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
           {/* ── Hero / Header ── */}
           {searchTerm ? (
             <div className="pt-14 pb-10">
@@ -565,6 +607,11 @@ const Home = () => {
           )}
 
           {/* ── Product Grid ── */}
+          <div
+            id="products"
+            className="scroll-mt-36 md:scroll-mt-24"
+            aria-hidden="true"
+          />
           {isLoadingProducts && products.length === 0 ? (
             <div className="py-24 text-center text-sm" style={{ color: "#7A6E63" }}>
               Loading products...
@@ -581,7 +628,7 @@ const Home = () => {
               <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
                 {!searchTerm && (
                   <h2
-                    className="mb-8 text-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
+                    className="mb-8 text-left text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
                     style={{ fontFamily: "'Cormorant Garamond', serif" }}
                   >
                     Collection
@@ -616,6 +663,9 @@ const Home = () => {
                     Number.isFinite(Number(stock)) &&
                     Number(stock) <= quantity;
                   const isPending = pendingProductId !== null;
+                  const isWishlisted = wishlistItems.some(
+                    (item) => String(item._id) === String(product._id),
+                  );
 
                   return (
                     <article
@@ -624,7 +674,7 @@ const Home = () => {
                       className="group flex aspect-[4/5] cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
                     >
                       <div
-                        className="min-h-0 flex-1 overflow-hidden"
+                        className="relative min-h-0 flex-1 overflow-hidden"
                         style={{ backgroundColor: "#f5f3f0" }}
                       >
                         <img
@@ -632,11 +682,43 @@ const Home = () => {
                           alt={product.title}
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            dispatch(toggleWishlistProduct(product));
+                          }}
+                          aria-label={
+                            isWishlisted
+                              ? `Remove ${product.title} from wishlist`
+                              : `Add ${product.title} to wishlist`
+                          }
+                          aria-pressed={isWishlisted}
+                          className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#d0c5b5] transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A96E] ${
+                            isWishlisted
+                              ? "bg-[#C9A96E] text-[#1b1c1a]"
+                              : "bg-[#fbf9f6]/95 text-[#1b1c1a]"
+                          }`}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            fill={isWishlisted ? "currentColor" : "none"}
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                            className="h-5 w-5"
+                          >
+                            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+                          </svg>
+                        </button>
                       </div>
 
-                      <div className="flex flex-none flex-col p-3 md:p-4">
+                      <div className="flex flex-none flex-col p-2 md:p-3">
                         <h3
-                          className="mb-3 line-clamp-2 min-h-10 text-base leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-lg"
+                          className="mb-2 line-clamp-2 min-h-9 text-sm leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-base"
                           style={{
                             fontFamily: "'Cormorant Garamond', serif",
                             color: "#1b1c1a",
@@ -648,7 +730,7 @@ const Home = () => {
                         <div className="mt-auto border-t border-[#e4e2df] pt-2">
                           {quantity > 0 ? (
                             <div
-                              className="flex h-11 items-center justify-between"
+                              className="flex h-10 items-center justify-between"
                               onClick={(event) => event.stopPropagation()}
                               aria-label={`Quantity for ${product.title}`}
                             >
@@ -662,7 +744,7 @@ const Home = () => {
                                   )
                                 }
                                 disabled={isPending}
-                                className="flex h-10 w-10 items-center justify-center border border-[#d0c5b5] text-lg text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
                                 aria-label={`Decrease ${product.title} quantity`}
                               >
                                 −
@@ -682,8 +764,8 @@ const Home = () => {
                                     "increase",
                                   )
                                 }
-                                disabled={isPending || isAtStockLimit}
-                                className="flex h-10 w-10 items-center justify-center border border-[#d0c5b5] text-lg text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                disabled={isPending}
+                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
                                 aria-label={`Increase ${product.title} quantity`}
                               >
                                 +
@@ -696,10 +778,8 @@ const Home = () => {
                                 event.stopPropagation();
                                 handleAddToCart(product, variant);
                               }}
-                              disabled={
-                                isPending || !variant || isAtStockLimit
-                              }
-                              className="h-11 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50"
+                              disabled={isPending || !variant}
+                              className="h-10 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {!variant
                                 ? "Unavailable"

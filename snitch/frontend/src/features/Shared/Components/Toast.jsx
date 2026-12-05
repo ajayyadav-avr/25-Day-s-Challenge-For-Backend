@@ -1,6 +1,11 @@
 import { useEffect } from "react";
 
-const Toast = ({ message, onDismiss, centered = false }) => {
+const Toast = ({
+  message,
+  onDismiss,
+  centered = true,
+  variant = "success",
+}) => {
   useEffect(() => {
     if (!message) return undefined;
 
@@ -18,23 +23,31 @@ const Toast = ({ message, onDismiss, centered = false }) => {
           : "fixed top-24 right-6 z-[100] flex items-center gap-3 px-5 py-4 shadow-xl"
       }
       style={{
-        backgroundColor: "#1b1c1a",
+        backgroundColor: variant === "error" ? "#a4473f" : "#1b1c1a",
+        borderColor: variant === "error" ? "#a4473f" : "#C9A96E",
         color: "#fbf9f6",
         fontFamily: "'Inter', sans-serif",
       }}
-      role="status"
-      aria-live="polite"
+      role={variant === "error" ? "alert" : "status"}
+      aria-live={variant === "error" ? "assertive" : "polite"}
     >
       {centered ? (
         <span
-          className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#C9A96E] text-lg font-semibold text-[#1b1c1a]"
+          className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-lg font-semibold ${
+            variant === "error"
+              ? "bg-[#fbf9f6] text-[#a4473f]"
+              : "bg-[#C9A96E] text-[#1b1c1a]"
+          }`}
           aria-hidden="true"
         >
-          ✓
+          {variant === "error" ? "!" : "✓"}
         </span>
       ) : (
-        <span style={{ color: "#C9A96E" }} aria-hidden="true">
-          ✓
+        <span
+          style={{ color: variant === "error" ? "#fbf9f6" : "#C9A96E" }}
+          aria-hidden="true"
+        >
+          {variant === "error" ? "!" : "✓"}
         </span>
       )}
       <span className={centered ? "min-w-0 text-sm font-medium sm:text-base" : "text-xs"}>
