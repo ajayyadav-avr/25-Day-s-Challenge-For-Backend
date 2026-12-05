@@ -50,6 +50,29 @@ const PRODUCT_CATEGORIES = [
   },
 ];
 
+const FooterItem = ({ children, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="group flex w-fit cursor-pointer items-center gap-2 whitespace-nowrap text-left text-sm font-medium tracking-wide text-[#1b1c1a]/80 transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] md:text-base"
+  >
+    {children}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="h-4 w-4 flex-none -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+    >
+      <path d="M5 12h14m-6-6 6 6-6 6" />
+    </svg>
+  </button>
+);
+
 const Home = () => {
   const products = useSelector((state) => state.product.products);
   const cartItems = useSelector((state) => state.cart?.items ?? []);
@@ -65,6 +88,7 @@ const Home = () => {
   } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
+  const handleFooterHelpClick = () => navigate("/help");
   const [searchParams] = useSearchParams();
   const searchTerm = searchParams.get("search")?.trim() ?? "";
   const [isLoadingProducts, setIsLoadingProducts] = useState(
@@ -371,6 +395,7 @@ const Home = () => {
         key={toast?.id}
         message={toast?.message}
         onDismiss={dismissToast}
+        centered
       />
       {/* Google Fonts */}
       <link
@@ -551,7 +576,7 @@ const Home = () => {
           ) : matchingProducts.length > 0 ? (
             <section
               aria-label="Collection"
-              className="relative left-1/2 w-screen -translate-x-1/2 pb-32"
+              className="relative left-1/2 w-screen -translate-x-1/2 pb-16"
             >
               <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
                 {!searchTerm && (
@@ -733,20 +758,132 @@ const Home = () => {
           )}
         </div>
 
-        {/* ── Footer ── */}
         <footer
-          className="border-t py-12 text-center"
-          style={{ borderColor: "#e4e2df" }}
+          className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e4e2df] bg-[#fbf9f6] px-6 pb-8 pt-12 text-[#1b1c1a] sm:px-8 md:pt-16"
         >
-          <span
-            className="text-[10px] uppercase tracking-[0.35em]"
-            style={{
-              fontFamily: "'Cormorant Garamond', serif",
-              color: "#C9A96E",
-            }}
-          >
-            Snitch. © {new Date().getFullYear()}
-          </span>
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-12 border-b border-[#e4e2df] pb-12 md:grid-cols-[minmax(0,1.3fr)_minmax(240px,0.7fr)] md:gap-16 md:pb-14">
+              <div>
+                <div className="space-y-4">
+                  <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
+                </div>
+
+                <div className="mt-12 max-w-xl">
+                  <h2
+                    className="text-2xl font-medium text-[#1b1c1a] md:text-3xl"
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  >
+                    Stay Connected
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[#7A6E63] md:text-base">
+                    Follow us on social media for updates, offers and new arrivals.
+                  </p>
+                  <div className="mt-5 flex items-center gap-3">
+                    <span
+                      role="img"
+                      aria-label="Instagram"
+                      title="Instagram"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        aria-hidden="true"
+                        className="h-5 w-5"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+                      </svg>
+                    </span>
+                    <span
+                      role="img"
+                      aria-label="Facebook"
+                      title="Facebook"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                        className="h-5 w-5"
+                      >
+                        <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.3V10H7.5v3h2.8v8h3.2Z" />
+                      </svg>
+                    </span>
+                    <span
+                      role="img"
+                      aria-label="X"
+                      title="X"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                        className="h-4 w-4"
+                      >
+                        <path d="M18.9 1.2h3.7l-8.1 9.2L24 22.9h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2h-2l13.1 17.5Z" />
+                      </svg>
+                    </span>
+                    <span
+                      role="img"
+                      aria-label="WhatsApp"
+                      title="WhatsApp"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="h-5 w-5"
+                      >
+                        <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.1a8.4 8.4 0 1 1 16.2-4.6Z" />
+                        <path d="M8.2 7.7c.3-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4 0 .6l-.6.7c-.2.2-.2.4-.1.6.4.8 1.1 1.5 1.8 2 .7.5 1.3.8 1.7.9.2.1.4 0 .6-.2l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.3.3.3.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-.8-.1-1.8-.4-3.2-1.2-1.8-1-3.1-2.7-3.5-3.3-.4-.7-1-1.8-1-2.8 0-.8.4-1.3.9-1.5Z" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-10 md:justify-self-end md:w-72">
+                <div className="space-y-4">
+                  <FooterItem onClick={handleFooterHelpClick}>About Us</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>Our Story</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>About Our Store</FooterItem>
+                </div>
+                <div className="space-y-4">
+                  <FooterItem onClick={handleFooterHelpClick}>Policies</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>Privacy Policy</FooterItem>
+                  <FooterItem onClick={handleFooterHelpClick}>Terms &amp; Conditions</FooterItem>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-8 text-center">
+              <p
+                className="text-2xl font-medium tracking-[0.12em] text-[#C9A96E] md:text-3xl"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                SNITCH
+              </p>
+              <p className="mt-3 text-xs tracking-wide text-[#7A6E63] md:text-sm">
+                © {new Date().getFullYear()} Snitch. All rights reserved.
+              </p>
+            </div>
+          </div>
         </footer>
       </div>
     </>
