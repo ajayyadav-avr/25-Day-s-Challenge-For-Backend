@@ -6,7 +6,11 @@ import { useNavigate } from "react-router";
 const Dashboard = () => {
   const { handleGetSellerProduct } = useProduct();
   const sellerProducts = useSelector((state) => state.product.sellerProducts);
+  const user = useSelector((state) => state.auth.user);
   const navigate = useNavigate();
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] || "there";
+
+  const handleNewListing = () => navigate("/seller/create-product");
 
   useEffect(() => {
     handleGetSellerProduct();
@@ -28,45 +32,30 @@ const Dashboard = () => {
         }}
       >
         <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
-          {/* ── Page Header ── */}
-          <div className="pt-10 pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 overflow-hidden">
-            <div>
-              <h1
-                className="text-4xl lg:text-5xl font-light leading-tight"
+          {sellerProducts?.length > 0 && (
+            <div className="flex justify-end pb-10 pt-10">
+              <button
+                type="button"
+                onClick={handleNewListing}
+                className="w-full px-8 py-4 text-center text-[11px] font-medium uppercase tracking-[0.3em] transition-all duration-300 md:w-auto"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  color: "#1b1c1a",
+                  backgroundColor: "#1b1c1a",
+                  color: "#fbf9f6",
+                  fontFamily: "'Inter', sans-serif",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "#C9A96E";
+                  e.currentTarget.style.color = "#1b1c1a";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "#1b1c1a";
+                  e.currentTarget.style.color = "#fbf9f6";
                 }}
               >
-                Your Vault
-              </h1>
-              {/* Gold rule separator */}
-              <div
-                className="mt-4 w-14 h-px"
-                style={{ backgroundColor: "#C9A96E" }}
-              />
+                New Listing
+              </button>
             </div>
-
-            <button
-              onClick={() => navigate("/seller/create-product")}
-              className="py-4 px-8 text-[11px] uppercase tracking-[0.3em] font-medium transition-all duration-300 w-full md:w-auto text-center"
-              style={{
-                backgroundColor: "#1b1c1a",
-                color: "#fbf9f6",
-                fontFamily: "'Inter', sans-serif",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#C9A96E";
-                e.currentTarget.style.color = "#1b1c1a";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#1b1c1a";
-                e.currentTarget.style.color = "#fbf9f6";
-              }}
-            >
-              New Listing
-            </button>
-          </div>
+          )}
 
           {/* ── Product Grid ── */}
           {sellerProducts && sellerProducts.length > 0 ? (
@@ -133,24 +122,31 @@ const Dashboard = () => {
               })}
             </div>
           ) : (
-            <div className="py-24 text-center flex flex-col items-center">
-              <span
-                className="text-[10px] uppercase tracking-[0.2em] font-medium mb-4"
-                style={{ color: "#C9A96E" }}
+            <section className="relative left-1/2 flex min-h-[calc(100vh-8rem)] w-screen -translate-x-1/2 flex-col items-center justify-center px-6 py-12 text-center text-[#1b1c1a] sm:px-8 lg:min-h-[calc(100vh-5.5rem)]">
+              <h2
+                className="text-2xl font-medium sm:text-3xl"
               >
-                Empty Vault
-              </span>
+                Welcome aboard, {firstName}! 👋
+              </h2>
+
               <p
-                className="max-w-md mx-auto text-lg leading-relaxed"
-                style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  color: "#7A6E63",
-                }}
+                className="mt-5 text-lg font-medium leading-relaxed text-[#1b1c1a] sm:text-xl"
               >
-                You haven't added any curated pieces to your archive yet. Begin
-                by creating a new listing.
+                Your store. Your vision. Your success.
               </p>
-            </div>
+              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#7A6E63] sm:text-base">
+                "Your business deserves the spotlight. Manage, grow, and take
+                your store to the next level with SNITCH."
+              </p>
+              <button
+                type="button"
+                onClick={handleNewListing}
+                className="mt-10 min-w-56 bg-[#1b1c1a] px-10 py-4 text-[11px] font-medium uppercase tracking-[0.25em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                New Listing
+              </button>
+            </section>
           )}
         </div>
       </div>
