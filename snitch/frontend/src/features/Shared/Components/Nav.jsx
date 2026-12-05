@@ -210,23 +210,26 @@ const Nav = () => {
   if (location.pathname === "/cart") {
     return (
       <nav
-        className="px-8 lg:px-16 xl:px-24 pt-10 pb-6 flex items-center border-b"
-        style={{ borderColor: "#e4e2df" }}
+        className="sticky top-0 z-50 flex min-h-20 items-center border-b bg-[#fbf9f6] px-4 py-4 sm:min-h-[88px] sm:px-8 lg:px-16 xl:px-24"
+        style={{
+          borderColor: "#e4e2df",
+          color: "#7A6E63",
+          fontFamily: "'Inter', sans-serif",
+        }}
       >
         <button
           type="button"
           onClick={handleCheckout}
-          className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-medium transition-colors hover:text-[#C9A96E]"
-          style={{ color: "#7A6E63" }}
+          className="inline-flex min-h-12 items-center gap-3 text-sm font-bold uppercase tracking-[0.12em] transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] lg:text-base"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -340,6 +343,14 @@ const Nav = () => {
             >
               Categories
             </Link>
+            {user?.role === "seller" && (
+              <Link
+                to="/seller/dashboard"
+                className="transition-colors hover:text-[#C9A96E]"
+              >
+                Dashboard
+              </Link>
+            )}
           </div>
           {(!user || user.role === "buyer") && (
             <Link
@@ -365,46 +376,44 @@ const Nav = () => {
             </Link>
           )}
           {searchButton}
-          {(!user || user.role === "buyer") && (
-            <Link
-              to="/cart"
-              className="relative flex items-center hover:opacity-70 transition-opacity"
-              style={{ color: "#1b1c1a" }}
-              aria-label="Shopping cart"
+          <Link
+            to="/cart"
+            className="relative flex items-center transition-opacity hover:opacity-70"
+            style={{ color: "#1b1c1a" }}
+            aria-label="Shopping cart"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            {cartItemCount > 0 && (
+              <span
+                className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
+                style={{
+                  backgroundColor: "#C9A96E",
+                  width: "16px",
+                  height: "16px",
+                  fontSize: "9px",
+                  fontFamily: "'Inter', sans-serif",
+                  fontWeight: 600,
+                  letterSpacing: 0,
+                }}
               >
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-              </svg>
-              {cartItemCount > 0 && (
-                <span
-                  className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
-                  style={{
-                    backgroundColor: "#C9A96E",
-                    width: "16px",
-                    height: "16px",
-                    fontSize: "9px",
-                    fontFamily: "'Inter', sans-serif",
-                    fontWeight: 600,
-                    letterSpacing: 0,
-                  }}
-                >
-                  {cartItemCount > 9 ? "9+" : cartItemCount}
-                </span>
-              )}
-            </Link>
-          )}
+                {cartItemCount > 9 ? "9+" : cartItemCount}
+              </span>
+            )}
+          </Link>
           <div className="relative" ref={profileMenuRef}>
           <button
             type="button"
@@ -617,6 +626,14 @@ const Nav = () => {
         >
           Categories
         </Link>
+        {user?.role === "seller" && (
+          <Link
+            to="/seller/dashboard"
+            className="transition-colors hover:text-[#C9A96E]"
+          >
+            Dashboard
+          </Link>
+        )}
       </div>
     </nav>
   );

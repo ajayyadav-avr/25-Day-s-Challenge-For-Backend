@@ -40,7 +40,7 @@ export const routes = createBrowserRouter([
       },
       {
         path: "/cart",
-        element: <Protected> <Cart /> </Protected>,
+        element: <Protected roles={["buyer", "seller"]}> <Cart /> </Protected>,
       },
       {
         path: "/orders",
