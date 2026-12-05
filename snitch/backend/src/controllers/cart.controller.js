@@ -54,9 +54,11 @@ export const addToCart = async (req, res) => {
       { $inc: { "items.$.quantity": quantity } },
     );
 
+    const updatedCart = await getCartDetails(req.user._id);
     return res.status(200).json({
       message: "Cart updated successfully",
       success: true,
+      cart: updatedCart,
     });
   }
 
@@ -75,10 +77,12 @@ export const addToCart = async (req, res) => {
   });
 
   await cart.save();
+  const updatedCart = await getCartDetails(req.user._id);
 
   return res.status(200).json({
     message: "Product added to cart successfully",
     success: true,
+    cart: updatedCart,
   });
 };
 

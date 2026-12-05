@@ -1,5 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const getCartItemUnitPrice = (item, variantId) => {
+  const variants = item.product?.variants;
+  const variant = Array.isArray(variants)
+    ? variants.find(
+        (productVariant) => String(productVariant._id) === String(variantId),
+      )
+    : String(variants?._id) === String(variantId)
+      ? variants
+      : undefined;
+  return Number(variant?.price?.amount ?? item.price?.amount);
+};
 
 const cartSlice = createSlice({
   name: "cart",
@@ -31,7 +42,7 @@ const cartSlice = createSlice({
       );
 
       if (item) {
-        const unitPrice = Number(item.product.variants?.price?.amount);
+        const unitPrice = getCartItemUnitPrice(item, variantId);
         if (Number.isFinite(unitPrice)) {
           state.totalPrice = Number(state.totalPrice ?? 0) + unitPrice;
         }
@@ -47,7 +58,7 @@ const cartSlice = createSlice({
       );
 
       if (item && item.quantity > 1) {
-        const unitPrice = Number(item.product.variants?.price?.amount);
+        const unitPrice = getCartItemUnitPrice(item, variantId);
         if (Number.isFinite(unitPrice)) {
           state.totalPrice = Number(state.totalPrice ?? 0) - unitPrice;
         }
@@ -64,9 +75,7 @@ const cartSlice = createSlice({
 
       if (itemIndex !== -1) {
         const [item] = state.items.splice(itemIndex, 1);
-        const unitPrice = Number(
-          item.product.variants?.price?.amount ?? item.price?.amount,
-        );
+        const unitPrice = getCartItemUnitPrice(item, variantId);
         if (Number.isFinite(unitPrice)) {
           state.totalPrice = Math.max(
             0,

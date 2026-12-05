@@ -1,7 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useProduct } from "../hooks/useProduct";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { useCart } from "../../cart/hook/useCart";
+import Toast from "../../Shared/Components/Toast";
 
 const PRODUCT_CATEGORIES = [
   {
@@ -50,8 +52,17 @@ const PRODUCT_CATEGORIES = [
 
 const Home = () => {
   const products = useSelector((state) => state.product.products);
+  const cartItems = useSelector((state) => state.cart?.items ?? []);
   const user = useSelector((state) => state.auth.user);
+  const isAuthLoading = useSelector((state) => state.auth.loading);
   const { handleGetAllProducts } = useProduct();
+  const {
+    handleAddItem,
+    handleGetCart,
+    handleIncrementCartItem,
+    handleDecrementCartItem,
+    handleRemoveCartItem,
+  } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -60,11 +71,21 @@ const Home = () => {
     products.length === 0,
   );
   const [productsError, setProductsError] = useState("");
+  const [cartError, setCartError] = useState(null);
+  const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
+  const [pendingProductId, setPendingProductId] = useState(null);
+  const [toast, setToast] = useState(null);
+  const toastSequence = useRef(0);
   const categoryCarouselRef = useRef(null);
   const [categoryScrollState, setCategoryScrollState] = useState({
     left: false,
     right: false,
   });
+
+  const showToast = useCallback((message) => {
+    setToast({ id: ++toastSequence.current, message });
+  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   useEffect(() => {
     let isActive = true;
@@ -84,7 +105,26 @@ const Home = () => {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [handleGetAllProducts]);
+
+  useEffect(() => {
+    if (isAuthLoading || user?.role !== "buyer") return;
+
+    handleGetCart().catch((error) => {
+      console.error("Failed to load the cart", error);
+    });
+  }, [handleGetCart, isAuthLoading, user?.role]);
+
+  useEffect(() => {
+    if (!isAuthPromptOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setIsAuthPromptOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isAuthPromptOpen]);
 
   useEffect(() => {
     const carousel = categoryCarouselRef.current;
@@ -202,8 +242,136 @@ const Home = () => {
     });
   };
 
+  const getCartQuantity = (product, variant) =>
+    Number(
+      cartItems.find(
+        (item) =>
+          String(item.product?._id ?? item.product) === String(product._id) &&
+          String(item.variant) === String(variant?._id),
+      )?.quantity ?? 0,
+    );
+
+  const handleAddToCart = async (product, variant) => {
+    if (!variant) {
+      setCartError({
+        productId: product._id,
+        message: "This product has no available variant yet.",
+      });
+      return;
+    }
+
+    setCartError(null);
+    setPendingProductId(product._id);
+    try {
+      await handleAddItem({
+        productId: product._id,
+        variantId: variant._id,
+      });
+      showToast("Cart updated successfully");
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setIsAuthPromptOpen(true);
+        return;
+      }
+
+      setCartError({
+        productId: product._id,
+        message:
+          error.response?.data?.message ||
+          "Unable to add this item to cart. Please try again.",
+      });
+    } finally {
+      setPendingProductId(null);
+    }
+  };
+
+  const handleQuantityChange = async (product, variant, direction) => {
+    setCartError(null);
+    setPendingProductId(product._id);
+    try {
+      const item = { productId: product._id, variantId: variant._id };
+      if (direction === "increase") {
+        await handleIncrementCartItem(item);
+      } else if (getCartQuantity(product, variant) === 1) {
+        await handleRemoveCartItem(item);
+      } else {
+        await handleDecrementCartItem(item);
+      }
+      showToast("Cart updated successfully");
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setIsAuthPromptOpen(true);
+        return;
+      }
+
+      setCartError({
+        productId: product._id,
+        message:
+          error.response?.data?.message ||
+          "Unable to update this item. Please try again.",
+      });
+    } finally {
+      setPendingProductId(null);
+    }
+  };
+
   return (
     <>
+      {isAuthPromptOpen && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1b1c1a]/50 px-4"
+          onClick={() => setIsAuthPromptOpen(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="cart-auth-title"
+            aria-describedby="cart-auth-description"
+            className="relative w-full max-w-md bg-[#fbf9f6] p-8 text-center shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsAuthPromptOpen(false)}
+              className="absolute right-4 top-4 text-2xl leading-none text-[#7A6E63] hover:text-[#1b1c1a]"
+              aria-label="Close sign-up prompt"
+              autoFocus
+            >
+              ×
+            </button>
+            <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-[#C9A96E]">
+              Sign-up required
+            </p>
+            <h2
+              id="cart-auth-title"
+              className="mb-3 text-3xl font-light text-[#1b1c1a]"
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            >
+              Sign up to continue
+            </h2>
+            <p
+              id="cart-auth-description"
+              className="mb-7 text-sm leading-relaxed text-[#7A6E63]"
+            >
+              Please sign up to add products to your cart.
+            </p>
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => navigate("/register")}
+                className="bg-[#1b1c1a] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a]"
+              >
+                Sign up
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      <Toast
+        key={toast?.id}
+        message={toast?.message}
+        onDismiss={dismissToast}
+      />
       {/* Google Fonts */}
       <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
@@ -381,64 +549,156 @@ const Home = () => {
               {productsError}
             </div>
           ) : matchingProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16 pb-32">
-              {matchingProducts.map((product) => {
-                const imageUrl =
-                  product.images && product.images.length > 0
-                    ? product.images[0].url
-                    : "/snitch_editorial_warm.png"; // Fallback
-
-                return (
-                  <div
-                    onClick={() => navigate(`/product/${product._id}`)}
-                    key={product._id}
-                    className="group cursor-pointer flex flex-col"
+            <section
+              aria-label="Collection"
+              className="relative left-1/2 w-screen -translate-x-1/2 pb-32"
+            >
+              <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+                {!searchTerm && (
+                  <h2
+                    className="mb-8 text-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
                   >
-                    {/* Image Container */}
-                    <div
-                      className="aspect-[4/5] overflow-hidden mb-6"
-                      style={{ backgroundColor: "#f5f3f0" }}
+                    Collection
+                  </h2>
+                )}
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {matchingProducts.map((product) => {
+                  const imageUrl =
+                    product.images && product.images.length > 0
+                      ? product.images[0].url
+                      : "/snitch_editorial_warm.png";
+                  const existingCartItem = cartItems.find(
+                    (item) =>
+                      String(item.product?._id ?? item.product) ===
+                      String(product._id),
+                  );
+                  const variant =
+                    product.variants?.find(
+                      (productVariant) =>
+                        String(productVariant._id) ===
+                        String(existingCartItem?.variant),
+                    ) ??
+                    product.variants?.find(
+                      (productVariant) => Number(productVariant.stock) > 0,
+                    ) ??
+                    product.variants?.[0];
+                  const quantity = getCartQuantity(product, variant);
+                  const stock = variant?.stock;
+                  const isAtStockLimit =
+                    stock !== undefined &&
+                    stock !== null &&
+                    Number.isFinite(Number(stock)) &&
+                    Number(stock) <= quantity;
+                  const isPending = pendingProductId !== null;
+
+                  return (
+                    <article
+                      onClick={() => navigate(`/product/${product._id}`)}
+                      key={product._id}
+                      className="group flex aspect-[4/5] cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
                     >
-                      <img
-                        src={imageUrl}
-                        alt={product.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
-
-                    {/* Product Details */}
-                    <div className="flex flex-col gap-2">
-                      <h3
-                        className="text-xl leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
-                        style={{
-                          fontFamily: "'Cormorant Garamond', serif",
-                          color: "#1b1c1a",
-                        }}
+                      <div
+                        className="min-h-0 flex-1 overflow-hidden"
+                        style={{ backgroundColor: "#f5f3f0" }}
                       >
-                        {product.title}
-                      </h3>
-
-                      <p
-                        className="text-[12px] line-clamp-2 leading-relaxed"
-                        style={{ color: "#7A6E63" }}
-                      >
-                        {product.description}
-                      </p>
-
-                      <div className="mt-2">
-                        <span
-                          className="text-[10px] uppercase tracking-[0.2em] font-medium"
-                          style={{ color: "#1b1c1a" }}
-                        >
-                          {product.price?.currency}{" "}
-                          {product.price?.amount?.toLocaleString()}
-                        </span>
+                        <img
+                          src={imageUrl}
+                          alt={product.title}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+
+                      <div className="flex flex-none flex-col p-3 md:p-4">
+                        <h3
+                          className="mb-3 line-clamp-2 min-h-10 text-base leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-lg"
+                          style={{
+                            fontFamily: "'Cormorant Garamond', serif",
+                            color: "#1b1c1a",
+                          }}
+                        >
+                          {product.title}
+                        </h3>
+
+                        <div className="mt-auto border-t border-[#e4e2df] pt-2">
+                          {quantity > 0 ? (
+                            <div
+                              className="flex h-11 items-center justify-between"
+                              onClick={(event) => event.stopPropagation()}
+                              aria-label={`Quantity for ${product.title}`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    product,
+                                    variant,
+                                    "decrease",
+                                  )
+                                }
+                                disabled={isPending}
+                                className="flex h-10 w-10 items-center justify-center border border-[#d0c5b5] text-lg text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                aria-label={`Decrease ${product.title} quantity`}
+                              >
+                                −
+                              </button>
+                              <span
+                                className="min-w-8 text-center text-sm font-medium text-[#1b1c1a]"
+                                aria-live="polite"
+                              >
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleQuantityChange(
+                                    product,
+                                    variant,
+                                    "increase",
+                                  )
+                                }
+                                disabled={isPending || isAtStockLimit}
+                                className="flex h-10 w-10 items-center justify-center border border-[#d0c5b5] text-lg text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                aria-label={`Increase ${product.title} quantity`}
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleAddToCart(product, variant);
+                              }}
+                              disabled={
+                                isPending || !variant || isAtStockLimit
+                              }
+                              className="h-11 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {!variant
+                                ? "Unavailable"
+                                : isAtStockLimit
+                                  ? "Sold Out"
+                                  : "Add"}
+                            </button>
+                          )}
+                          {cartError?.productId === product._id && (
+                            <p
+                              className="mt-2 text-center text-xs text-red-600"
+                              role="alert"
+                            >
+                              {cartError.message}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+                </div>
+              </div>
+            </section>
           ) : searchTerm ? (
             <div className="py-24 text-center flex flex-col items-center">
               <h2

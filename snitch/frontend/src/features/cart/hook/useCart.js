@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import {
   addItem,
   decrementCartItemApi,
@@ -18,15 +19,14 @@ export const useCart = () => {
 
   async function handleAddItem({ productId, variantId }) {
     const data = await addItem({ productId, variantId });
-
+    dispatch(setCart(data.cart));
     return data;
   }
 
-  async function handleGetCart() {
+  const handleGetCart = useCallback(async () => {
     const data = await getCart();
-    console.log(data);
     dispatch(setCart(data.cart));
-  }
+  }, [dispatch]);
 
   async function handleIncrementCartItem({ productId, variantId }) {
     await incrementCartItemApi({ productId, variantId });

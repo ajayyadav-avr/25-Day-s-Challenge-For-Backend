@@ -52,6 +52,10 @@ const Nav = () => {
   const { handleLogout } = useAuth();
   const user = useSelector((state) => state.auth.user);
   const cartItems = useSelector((state) => state.cart?.items);
+  const cartItemCount = cartItems?.reduce(
+    (total, item) => total + Number(item.quantity ?? 1),
+    0,
+  ) ?? 0;
   const searchTerm = new URLSearchParams(location.search).get("query") ?? "";
   const isHomePage =
     location.pathname === "/" &&
@@ -383,7 +387,7 @@ const Nav = () => {
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <path d="M16 10a4 4 0 0 1-8 0" />
               </svg>
-              {cartItems?.length > 0 && (
+              {cartItemCount > 0 && (
                 <span
                   className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
                   style={{
@@ -396,7 +400,7 @@ const Nav = () => {
                     letterSpacing: 0,
                   }}
                 >
-                  {cartItems.length > 9 ? "9+" : cartItems.length}
+                  {cartItemCount > 9 ? "9+" : cartItemCount}
                 </span>
               )}
             </Link>

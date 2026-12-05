@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import {
   createProduct,
   getSellerProduct,
@@ -22,10 +23,10 @@ export const useProduct = () => {
     return data.products;
   }
 
-  async function handleGetAllProducts() {
+  const handleGetAllProducts = useCallback(async () => {
     const data = await getAllProducts();
     dispatch(setProducts(data.products));
-  }
+  }, [dispatch]);
 
   async function handleGetProductById(productId) {
     const data = await getProductById(productId);
