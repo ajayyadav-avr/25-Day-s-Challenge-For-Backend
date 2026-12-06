@@ -235,7 +235,7 @@ const SellerProductDetails = () => {
     return (
       <div
         className="min-h-screen bg-[#fbf9f6] flex items-center justify-center text-2xl font-semibold text-[#1b1c1a]"
-        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+        style={{ fontFamily: "'Inter', sans-serif" }}
       >
         Product Not Found
       </div>
@@ -313,7 +313,7 @@ const SellerProductDetails = () => {
             <div className="flex flex-col justify-center lg:pt-4">
               <h1
                 className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight tracking-wide mb-4"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 {product.title}
               </h1>
@@ -352,7 +352,7 @@ const SellerProductDetails = () => {
               <div>
                 <h2
                   className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-wide text-[#1b1c1a]"
-                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  style={{ fontFamily: "'Inter', sans-serif" }}
                 >
                   Variants &amp; Inventory
                 </h2>
@@ -378,7 +378,7 @@ const SellerProductDetails = () => {
                 <div className="flex justify-between items-center mb-8 pb-4 border-b border-[#e4e2df]">
                   <h3
                     className="text-2xl sm:text-3xl font-semibold tracking-wide text-[#1b1c1a]"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Create Variant
                   </h3>

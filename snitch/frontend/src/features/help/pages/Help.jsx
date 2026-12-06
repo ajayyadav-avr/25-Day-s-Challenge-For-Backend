@@ -20,7 +20,7 @@ const Help = () => {
             <h1
               className="mb-6 text-3xl font-medium sm:text-4xl"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "'Inter', sans-serif",
                 color: "#1b1c1a",
               }}
             >

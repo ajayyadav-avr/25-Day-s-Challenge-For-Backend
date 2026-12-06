@@ -282,7 +282,7 @@ const CreateProduct = () => {
             <h1
               className="text-5xl lg:text-6xl font-semibold leading-tight tracking-wide"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "'Inter', sans-serif",
                 color: "#1b1c1a",
               }}
             >

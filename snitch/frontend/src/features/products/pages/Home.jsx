@@ -976,7 +976,7 @@ const Home = () => {
             <div className="pt-8 text-center">
               <p
                 className="text-2xl font-semibold tracking-[0.12em] text-[#C9A96E] md:text-3xl"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 SNITCH
               </p>

@@ -73,7 +73,7 @@ const Login = () => {
             <span
               className="text-sm font-medium tracking-[0.35em] uppercase"
               style={{
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "'Inter', sans-serif",
                 color: "#C9A96E",
                 letterSpacing: "0.35em",
               }}
@@ -84,7 +84,7 @@ const Login = () => {
             <div>
               <p
                 className="text-5xl xl:text-6xl font-light leading-[1.08] text-white mb-5"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Welcome
                 <br />
@@ -112,7 +112,7 @@ const Login = () => {
               <span
                 className="text-sm tracking-[0.35em] uppercase"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "'Inter', sans-serif",
                   color: "#C9A96E",
                 }}
               >
@@ -131,7 +131,7 @@ const Login = () => {
               <h1
                 className="text-[2.6rem] xl:text-5xl font-light leading-[1.1]"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "'Inter', sans-serif",
                   color: "#1b1c1a",
                 }}
               >

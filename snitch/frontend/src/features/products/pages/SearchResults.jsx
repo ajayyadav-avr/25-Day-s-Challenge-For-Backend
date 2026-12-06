@@ -107,7 +107,7 @@ const SearchResults = () => {
                     <h2
                       className="text-xl leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
                       style={{
-                        fontFamily: "'Cormorant Garamond', serif",
+                        fontFamily: "'Inter', sans-serif",
                         color: "#1b1c1a",
                       }}
                     >
@@ -135,7 +135,7 @@ const SearchResults = () => {
               className="py-20 text-center text-2xl"
               style={{
                 color: "#1b1c1a",
-                fontFamily: "'Cormorant Garamond', serif",
+                fontFamily: "'Inter', sans-serif",
               }}
             >
               No product found.

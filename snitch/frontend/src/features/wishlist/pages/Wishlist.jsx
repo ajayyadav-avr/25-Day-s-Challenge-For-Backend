@@ -136,7 +136,7 @@ const Wishlist = () => {
             <header className="mb-8 flex flex-col gap-2 border-b border-[#e4e2df] pb-5 sm:flex-row sm:items-end sm:justify-between">
               <h1
                 className="text-3xl font-medium sm:text-4xl"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Your Wishlist
               </h1>
@@ -224,7 +224,7 @@ const Wishlist = () => {
                       <Link
                         to={`/product/${product._id}`}
                         className="mb-2 line-clamp-2 min-h-12 text-lg leading-snug text-[#1b1c1a] transition-colors hover:text-[#C9A96E]"
-                        style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                        style={{ fontFamily: "'Inter', sans-serif" }}
                       >
                         {product.title}
                       </Link>
@@ -288,7 +288,7 @@ const Wishlist = () => {
             </svg>
             <h1
               className="text-2xl font-medium sm:text-3xl"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              style={{ fontFamily: "'Inter', sans-serif" }}
             >
               {user ? "Your wishlist" : "Save your favorites"}
             </h1>

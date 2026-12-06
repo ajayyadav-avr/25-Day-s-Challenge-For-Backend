@@ -206,8 +206,8 @@ const Cart = () => {
         <main className="w-full flex-1">
           <section className="w-full border-y border-[#e4e2df] bg-[#fbf9f6] px-4 py-6 sm:px-8 sm:py-8 lg:px-16 xl:px-24">
             <h1
-              className="mb-6 text-3xl font-medium text-[#1b1c1a] sm:text-4xl"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              className="mb-6 text-3xl font-semibold text-[#1b1c1a] sm:text-4xl"
+              style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Shopping Cart
             </h1>
@@ -220,14 +220,14 @@ const Cart = () => {
                   </p>
                 )}
 
-                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b border-[#e4e2df] pb-3 text-xs font-medium uppercase tracking-[0.15em] text-[#7A6E63] md:grid">
+                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b-2 border-[#1b1c1a] pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] md:grid">
                   <span>Product</span>
                   <span className="text-center">Quantity</span>
                   <span className="text-right">Total</span>
                   <span className="text-center">Action</span>
                 </div>
 
-                <div className="divide-y divide-[#e4e2df]">
+                <div className="divide-y divide-[#d0c5b5]">
                   {cart.items.map((item) => {
                     const {
                       product,
@@ -262,7 +262,11 @@ const Cart = () => {
                         className="grid grid-cols-2 gap-x-4 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_144px_132px_48px] md:items-center md:gap-4"
                       >
                         <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
-                          <div className="h-16 w-16 flex-none overflow-hidden rounded-lg bg-[#f5f3f0] sm:h-20 sm:w-20">
+                          <Link
+                            to={`/product/${_id}`}
+                            aria-label={`View ${product?.title ?? "product"}`}
+                            className="block h-16 w-16 flex-none overflow-hidden rounded-lg bg-[#f5f3f0] transition-opacity hover:opacity-85 sm:h-20 sm:w-20"
+                          >
                             {imageUrl ? (
                               <img
                                 src={imageUrl}
@@ -272,7 +276,7 @@ const Cart = () => {
                             ) : (
                               <div className="h-full w-full bg-[#eae8e5]" />
                             )}
-                          </div>
+                          </Link>
                           <div className="min-w-0">
                             <h2 className="text-base font-medium leading-snug text-[#1b1c1a] sm:text-lg">
                               {product?.title}
@@ -413,15 +417,15 @@ const Cart = () => {
               </section>
 
               <aside className="w-full lg:sticky lg:top-28">
-                <div className="rounded-2xl border border-[#e4e2df] bg-[#fbf9f6] p-5 sm:p-6">
+                <div className="rounded-2xl border-2 border-[#1b1c1a] bg-[#fbf9f6] p-5 sm:p-6">
                   <h2
-                    className="mb-5 text-2xl font-medium text-[#1b1c1a]"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    className="mb-5 text-2xl font-semibold text-[#1b1c1a]"
+                    style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Order Summary
                   </h2>
 
-                  <div className="space-y-4 border-y border-[#e4e2df] py-5">
+                  <div className="space-y-4 border-y-2 border-[#d0c5b5] py-5">
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-sm text-[#7A6E63]">Subtotal</span>
                       <span className="text-sm font-medium text-[#1b1c1a]">
@@ -488,8 +492,8 @@ const Cart = () => {
           <div className="mx-auto grid w-full grid-cols-1 gap-5 px-4 py-6 text-[#1b1c1a] sm:grid-cols-3 sm:gap-8 sm:px-8 lg:px-16 xl:px-24">
             <div>
               <h2
-                className="mb-2 text-lg font-medium text-[#C9A96E]"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="mb-2 text-lg font-semibold text-[#C9A96E]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Shipping
               </h2>
@@ -499,8 +503,8 @@ const Cart = () => {
             </div>
             <div>
               <h2
-                className="mb-2 text-lg font-medium text-[#C9A96E]"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="mb-2 text-lg font-semibold text-[#C9A96E]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Returns
               </h2>
@@ -510,8 +514,8 @@ const Cart = () => {
             </div>
             <div>
               <h2
-                className="mb-2 text-lg font-medium text-[#C9A96E]"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                className="mb-2 text-lg font-semibold text-[#C9A96E]"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 Authenticity
               </h2>

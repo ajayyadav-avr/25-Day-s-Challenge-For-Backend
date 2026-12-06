@@ -101,7 +101,7 @@ const Dashboard = () => {
                         <h3
                           className="text-xl sm:text-2xl font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
                           style={{
-                            fontFamily: "'Cormorant Garamond', serif",
+                            fontFamily: "'Inter', sans-serif",
                             color: "#1b1c1a",
                           }}
                         >
