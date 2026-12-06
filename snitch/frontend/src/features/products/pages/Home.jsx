@@ -396,6 +396,7 @@ const Home = () => {
             aria-labelledby="cart-auth-title"
             aria-describedby="cart-auth-description"
             className="relative w-full max-w-md bg-[#fbf9f6] p-8 text-center shadow-2xl"
+            style={{ fontFamily: "'Inter', sans-serif" }}
             onClick={(event) => event.stopPropagation()}
           >
             <button
@@ -413,7 +414,7 @@ const Home = () => {
             <h2
               id="cart-auth-title"
               className="mb-3 text-3xl font-light text-[#1b1c1a]"
-              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Sign up to continue
             </h2>
@@ -444,7 +445,7 @@ const Home = () => {
       />
       {/* Google Fonts */}
       <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
         rel="stylesheet"
       />
 
@@ -468,7 +469,7 @@ const Home = () => {
               <h1
                 className="mt-3 text-4xl lg:text-5xl font-light"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "'Inter', sans-serif",
                   color: "#1b1c1a",
                 }}
               >
@@ -494,6 +495,12 @@ const Home = () => {
               className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-36 bg-[#fbf9f6] pb-14 md:scroll-mt-24"
             >
               <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+                <h2
+                  className="mb-8 text-left text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  CATEGORIES
+                </h2>
                 <div className="group relative">
                   <div
                     ref={categoryCarouselRef}
@@ -545,7 +552,10 @@ const Home = () => {
                             className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                           />
                           <div className="absolute inset-x-0 bottom-0 border-t border-[#e4e2df] bg-[#fbf9f6]/95 px-4 py-4">
-                            <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[#1b1c1a]">
+                            <h3
+                              className="text-base font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
+                              style={{ fontFamily: "'Inter', sans-serif" }}
+                            >
                               {category.name}
                             </h3>
                           </div>
@@ -629,7 +639,7 @@ const Home = () => {
                 {!searchTerm && (
                   <h2
                     className="mb-8 text-left text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                    style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Collection
                   </h2>
@@ -667,14 +677,17 @@ const Home = () => {
                     (item) => String(item._id) === String(product._id),
                   );
 
+                  const displayPrice =
+                    variant?.price?.amount != null ? variant.price : product.price;
+
                   return (
                     <article
                       onClick={() => navigate(`/product/${product._id}`)}
                       key={product._id}
-                      className="group flex aspect-[4/5] cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
                     >
                       <div
-                        className="relative min-h-0 flex-1 overflow-hidden"
+                        className="relative aspect-[4/5] w-full overflow-hidden"
                         style={{ backgroundColor: "#f5f3f0" }}
                       >
                         <img
@@ -716,18 +729,28 @@ const Home = () => {
                         </button>
                       </div>
 
-                      <div className="flex flex-none flex-col p-2 md:p-3">
+                      <div className="flex flex-1 flex-col p-3 md:p-4">
                         <h3
-                          className="mb-2 line-clamp-2 min-h-9 text-sm leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-base"
+                          className="mb-1.5 line-clamp-2 min-h-10 text-base font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-lg"
                           style={{
-                            fontFamily: "'Cormorant Garamond', serif",
+                            fontFamily: "'Inter', sans-serif",
                             color: "#1b1c1a",
                           }}
                         >
                           {product.title}
                         </h3>
 
-                        <div className="mt-auto border-t border-[#e4e2df] pt-2">
+                        <p
+                          className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#1b1c1a]"
+                          style={{ fontFamily: "'Inter', sans-serif" }}
+                        >
+                          {displayPrice?.currency}{" "}
+                          {displayPrice?.amount != null
+                            ? Number(displayPrice.amount).toLocaleString()
+                            : ""}
+                        </p>
+
+                        <div className="mt-auto border-t border-[#e4e2df] pt-2.5">
                           {quantity > 0 ? (
                             <div
                               className="flex h-10 items-center justify-between"
@@ -809,7 +832,7 @@ const Home = () => {
               <h2
                 className="text-2xl mb-4"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "'Inter', sans-serif",
                   color: "#1b1c1a",
                 }}
               >
@@ -821,7 +844,7 @@ const Home = () => {
               <h2
                 className="text-2xl mb-4"
                 style={{
-                  fontFamily: "'Cormorant Garamond', serif",
+                  fontFamily: "'Inter', sans-serif",
                   color: "#1b1c1a",
                 }}
               >
@@ -839,122 +862,120 @@ const Home = () => {
         </div>
 
         <footer
-          className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e4e2df] bg-[#fbf9f6] px-6 pb-8 pt-12 text-[#1b1c1a] sm:px-8 md:pt-16"
+          className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e4e2df] bg-[#fbf9f6] px-4 pb-8 pt-12 text-[#1b1c1a] sm:px-8 lg:px-16 xl:px-24 md:pt-16"
+          style={{ fontFamily: "'Inter', sans-serif" }}
         >
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-12 border-b border-[#e4e2df] pb-12 md:grid-cols-[minmax(0,1.3fr)_minmax(240px,0.7fr)] md:gap-16 md:pb-14">
-              <div>
-                <div className="space-y-4">
-                  <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
-                </div>
+          <div className="w-full">
+            <div className="grid grid-cols-1 gap-10 border-b border-[#e4e2df] pb-12 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_1fr] lg:gap-12 md:pb-14">
+              <div className="space-y-4">
+                <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
+              </div>
 
-                <div className="mt-12 max-w-xl">
-                  <h2
-                    className="text-2xl font-medium text-[#1b1c1a] md:text-3xl"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              <div className="max-w-md">
+                <h2
+                  className="text-2xl font-semibold text-[#1b1c1a] md:text-3xl"
+                  style={{ fontFamily: "'Inter', sans-serif" }}
+                >
+                  Stay Connected
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#7A6E63] md:text-base">
+                  Follow us on social media for updates, offers and new arrivals.
+                </p>
+                <div className="mt-5 flex items-center gap-3">
+                  <span
+                    role="img"
+                    aria-label="Instagram"
+                    title="Instagram"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
                   >
-                    Stay Connected
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#7A6E63] md:text-base">
-                    Follow us on social media for updates, offers and new arrivals.
-                  </p>
-                  <div className="mt-5 flex items-center gap-3">
-                    <span
-                      role="img"
-                      aria-label="Instagram"
-                      title="Instagram"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      aria-hidden="true"
+                      className="h-5 w-5"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        aria-hidden="true"
-                        className="h-5 w-5"
-                      >
-                        <rect x="3" y="3" width="18" height="18" rx="5" />
-                        <circle cx="12" cy="12" r="4" />
-                        <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
-                      </svg>
-                    </span>
-                    <span
-                      role="img"
-                      aria-label="Facebook"
-                      title="Facebook"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4" />
+                      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <span
+                    role="img"
+                    aria-label="Facebook"
+                    title="Facebook"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-5 w-5"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                        className="h-5 w-5"
-                      >
-                        <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.3V10H7.5v3h2.8v8h3.2Z" />
-                      </svg>
-                    </span>
-                    <span
-                      role="img"
-                      aria-label="X"
-                      title="X"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                      <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.3V10H7.5v3h2.8v8h3.2Z" />
+                    </svg>
+                  </span>
+                  <span
+                    role="img"
+                    aria-label="X"
+                    title="X"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-4 w-4"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                        className="h-4 w-4"
-                      >
-                        <path d="M18.9 1.2h3.7l-8.1 9.2L24 22.9h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2h-2l13.1 17.5Z" />
-                      </svg>
-                    </span>
-                    <span
-                      role="img"
-                      aria-label="WhatsApp"
-                      title="WhatsApp"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                      <path d="M18.9 1.2h3.7l-8.1 9.2L24 22.9h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2h-2l13.1 17.5Z" />
+                    </svg>
+                  </span>
+                  <span
+                    role="img"
+                    aria-label="WhatsApp"
+                    title="WhatsApp"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      className="h-5 w-5"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className="h-5 w-5"
-                      >
-                        <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.1a8.4 8.4 0 1 1 16.2-4.6Z" />
-                        <path d="M8.2 7.7c.3-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4 0 .6l-.6.7c-.2.2-.2.4-.1.6.4.8 1.1 1.5 1.8 2 .7.5 1.3.8 1.7.9.2.1.4 0 .6-.2l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.3.3.3.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-.8-.1-1.8-.4-3.2-1.2-1.8-1-3.1-2.7-3.5-3.3-.4-.7-1-1.8-1-2.8 0-.8.4-1.3.9-1.5Z" />
-                      </svg>
-                    </span>
-                  </div>
+                      <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.1a8.4 8.4 0 1 1 16.2-4.6Z" />
+                      <path d="M8.2 7.7c.3-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4 0 .6l-.6.7c-.2.2-.2.4-.1.6.4.8 1.1 1.5 1.8 2 .7.5 1.3.8 1.7.9.2.1.4 0 .6-.2l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.3.3.3.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-.8-.1-1.8-.4-3.2-1.2-1.8-1-3.1-2.7-3.5-3.3-.4-.7-1-1.8-1-2.8 0-.8.4-1.3.9-1.5Z" />
+                    </svg>
+                  </span>
                 </div>
               </div>
 
-              <div className="space-y-10 md:justify-self-end md:w-72">
-                <div className="space-y-4">
-                  <FooterItem onClick={handleFooterHelpClick}>About Us</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>Our Story</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>About Our Store</FooterItem>
-                </div>
-                <div className="space-y-4">
-                  <FooterItem onClick={handleFooterHelpClick}>Policies</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>Privacy Policy</FooterItem>
-                  <FooterItem onClick={handleFooterHelpClick}>Terms &amp; Conditions</FooterItem>
-                </div>
+              <div className="space-y-4 lg:justify-self-center">
+                <FooterItem onClick={handleFooterHelpClick}>About Us</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>Our Story</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>About Our Store</FooterItem>
+              </div>
+
+              <div className="space-y-4 lg:justify-self-end">
+                <FooterItem onClick={handleFooterHelpClick}>Policies</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>Privacy Policy</FooterItem>
+                <FooterItem onClick={handleFooterHelpClick}>Terms &amp; Conditions</FooterItem>
               </div>
             </div>
 
             <div className="pt-8 text-center">
               <p
-                className="text-2xl font-medium tracking-[0.12em] text-[#C9A96E] md:text-3xl"
+                className="text-2xl font-semibold tracking-[0.12em] text-[#C9A96E] md:text-3xl"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 SNITCH

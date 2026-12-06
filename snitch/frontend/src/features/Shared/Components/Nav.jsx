@@ -64,6 +64,7 @@ const Nav = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [isHomeNavScrolled, setIsHomeNavScrolled] = useState(false);
+  const [isThemeToggled, setIsThemeToggled] = useState(false);
   const profileMenuRef = useRef(null);
   const accountMenuItems = user
     ? [
@@ -293,6 +294,14 @@ const Nav = () => {
     );
   }
 
+  const handleHomeClick = (event) => {
+    event.preventDefault();
+    navigate("/", { replace: location.pathname === "/" });
+    window.requestAnimationFrame(() =>
+      window.scrollTo({ top: 0, behavior: "smooth" }),
+    );
+  };
+
   return (
     <nav
       className={`z-50 px-4 sm:px-8 lg:px-16 xl:px-24 py-4 border-b transition-colors duration-300 ${
@@ -302,28 +311,28 @@ const Nav = () => {
         borderColor: isOverHomeBanner ? "transparent" : "#e4e2df",
         backgroundColor: "#fbf9f6",
         color: "#7A6E63",
+        fontFamily: "'Inter', sans-serif",
       }}
     >
       <div
         className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
       >
-        <div className="justify-self-start">
+        <Link
+          to="/"
+          aria-label="Snitch home"
+          onClick={handleHomeClick}
+          className="justify-self-start inline-flex items-center transition-opacity hover:opacity-75"
+        >
           <img
             src="/snitch-brand-mark.png"
             alt="Snitch logo mark"
             className="h-12 w-12 object-contain sm:h-14 sm:w-14"
           />
-        </div>
+        </Link>
         <Link
           to="/"
           aria-label="Snitch home"
-          onClick={(event) => {
-            event.preventDefault();
-            navigate("/", { replace: location.pathname === "/" });
-            window.requestAnimationFrame(() =>
-              window.scrollTo({ top: 0, behavior: "smooth" }),
-            );
-          }}
+          onClick={handleHomeClick}
           className="justify-self-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-[2rem]"
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
         >
@@ -605,6 +614,57 @@ const Nav = () => {
             </div>
           )}
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isThemeToggled}
+            aria-label="Toggle theme"
+            onClick={() => setIsThemeToggled((prev) => !prev)}
+            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-300 cursor-pointer ${
+              isThemeToggled
+                ? "border-[#1b1c1a] bg-[#1b1c1a]"
+                : "border-[#d0c5b5] bg-[#f5f3f0]"
+            }`}
+          >
+            <span
+              className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-300 ${
+                isThemeToggled
+                  ? "translate-x-[22px] bg-[#C9A96E] text-[#1b1c1a]"
+                  : "translate-x-0 bg-[#1b1c1a] text-[#fbf9f6]"
+              }`}
+            >
+              {isThemeToggled ? (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="h-3 w-3"
+                >
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              ) : (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="h-3 w-3"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+              )}
+            </span>
+          </button>
         </div>
       </div>
       <div
