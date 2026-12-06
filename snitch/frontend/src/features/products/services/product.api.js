@@ -42,7 +42,13 @@ export async function addProductVariant(productId, newProductVariant) {
   });
 
   formData.append("stock", newProductVariant.stock);
-  formData.append("priceAmount", newProductVariant.price);
+  if (
+    newProductVariant.price !== undefined &&
+    newProductVariant.price !== null &&
+    newProductVariant.price !== ""
+  ) {
+    formData.append("priceAmount", newProductVariant.price);
+  }
   formData.append("attributes", JSON.stringify(newProductVariant.attributes));
 
   const response = await productApiInstance.post(

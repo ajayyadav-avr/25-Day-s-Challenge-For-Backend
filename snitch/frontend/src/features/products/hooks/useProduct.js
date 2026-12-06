@@ -17,21 +17,21 @@ export const useProduct = () => {
     return data.product;
   }
 
-  async function handleGetSellerProduct() {
+  const handleGetSellerProduct = useCallback(async () => {
     const data = await getSellerProduct();
     dispatch(setSellerProducts(data.products));
     return data.products;
-  }
+  }, [dispatch]);
 
   const handleGetAllProducts = useCallback(async () => {
     const data = await getAllProducts();
     dispatch(setProducts(data.products));
   }, [dispatch]);
 
-  async function handleGetProductById(productId) {
+  const handleGetProductById = useCallback(async (productId) => {
     const data = await getProductById(productId);
     return data.product;
-  }
+  }, []);
 
   async function handleAddProductVariant(productId, newProductVariant) {
     const data = await addProductVariant(productId, newProductVariant);
