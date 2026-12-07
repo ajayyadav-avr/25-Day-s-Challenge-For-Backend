@@ -144,7 +144,7 @@ const Cart = () => {
         <div
           className="min-h-screen flex flex-col"
           style={{
-            backgroundColor: tokens.surface,
+            backgroundColor: "var(--snitch-bg)",
             fontFamily: "'Inter', sans-serif",
           }}>
           <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 pb-24 text-center">
@@ -159,19 +159,7 @@ const Cart = () => {
             </p>
             <Link
               to="/"
-              className="mt-4 inline-flex items-center gap-3 px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-300"
-              style={{
-                backgroundColor: tokens.onSurface,
-                color: tokens.surface,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = tokens.primary;
-                e.currentTarget.style.color = tokens.onSurface;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = tokens.onSurface;
-                e.currentTarget.style.color = tokens.surface;
-              }}
+              className="mt-4 inline-flex items-center gap-3 bg-[#1b1c1a] px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#fbf9f6] transition-all duration-300 hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E]"
             >
               <span>Explore the Collection</span>
               <span aria-hidden="true">→</span>
@@ -199,7 +187,7 @@ const Cart = () => {
       <div
         className="flex min-h-[calc(100vh-5.5rem)] flex-col selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: tokens.surface,
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -220,7 +208,7 @@ const Cart = () => {
                   </p>
                 )}
 
-                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b-2 border-[#1b1c1a] pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] md:grid">
+                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b-2 border-[#1b1c1a] pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] dark:border-[#f5f2eb] md:grid">
                   <span>Product</span>
                   <span className="text-center">Quantity</span>
                   <span className="text-right">Total</span>
@@ -417,7 +405,7 @@ const Cart = () => {
               </section>
 
               <aside className="w-full lg:sticky lg:top-28">
-                <div className="rounded-2xl border-2 border-[#1b1c1a] bg-[#fbf9f6] p-5 sm:p-6">
+                <div className="rounded-2xl border-2 border-[#1b1c1a] bg-[#fbf9f6] p-5 dark:border-[#f5f2eb]/70 dark:bg-[#151513] sm:p-6">
                   <h2
                     className="mb-5 text-2xl font-semibold text-[#1b1c1a]"
                     style={{ fontFamily: "'Inter', sans-serif" }}
@@ -466,7 +454,7 @@ const Cart = () => {
                   <button
                     id="proceed-checkout"
                     type="button"
-                    className="mb-3 w-full rounded-full bg-[#1b1c1a] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a]"
+                    className="mb-3 w-full rounded-full bg-[#1b1c1a] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
                     onClick={handleCheckout}
                   >
                     Checkout Now
@@ -474,7 +462,7 @@ const Cart = () => {
                   <button
                     id="continue-shopping"
                     type="button"
-                    className="w-full rounded-full border border-[#d0c5b5] py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1b1c1a] transition-colors hover:border-[#C9A96E]"
+                    className="w-full rounded-full border border-[#d0c5b5] py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1b1c1a] transition-colors hover:border-[#C9A96E] cursor-pointer"
                     onClick={() => navigate("/")}
                   >
                     Continue Shopping

@@ -1,9 +1,100 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --snitch-bg: #fbf9f6;
+  --snitch-surface: #ffffff;
+  --snitch-surface-soft: #f5f3f0;
+  --snitch-surface-elevated: #eae8e5;
+  --snitch-text: #1b1c1a;
+  --snitch-text-muted: #7a6e63;
+  --snitch-text-subtle: #b5ada3;
+  --snitch-border: #d0c5b5;
+  --snitch-border-soft: #e4e2df;
+  --snitch-accent: #c9a96e;
+  --snitch-btn-bg: #1b1c1a;
+  --snitch-btn-text: #fbf9f6;
+  --snitch-card-btn-bg: #1b1c1a;
+  --snitch-card-btn-text: #fbf9f6;
+  --snitch-card-btn-border: #1b1c1a;
+}
+
+html.dark {
+  color-scheme: dark;
+  --snitch-bg: #0b0b0a;
+  --snitch-surface: #151513;
+  --snitch-surface-soft: #1a1a17;
+  --snitch-surface-elevated: #24231f;
+  --snitch-text: #f5f2eb;
+  --snitch-text-muted: #a39b8e;
+  --snitch-text-subtle: #787166;
+  --snitch-border: #2e2c26;
+  --snitch-border-soft: #23221d;
+  --snitch-accent: #c9a96e;
+  --snitch-btn-bg: #f5f2eb;
+  --snitch-btn-text: #0b0b0a;
+  --snitch-card-btn-bg: #1e1d19;
+  --snitch-card-btn-text: #f5f2eb;
+  --snitch-card-btn-border: #36332c;
+}
 
 @layer base {
   body {
     font-family: 'Inter', sans-serif;
-    background-color: #fbf9f6;
-    color: #1b1c1a;
+    background-color: var(--snitch-bg);
+    color: var(--snitch-text);
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
+}
+
+html.dark .snitch-brand-mark {
+  filter: brightness(0) invert(1);
+}
+
+/* Global dark mode mapping for shared Tailwind arbitrary palette classes */
+html.dark .bg-\[\#fbf9f6\] {
+  background-color: var(--snitch-bg);
+}
+
+html.dark .bg-\[\#ffffff\],
+html.dark .bg-white {
+  background-color: var(--snitch-surface);
+}
+
+html.dark .bg-\[\#f5f3f0\] {
+  background-color: var(--snitch-surface-soft);
+}
+
+html.dark .bg-\[\#eae8e5\] {
+  background-color: var(--snitch-surface-elevated);
+}
+
+html.dark .text-\[\#1b1c1a\] {
+  color: var(--snitch-text);
+}
+
+html.dark .text-\[\#7A6E63\],
+html.dark .text-\[\#6e6258\] {
+  color: var(--snitch-text-muted);
+}
+
+html.dark .text-\[\#B5ADA3\],
+html.dark .text-\[\#7f7668\] {
+  color: var(--snitch-text-subtle);
+}
+
+html.dark .border-\[\#e4e2df\] {
+  border-color: var(--snitch-border-soft);
+}
+
+html.dark .border-\[\#d0c5b5\] {
+  border-color: var(--snitch-border);
+}
+
+html.dark .divide-\[\#e4e2df\] > :not(:last-child) {
+  border-color: var(--snitch-border-soft);
+}
+
+html.dark .divide-\[\#d0c5b5\] > :not(:last-child) {
+  border-color: var(--snitch-border);
 }

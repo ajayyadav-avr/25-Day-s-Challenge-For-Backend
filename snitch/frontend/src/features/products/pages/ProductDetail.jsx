@@ -216,10 +216,10 @@ const ProductDetail = () => {
     return (
       <div
         className="min-h-screen flex items-center justify-center selection:bg-[#C9A96E]/30"
-        style={{ backgroundColor: "#fbf9f6", fontFamily: "'Inter', sans-serif" }}
+        style={{ backgroundColor: "var(--snitch-bg)", fontFamily: "'Inter', sans-serif" }}
       >
         <p
-          style={{ color: "#7A6E63" }}
+          style={{ color: "var(--snitch-text-muted)" }}
           className="text-sm uppercase tracking-[0.2em] font-semibold animate-pulse"
         >
           Retrieving piece...
@@ -353,7 +353,7 @@ const ProductDetail = () => {
       <div
         className="flex min-h-[calc(100vh-5.5rem)] w-full flex-col selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: "#fbf9f6",
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -383,8 +383,8 @@ const ProductDetail = () => {
                       <span
                         className={`block w-full rounded-full transition-all duration-300 ${
                           isActive
-                            ? "h-[4px] bg-[#1b1c1a]"
-                            : "h-[1.5px] bg-[#d0c5b5] group-hover:bg-[#7A6E63]"
+                            ? "h-[4px] bg-[#1b1c1a] dark:bg-[#f5f2eb]"
+                            : "h-[1.5px] bg-[#d0c5b5] group-hover:bg-[#7A6E63] dark:bg-[#36332c] dark:group-hover:bg-[#a39b8e]"
                         }`}
                       />
                     </button>
@@ -395,7 +395,7 @@ const ProductDetail = () => {
               {/* Main Image */}
               <div
                 className="relative aspect-[4/5] max-h-[470px] w-full overflow-hidden rounded-xl"
-                style={{ backgroundColor: "#f5f3f0" }}
+                style={{ backgroundColor: "var(--snitch-surface-soft)" }}
               >
                 <img
                   src={
@@ -444,10 +444,10 @@ const ProductDetail = () => {
                         onClick={() => selectImage(index)}
                         className={`w-[calc((100%-1.5rem)/3)] flex-none snap-start aspect-square overflow-hidden rounded-xl border transition-all cursor-pointer ${
                           isActive
-                            ? "border-[#1b1c1a] ring-2 ring-[#1b1c1a]/20 opacity-100"
+                            ? "border-[#1b1c1a] ring-2 ring-[#1b1c1a]/20 opacity-100 dark:border-[#C9A96E] dark:ring-[#C9A96E]/30"
                             : "border-[#d0c5b5] opacity-75 hover:opacity-100 hover:border-[#C9A96E]"
                         }`}
-                        style={{ backgroundColor: "#f5f3f0" }}
+                        style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                       >
                         <img
                           src={image.url}
@@ -517,8 +517,8 @@ const ProductDetail = () => {
                           }
                           className={`h-9 w-9 rounded-full border transition-transform cursor-pointer ${
                             isSelected
-                              ? "ring-2 ring-[#1b1c1a] ring-offset-2 ring-offset-[#fbf9f6] border-[#1b1c1a] scale-105"
-                              : "border-[#d0c5b5] hover:scale-105 hover:border-[#1b1c1a]"
+                              ? "ring-2 ring-[#1b1c1a] ring-offset-2 ring-offset-[#fbf9f6] border-[#1b1c1a] scale-105 dark:ring-[#f5f2eb] dark:ring-offset-[#0b0b0a] dark:border-[#f5f2eb]"
+                              : "border-[#d0c5b5] hover:scale-105 hover:border-[#1b1c1a] dark:hover:border-[#f5f2eb]"
                           }`}
                           style={{
                             backgroundColor: getSwatchColor(colorVal),
@@ -550,8 +550,8 @@ const ProductDetail = () => {
                           aria-pressed={isSelected}
                           className={`min-w-14 h-12 rounded-xl border px-4 text-sm font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                             isSelected
-                              ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6]"
-                              : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a]"
+                              ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#f5f2eb] dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
+                              : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a] dark:hover:border-[#f5f2eb]"
                           }`}
                         >
                           {sizeVal}
@@ -579,8 +579,8 @@ const ProductDetail = () => {
                           aria-pressed={isSelected}
                           className={`min-w-14 h-12 rounded-xl border px-4 text-sm font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                             isSelected
-                              ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6]"
-                              : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a]"
+                              ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#f5f2eb] dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
+                              : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a] dark:hover:border-[#f5f2eb]"
                           }`}
                         >
                           {val}
@@ -597,8 +597,8 @@ const ProductDetail = () => {
                   <span
                     className={`text-xs font-semibold uppercase tracking-[0.16em] ${
                       activeVariant.stock > 0
-                        ? "text-green-700"
-                        : "text-red-700"
+                        ? "text-green-700 dark:text-green-400"
+                        : "text-red-700 dark:text-red-400"
                     }`}
                   >
                     {activeVariant.stock > 0
@@ -624,7 +624,7 @@ const ProductDetail = () => {
                 <button
                   type="button"
                   disabled={!activeVariant || isAddingToCart}
-                  className="h-14 flex-1 rounded-xl bg-[#1b1c1a] px-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                  className="h-14 flex-1 rounded-xl bg-[#1b1c1a] px-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer"
                   onClick={handleAddToCart}
                 >
                   {isAddingToCart ? "Adding..." : "Add to Cart"}
@@ -632,7 +632,7 @@ const ProductDetail = () => {
                 <button
                   type="button"
                   disabled={!activeVariant || isAddingToCart}
-                  className="h-14 flex-1 rounded-xl border-2 border-[#1b1c1a] bg-transparent px-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#1b1c1a] transition-colors hover:bg-[#1b1c1a] hover:text-[#fbf9f6] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                  className="h-14 flex-1 rounded-xl border-2 border-[#1b1c1a] bg-transparent px-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#1b1c1a] transition-colors hover:bg-[#1b1c1a] hover:text-[#fbf9f6] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#f5f2eb] dark:text-[#f5f2eb] dark:hover:bg-[#f5f2eb] dark:hover:text-[#0b0b0a] cursor-pointer"
                   onClick={handleBuyNow}
                 >
                   {isAddingToCart ? "Processing..." : "Buy Now"}
@@ -646,8 +646,8 @@ const ProductDetail = () => {
                   onClick={() => dispatch(toggleWishlistProduct(product))}
                   className={`flex h-14 w-14 flex-none items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                     isWishlisted
-                      ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6]"
-                      : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a] hover:bg-[#f5f3f0]"
+                      ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#C9A96E] dark:bg-[#C9A96E] dark:text-[#0b0b0a]"
+                      : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#1b1c1a] hover:bg-[#f5f3f0] dark:hover:border-[#C9A96E] dark:hover:bg-[#1a1a17]"
                   }`}
                 >
                   <svg
@@ -716,7 +716,7 @@ const ProductDetail = () => {
                   return (
                     <article
                       key={item._id}
-                      className="group flex flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
                     >
                       <Link
                         to={`/product/${item._id}`}
@@ -753,7 +753,7 @@ const ProductDetail = () => {
                             isSoldOut || addingRecommendedProductId !== null
                           }
                           onClick={() => handleRecommendedAddToCart(item)}
-                          className="mt-auto h-11 w-full bg-[#1b1c1a] text-xs font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                          className="mt-auto h-11 w-full bg-[#1b1c1a] text-xs font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#36332c] dark:bg-[#1e1d19] dark:text-[#f5f2eb] dark:hover:border-[#C9A96E] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer"
                         >
                           {addingRecommendedProductId === item._id
                             ? "Adding..."

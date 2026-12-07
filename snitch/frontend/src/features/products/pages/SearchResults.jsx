@@ -69,13 +69,13 @@ const SearchResults = () => {
       <main
         className="min-h-screen selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: "#fbf9f6",
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
         <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-10 pb-32">
           {!normalizedQuery ? null : isLoading ? (
-            <p className="py-20 text-center text-sm" style={{ color: "#7A6E63" }}>
+            <p className="py-20 text-center text-sm" style={{ color: "var(--snitch-text-muted)" }}>
               Searching products...
             </p>
           ) : error ? (
@@ -92,7 +92,7 @@ const SearchResults = () => {
                 >
                   <div
                     className="aspect-[4/5] overflow-hidden mb-6"
-                    style={{ backgroundColor: "#f5f3f0" }}
+                    style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                   >
                     <img
                       src={
@@ -108,20 +108,20 @@ const SearchResults = () => {
                       className="text-xl leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
                       style={{
                         fontFamily: "'Inter', sans-serif",
-                        color: "#1b1c1a",
+                        color: "var(--snitch-text)",
                       }}
                     >
                       {product.title}
                     </h2>
                     <p
                       className="text-[12px] line-clamp-2 leading-relaxed"
-                      style={{ color: "#7A6E63" }}
+                      style={{ color: "var(--snitch-text-muted)" }}
                     >
                       {product.description}
                     </p>
                     <span
                       className="mt-2 text-[10px] uppercase tracking-[0.2em] font-medium"
-                      style={{ color: "#1b1c1a" }}
+                      style={{ color: "var(--snitch-text)" }}
                     >
                       {product.price?.currency}{" "}
                       {product.price?.amount?.toLocaleString()}
@@ -134,7 +134,7 @@ const SearchResults = () => {
             <p
               className="py-20 text-center text-2xl"
               style={{
-                color: "#1b1c1a",
+                color: "var(--snitch-text)",
                 fontFamily: "'Inter', sans-serif",
               }}
             >

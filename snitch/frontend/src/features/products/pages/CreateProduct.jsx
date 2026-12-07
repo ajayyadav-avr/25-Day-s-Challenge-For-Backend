@@ -243,15 +243,17 @@ const CreateProduct = () => {
   const inputClass =
     "w-full bg-transparent outline-none py-4 text-base sm:text-lg font-medium transition-colors duration-300 placeholder:text-[#B5ADA3] placeholder:font-normal";
   const getInputStyle = (field) => ({
-    color: "#1b1c1a",
-    borderBottom: `1px solid ${errors[field] ? "#a4473f" : "#d0c5b5"}`,
+    color: "var(--snitch-text)",
+    borderBottom: `1px solid ${errors[field] ? "#a4473f" : "var(--snitch-border)"}`,
     fontFamily: "'Inter', sans-serif",
   });
   const handleFocus = (e) => {
     e.target.style.borderBottomColor = "#C9A96E";
   };
   const handleBlur = (field) => (e) => {
-    e.target.style.borderBottomColor = errors[field] ? "#a4473f" : "#d0c5b5";
+    e.target.style.borderBottomColor = errors[field]
+      ? "#a4473f"
+      : "var(--snitch-border)";
   };
 
   return (
@@ -272,7 +274,7 @@ const CreateProduct = () => {
       <div
         className="min-h-screen selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: "#fbf9f6",
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -283,7 +285,7 @@ const CreateProduct = () => {
               className="text-5xl lg:text-6xl font-semibold leading-tight tracking-wide"
               style={{
                 fontFamily: "'Inter', sans-serif",
-                color: "#1b1c1a",
+                color: "var(--snitch-text)",
               }}
             >
               New Listing
@@ -495,7 +497,7 @@ const CreateProduct = () => {
                               ? "#C9A96E"
                               : errors.priceCurrency
                                 ? "#a4473f"
-                                : "#d0c5b5"
+                                : "var(--snitch-border)"
                           }`,
                         }}
                       >
@@ -510,7 +512,7 @@ const CreateProduct = () => {
                           onClick={() => setIsCurrencyOpen((prev) => !prev)}
                           className="w-full bg-transparent outline-none py-4 text-base sm:text-lg font-medium cursor-pointer"
                           style={{
-                            color: "#1b1c1a",
+                            color: "var(--snitch-text)",
                             fontFamily: "'Inter', sans-serif",
                           }}
                         />
@@ -518,7 +520,7 @@ const CreateProduct = () => {
                           type="button"
                           onClick={() => setIsCurrencyOpen((prev) => !prev)}
                           className="py-4 pl-2 pr-1 flex items-center justify-center cursor-pointer transition-colors duration-200"
-                          style={{ color: "#7A6E63" }}
+                          style={{ color: "var(--snitch-text-muted)" }}
                           aria-label="Select currency"
                           aria-haspopup="listbox"
                           aria-expanded={isCurrencyOpen}
@@ -548,8 +550,8 @@ const CreateProduct = () => {
                           aria-label="Available currencies"
                           className="absolute left-0 right-0 top-full z-30 mt-2 border shadow-lg max-h-64 overflow-y-auto"
                           style={{
-                            backgroundColor: "#fbf9f6",
-                            borderColor: "#d0c5b5",
+                            backgroundColor: "var(--snitch-surface)",
+                            borderColor: "var(--snitch-border)",
                             fontFamily: "'Inter', sans-serif",
                           }}
                         >
@@ -565,12 +567,13 @@ const CreateProduct = () => {
                                   onClick={() =>
                                     handleCurrencySelect(currency.code)
                                   }
-                                  className="w-full px-4 py-3 text-left text-sm sm:text-base font-medium flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer hover:bg-[#f2ede4]"
+                                  className={`w-full px-4 py-3 text-left text-sm sm:text-base font-medium flex items-center justify-between gap-2 transition-colors duration-150 cursor-pointer hover:bg-[#f2ede4] dark:hover:bg-[#24231f] ${
+                                    isSelected
+                                      ? "bg-[#f2ede4] dark:bg-[#24231f]"
+                                      : "bg-transparent"
+                                  }`}
                                   style={{
-                                    backgroundColor: isSelected
-                                      ? "#f2ede4"
-                                      : "transparent",
-                                    color: "#1b1c1a",
+                                    color: "var(--snitch-text)",
                                   }}
                                 >
                                   <span>
@@ -746,24 +749,8 @@ const CreateProduct = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-5 text-sm sm:text-base uppercase tracking-[0.25em] font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                style={{
-                  backgroundColor: isSubmitting ? "#7A6E63" : "#1b1c1a",
-                  color: "#fbf9f6",
-                  fontFamily: "'Inter', sans-serif",
-                }}
-                onMouseEnter={(e) => {
-                  if (!isSubmitting) {
-                    e.currentTarget.style.backgroundColor = "#C9A96E";
-                    e.currentTarget.style.color = "#1b1c1a";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isSubmitting) {
-                    e.currentTarget.style.backgroundColor = "#1b1c1a";
-                    e.currentTarget.style.color = "#fbf9f6";
-                  }
-                }}
+                className="w-full py-5 bg-[#1b1c1a] text-[#fbf9f6] hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] text-sm sm:text-base uppercase tracking-[0.25em] font-semibold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 {isSubmitting ? "Publishing..." : "Publish Listing"}
               </button>

@@ -365,7 +365,7 @@ const SellerProductDetails = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddingVariant(true)}
-                  className="bg-[#1b1c1a] text-[#fbf9f6] px-7 py-4 uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold hover:bg-[#C9A96E] hover:text-[#1b1c1a] transition-colors flex items-center gap-2.5 cursor-pointer"
+                  className="bg-[#1b1c1a] text-[#fbf9f6] px-7 py-4 uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] transition-colors flex items-center gap-2.5 cursor-pointer"
                 >
                   <PlusIcon /> Add New Variant
                 </button>
@@ -413,7 +413,7 @@ const SellerProductDetails = () => {
                               aria-pressed={isSelected}
                               className={`min-w-14 px-5 py-3 text-sm sm:text-base font-semibold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                                 isSelected
-                                  ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6]"
+                                  ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#f5f2eb] dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                                   : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#C9A96E]"
                               }`}
                             >
@@ -542,7 +542,7 @@ const SellerProductDetails = () => {
                     type="button"
                     disabled={isSavingVariant}
                     onClick={handleAddNewVariant}
-                    className="bg-[#1b1c1a] text-[#fbf9f6] px-10 py-4 uppercase tracking-[0.22em] text-sm sm:text-base font-semibold hover:bg-[#C9A96E] hover:text-[#1b1c1a] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="bg-[#1b1c1a] text-[#fbf9f6] px-10 py-4 uppercase tracking-[0.22em] text-sm sm:text-base font-semibold hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSavingVariant ? "Saving..." : "Save Variant"}
                   </button>

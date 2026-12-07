@@ -27,7 +27,7 @@ const Dashboard = () => {
       <div
         className="min-h-screen selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: "#fbf9f6",
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -37,20 +37,8 @@ const Dashboard = () => {
               <button
                 type="button"
                 onClick={handleNewListing}
-                className="w-full px-8 py-4 text-center text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] transition-all duration-300 md:w-auto cursor-pointer"
-                style={{
-                  backgroundColor: "#1b1c1a",
-                  color: "#fbf9f6",
-                  fontFamily: "'Inter', sans-serif",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "#C9A96E";
-                  e.currentTarget.style.color = "#1b1c1a";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "#1b1c1a";
-                  e.currentTarget.style.color = "#fbf9f6";
-                }}
+                className="w-full px-8 py-4 text-center bg-[#1b1c1a] text-[#fbf9f6] hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] transition-all duration-300 md:w-auto cursor-pointer"
+                style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 New Listing
               </button>
@@ -77,7 +65,7 @@ const Dashboard = () => {
                     {/* Image Container */}
                     <div
                       className="aspect-[3/4] overflow-hidden mb-5"
-                      style={{ backgroundColor: "#f5f3f0" }}
+                      style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                     >
                       <img
                         src={imageUrl}
@@ -102,7 +90,7 @@ const Dashboard = () => {
                           className="text-xl sm:text-2xl font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
                           style={{
                             fontFamily: "'Inter', sans-serif",
-                            color: "#1b1c1a",
+                            color: "var(--snitch-text)",
                           }}
                         >
                           {product.title}
@@ -111,7 +99,7 @@ const Dashboard = () => {
 
                       <p
                         className="text-sm font-medium line-clamp-2 leading-relaxed"
-                        style={{ color: "#7A6E63" }}
+                        style={{ color: "var(--snitch-text-muted)" }}
                       >
                         {product.description}
                       </p>
@@ -119,7 +107,7 @@ const Dashboard = () => {
                       <div className="mt-auto pt-2">
                         <span
                           className="text-sm sm:text-base uppercase tracking-[0.14em] font-semibold"
-                          style={{ color: "#1b1c1a" }}
+                          style={{ color: "var(--snitch-text)" }}
                         >
                           {product.price?.currency}{" "}
                           {product.price?.amount?.toLocaleString()}
@@ -146,7 +134,7 @@ const Dashboard = () => {
               <button
                 type="button"
                 onClick={handleNewListing}
-                className="mt-10 min-w-56 bg-[#1b1c1a] px-10 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] cursor-pointer"
+                className="mt-10 min-w-56 bg-[#1b1c1a] px-10 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 New Listing

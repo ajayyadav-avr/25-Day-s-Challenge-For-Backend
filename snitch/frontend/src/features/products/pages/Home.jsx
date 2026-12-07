@@ -56,7 +56,7 @@ const FooterItem = ({ children, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="group flex w-fit cursor-pointer items-center gap-2 whitespace-nowrap text-left text-sm font-medium tracking-wide text-[#1b1c1a]/80 transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] md:text-base"
+    className="group flex w-fit cursor-pointer items-center gap-2 whitespace-nowrap text-left text-sm font-medium tracking-wide text-[#1b1c1a]/80 transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] dark:text-[#f5f2eb]/85 md:text-base"
   >
     {children}
     <svg
@@ -428,7 +428,7 @@ const Home = () => {
               <button
                 type="button"
                 onClick={() => navigate("/register")}
-                className="bg-[#1b1c1a] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a]"
+                className="bg-[#1b1c1a] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E]"
               >
                 Sign up
               </button>
@@ -452,7 +452,7 @@ const Home = () => {
       <div
         className="min-h-screen selection:bg-[#C9A96E]/30"
         style={{
-          backgroundColor: "#fbf9f6",
+          backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -470,7 +470,7 @@ const Home = () => {
                 className="mt-3 text-4xl lg:text-5xl font-light"
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  color: "#1b1c1a",
+                  color: "var(--snitch-text)",
                 }}
               >
                 “{searchTerm}”
@@ -551,7 +551,7 @@ const Home = () => {
                             }}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                           />
-                          <div className="absolute inset-x-0 bottom-0 border-t border-[#e4e2df] bg-[#fbf9f6]/95 px-4 py-4">
+                          <div className="absolute inset-x-0 bottom-0 border-t border-[#e4e2df] bg-[#fbf9f6]/95 px-4 py-4 dark:bg-[#181816]/95">
                             <h3
                               className="text-base font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
                               style={{ fontFamily: "'Inter', sans-serif" }}
@@ -623,7 +623,7 @@ const Home = () => {
             aria-hidden="true"
           />
           {isLoadingProducts && products.length === 0 ? (
-            <div className="py-24 text-center text-sm" style={{ color: "#7A6E63" }}>
+            <div className="py-24 text-center text-sm" style={{ color: "var(--snitch-text-muted)" }}>
               Loading products...
             </div>
           ) : productsError && products.length === 0 ? (
@@ -684,11 +684,11 @@ const Home = () => {
                     <article
                       onClick={() => navigate(`/product/${product._id}`)}
                       key={product._id}
-                      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md"
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
                     >
                       <div
                         className="relative aspect-[4/5] w-full overflow-hidden"
-                        style={{ backgroundColor: "#f5f3f0" }}
+                        style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                       >
                         <img
                           src={imageUrl}
@@ -707,10 +707,10 @@ const Home = () => {
                               : `Add ${product.title} to wishlist`
                           }
                           aria-pressed={isWishlisted}
-                          className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#d0c5b5] transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A96E] ${
+                          className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#d0c5b5] transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E] hover:text-[#1b1c1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A96E] ${
                             isWishlisted
                               ? "bg-[#C9A96E] text-[#1b1c1a]"
-                              : "bg-[#fbf9f6]/95 text-[#1b1c1a]"
+                              : "bg-[#fbf9f6]/95 text-[#1b1c1a] dark:bg-[#181816]/90 dark:text-[#f5f2eb]"
                           }`}
                         >
                           <svg
@@ -734,7 +734,7 @@ const Home = () => {
                           className="mb-1.5 line-clamp-2 min-h-10 text-base font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-lg"
                           style={{
                             fontFamily: "'Inter', sans-serif",
-                            color: "#1b1c1a",
+                            color: "var(--snitch-text)",
                           }}
                         >
                           {product.title}
@@ -767,7 +767,7 @@ const Home = () => {
                                   )
                                 }
                                 disabled={isPending}
-                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
                                 aria-label={`Decrease ${product.title} quantity`}
                               >
                                 −
@@ -788,7 +788,7 @@ const Home = () => {
                                   )
                                 }
                                 disabled={isPending}
-                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
                                 aria-label={`Increase ${product.title} quantity`}
                               >
                                 +
@@ -802,13 +802,13 @@ const Home = () => {
                                 handleAddToCart(product, variant);
                               }}
                               disabled={isPending || !variant}
-                              className="h-10 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="h-10 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#36332c] dark:bg-[#1e1d19] dark:text-[#f5f2eb] dark:hover:border-[#C9A96E] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer"
                             >
                               {!variant
                                 ? "Unavailable"
                                 : isAtStockLimit
                                   ? "Sold Out"
-                                  : "Add"}
+                                  : "Add to Cart"}
                             </button>
                           )}
                           {cartError?.productId === product._id && (
@@ -833,7 +833,7 @@ const Home = () => {
                 className="text-2xl mb-4"
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  color: "#1b1c1a",
+                  color: "var(--snitch-text)",
                 }}
               >
                 No product found.
@@ -845,14 +845,14 @@ const Home = () => {
                 className="text-2xl mb-4"
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  color: "#1b1c1a",
+                  color: "var(--snitch-text)",
                 }}
               >
                 No pieces available.
               </h2>
               <p
                 className="max-w-md mx-auto text-sm leading-relaxed"
-                style={{ color: "#7A6E63" }}
+                style={{ color: "var(--snitch-text-muted)" }}
               >
                 We are currently preparing our next collection. Please check
                 back later.

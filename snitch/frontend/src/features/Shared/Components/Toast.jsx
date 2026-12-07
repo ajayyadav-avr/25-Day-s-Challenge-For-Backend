@@ -23,7 +23,7 @@ const Toast = ({
           : "fixed top-24 right-6 z-[100] flex items-center gap-3 px-5 py-4 shadow-xl"
       }
       style={{
-        backgroundColor: variant === "error" ? "#a4473f" : "#1b1c1a",
+        backgroundColor: variant === "error" ? "#a4473f" : "#181816",
         borderColor: variant === "error" ? "#a4473f" : "#C9A96E",
         color: "#fbf9f6",
         fontFamily: "'Inter', sans-serif",

@@ -64,7 +64,22 @@ const Nav = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [isHomeNavScrolled, setIsHomeNavScrolled] = useState(false);
-  const [isThemeToggled, setIsThemeToggled] = useState(false);
+  const [isThemeToggled, setIsThemeToggled] = useState(() => {
+    if (typeof document === "undefined") return false;
+    return (
+      document.documentElement.classList.contains("dark") ||
+      localStorage.getItem("snitch-theme") === "dark"
+    );
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isThemeToggled);
+    try {
+      localStorage.setItem("snitch-theme", isThemeToggled ? "dark" : "light");
+    } catch {
+      // Ignore storage failures in restricted environments
+    }
+  }, [isThemeToggled]);
   const profileMenuRef = useRef(null);
   const accountMenuItems = user
     ? [
@@ -183,7 +198,7 @@ const Nav = () => {
       type="button"
       onClick={handleSearchClick}
       className="flex cursor-pointer items-center hover:opacity-70 transition-opacity"
-      style={{ color: "#1b1c1a" }}
+      style={{ color: "var(--snitch-text)" }}
       aria-label={
         location.pathname === "/search"
           ? "Focus product search"
@@ -213,8 +228,8 @@ const Nav = () => {
       <nav
         className="sticky top-0 z-50 flex min-h-20 items-center border-b bg-[#fbf9f6] px-4 py-4 sm:min-h-[88px] sm:px-8 lg:px-16 xl:px-24"
         style={{
-          borderColor: "#e4e2df",
-          color: "#7A6E63",
+          borderColor: "var(--snitch-border-soft)",
+          color: "var(--snitch-text-muted)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
@@ -248,17 +263,20 @@ const Nav = () => {
     return (
       <nav
         className="sticky top-0 z-50 px-8 lg:px-16 xl:px-24 py-6"
-        style={{ backgroundColor: "#fbf9f6" }}
+        style={{ backgroundColor: "var(--snitch-bg)" }}
       >
         <div
           className="flex items-center gap-5 w-full min-h-[72px] px-5 rounded-xl border-2"
-          style={{ backgroundColor: "#ffffff", borderColor: "#17346b" }}
+          style={{
+            backgroundColor: "var(--snitch-surface)",
+            borderColor: "var(--snitch-border)",
+          }}
         >
           <button
             type="button"
             onClick={handleSearchBack}
             className="flex items-center justify-center shrink-0"
-            style={{ color: "#686868" }}
+            style={{ color: "var(--snitch-text-muted)" }}
             aria-label="Back"
           >
             <svg
@@ -286,7 +304,7 @@ const Nav = () => {
             aria-label="Search products"
             autoFocus
             className="min-w-0 flex-1 bg-transparent text-lg outline-none"
-            style={{ color: "#555555" }}
+            style={{ color: "var(--snitch-text)" }}
           />
           {searchButton}
         </div>
@@ -308,9 +326,9 @@ const Nav = () => {
         isHomePage ? "fixed inset-x-0 top-0" : "sticky top-0"
       }`}
       style={{
-        borderColor: isOverHomeBanner ? "transparent" : "#e4e2df",
-        backgroundColor: "#fbf9f6",
-        color: "#7A6E63",
+        borderColor: isOverHomeBanner ? "transparent" : "var(--snitch-border-soft)",
+        backgroundColor: "var(--snitch-bg)",
+        color: "var(--snitch-text-muted)",
         fontFamily: "'Inter', sans-serif",
       }}
     >
@@ -326,7 +344,7 @@ const Nav = () => {
           <img
             src="/snitch-brand-mark.png"
             alt="Snitch logo mark"
-            className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+            className="snitch-brand-mark h-12 w-12 object-contain sm:h-14 sm:w-14"
           />
         </Link>
         <Link
@@ -365,7 +383,7 @@ const Nav = () => {
             <Link
               to="/wishlist"
               className="flex items-center hover:opacity-70 transition-opacity"
-              style={{ color: "#1b1c1a" }}
+              style={{ color: "var(--snitch-text)" }}
               aria-label="Wishlist"
             >
               <svg
@@ -388,7 +406,7 @@ const Nav = () => {
           <Link
             to="/cart"
             className="relative flex items-center transition-opacity hover:opacity-70"
-            style={{ color: "#1b1c1a" }}
+            style={{ color: "var(--snitch-text)" }}
             aria-label="Shopping cart"
           >
             <svg
@@ -427,8 +445,8 @@ const Nav = () => {
           <button
             type="button"
             onClick={() => setIsProfileMenuOpen((isOpen) => !isOpen)}
-            className="flex items-center hover:opacity-70 transition-opacity"
-            style={{ color: "#1b1c1a" }}
+            className="flex items-center hover:opacity-70 transition-opacity cursor-pointer"
+            style={{ color: "var(--snitch-text)" }}
             aria-label="Profile"
             aria-haspopup="true"
             aria-expanded={isProfileMenuOpen}
@@ -455,9 +473,9 @@ const Nav = () => {
               id="profile-menu"
               className="absolute right-0 top-full z-[60] mt-5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border p-5 shadow-2xl"
               style={{
-                backgroundColor: "#ffffff",
-                borderColor: "#e4e2df",
-                color: "#1b1c1a",
+                backgroundColor: "var(--snitch-surface)",
+                borderColor: "var(--snitch-border-soft)",
+                color: "var(--snitch-text)",
               }}
             >
               <div className="flex items-start gap-4 pb-5">
@@ -493,7 +511,7 @@ const Nav = () => {
                   <Link
                     to="/login"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90"
+                    className="flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                   >
                     Sign In
                   </Link>
@@ -510,7 +528,7 @@ const Nav = () => {
                 <Link
                   to="/seller/dashboard"
                   onClick={() => setIsProfileMenuOpen(false)}
-                  className="mb-5 flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90"
+                  className="mb-5 flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                 >
                   Seller Dashboard
                 </Link>
@@ -622,14 +640,14 @@ const Nav = () => {
             onClick={() => setIsThemeToggled((prev) => !prev)}
             className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-300 cursor-pointer ${
               isThemeToggled
-                ? "border-[#1b1c1a] bg-[#1b1c1a]"
+                ? "border-[#36332c] bg-[#1e1d19]"
                 : "border-[#d0c5b5] bg-[#f5f3f0]"
             }`}
           >
             <span
               className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-300 ${
                 isThemeToggled
-                  ? "translate-x-[22px] bg-[#C9A96E] text-[#1b1c1a]"
+                  ? "translate-x-[22px] bg-[#C9A96E] text-[#0b0b0a]"
                   : "translate-x-0 bg-[#1b1c1a] text-[#fbf9f6]"
               }`}
             >
@@ -670,8 +688,10 @@ const Nav = () => {
       <div
         className="mt-3 flex items-center justify-center gap-8 border-t border-[#e4e2df] pt-3 text-sm font-bold uppercase tracking-[0.16em] lg:hidden"
         style={{
-          color: "#7A6E63",
-          borderColor: isOverHomeBanner ? "transparent" : "#e4e2df",
+          color: "var(--snitch-text-muted)",
+          borderColor: isOverHomeBanner
+            ? "transparent"
+            : "var(--snitch-border-soft)",
         }}
       >
         <Link
