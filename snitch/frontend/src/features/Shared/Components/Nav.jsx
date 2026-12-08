@@ -16,21 +16,6 @@ const profileMenuItems = {
       <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
     </>
   ),
-  Wishlist: (
-    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-  ),
-  "Saved Addresses": (
-    <>
-      <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </>
-  ),
-  "Account Settings": (
-    <>
-      <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
-      <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L7.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" />
-    </>
-  ),
   "Help & Support": (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -40,9 +25,13 @@ const profileMenuItems = {
   ),
 };
 
+const profileMenuPaths = {
+  "My Orders": "/orders",
+  "Help & Support": "/help",
+};
+
 const guestMenuDescriptions = {
   "My Orders": "Login required",
-  Wishlist: "Login required to save",
   "Help & Support": "Available to everyone",
 };
 
@@ -85,12 +74,9 @@ const Nav = () => {
     ? [
         "My Profile",
         "My Orders",
-        "Wishlist",
-        "Saved Addresses",
-        "Account Settings",
         "Help & Support",
       ]
-    : ["My Orders", "Wishlist", "Help & Support"];
+    : ["My Orders", "Help & Support"];
 
   useEffect(() => {
     if (!isProfileMenuOpen) return undefined;
@@ -580,10 +566,10 @@ const Nav = () => {
                   const rowClassName =
                     "flex min-h-12 items-center justify-between gap-3 text-base normal-case tracking-normal text-[#1b1c1a]";
 
-                  return item === "My Orders" || item === "Help & Support" ? (
+                  return profileMenuPaths[item] ? (
                     <Link
                       key={item}
-                      to={item === "My Orders" ? "/orders" : "/help"}
+                      to={profileMenuPaths[item]}
                       onClick={() => setIsProfileMenuOpen(false)}
                       className={rowClassName}
                     >
