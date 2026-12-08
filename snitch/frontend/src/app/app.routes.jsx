@@ -14,6 +14,8 @@ import Help from "../features/help/pages/Help";
 import Wishlist from "../features/wishlist/pages/Wishlist";
 import AppLayout from "./AppLayout";
 import OrderSuccess from "../features/cart/pages/OrderSuccess";
+import Profile from "../features/profile/pages/Profile";
+import AddressBook from "../features/address/pages/AddressBook";
 
 export const routes = createBrowserRouter([
   {
@@ -46,6 +48,26 @@ export const routes = createBrowserRouter([
       {
         path: "/order-success",
         element: <OrderSuccess />,
+      },
+      {
+        path: "/orders",
+        element: <Orders />,
+      },
+      {
+        path: "/profile",
+        element: (
+          <Protected roles={["buyer", "seller"]}>
+            <Profile />
+          </Protected>
+        ),
+      },
+      {
+        path: "/address",
+        element: (
+          <Protected roles={["buyer", "seller"]}>
+            <AddressBook />
+          </Protected>
+        ),
       },
       {
         path: "/help",

@@ -5,6 +5,7 @@ import helmet from "helmet";
 import authRouter from "./routes/auth.routes.js";
 import productrouter from "./routes/product.routes.js";
 import cartrouter from "./routes/cart.routes.js"
+import addressRouter from "./routes/address.routes.js";
 import cors from "cors";
 import passport from 'passport'
 import {Strategy as GoogleStrategy} from 'passport-google-oauth20'
@@ -49,5 +50,6 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/products", productrouter)
 app.use("/api/cart", cartrouter)
+app.use("/api/address", addressRouter)
 
 export default app;

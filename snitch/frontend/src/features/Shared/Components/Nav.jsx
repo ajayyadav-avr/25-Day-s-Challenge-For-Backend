@@ -26,6 +26,7 @@ const profileMenuItems = {
 };
 
 const profileMenuPaths = {
+  "My Profile": "/profile",
   "My Orders": "/orders",
   "Help & Support": "/help",
 };
