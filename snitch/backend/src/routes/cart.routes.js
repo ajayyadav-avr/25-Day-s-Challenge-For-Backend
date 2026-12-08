@@ -12,6 +12,8 @@ import {
   getCart,
   incrementCartItemQuantity,
   removeCartItem,
+  createOrderController,
+  verifyOrderController
 } from "../controllers/cart.controller.js";
 
 const cartrouter = Router();
@@ -25,5 +27,9 @@ cartrouter.delete("/remove/:productId/:variantId", authenticateUser, validateRem
 cartrouter.patch("/quantity/increment/:productId/:variantId", authenticateUser, validateIncrementCartItemQuantity, incrementCartItemQuantity)
 
 cartrouter.patch("/quantity/decrease/:productId/:variantId", authenticateUser, validateDecreaseCartItemQuantity, decreaseCartItemQuantity)
+
+cartrouter.post("/payment/create/order", authenticateUser, createOrderController)
+
+cartrouter.post("/payment/verify/order", authenticateUser, verifyOrderController)
 
 export default cartrouter

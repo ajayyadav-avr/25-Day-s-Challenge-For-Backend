@@ -4,6 +4,7 @@ import { useCart } from "../hook/useCart";
 import { Link, useLocation, useNavigate } from "react-router";
 import Toast from "../../Shared/Components/Toast";
 import { isStockLimitError, SOLD_OUT_MESSAGE } from "../utils/stock";
+import { useRazorpay } from "react-razorpay";
 
 /* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
 const tokens = {
@@ -29,10 +30,12 @@ const Cart = () => {
     handleIncrementCartItem,
     handleDecrementCartItem,
     handleRemoveCartItem,
+    handleCreateCartOrder,
+    handleVerifyCartOrder
   } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-
+  const { error, isLoading, Razorpay } = useRazorpay();
   const user = useSelector((state) => state.user);
 
   const [checkoutMessage, setCheckoutMessage] = useState("");
@@ -71,10 +74,6 @@ const Cart = () => {
   const formatCurrency = (amount, currency = "INR") =>
     `${currency} ${Number(amount).toLocaleString("en-IN")}`;
 
-  const handleCheckout = () => {
-    setCheckoutMessage("Checkout is not available yet.");
-  };
-
   const handleRemove = async ({ productId, variantId }) => {
     setCartActionError("");
     try {
@@ -94,11 +93,7 @@ const Cart = () => {
   ) => {
     setCartActionError("");
     const stockLimit = Number(stock);
-    if (
-      isIncrement &&
-      Number.isFinite(stockLimit) &&
-      quantity >= stockLimit
-    ) {
+    if (isIncrement && Number.isFinite(stockLimit) && quantity >= stockLimit) {
       showToast(SOLD_OUT_MESSAGE, "error");
       return;
     }
@@ -127,6 +122,38 @@ const Cart = () => {
     }
   };
 
+  async function handleCheckout() {
+    const order = await handleCreateCartOrder();
+    console.log(order);
+
+    const options = {
+      key: "rzp_test_U9KPOgzgtj2Bwa",
+      amount: order.amount, // Amount in paise
+      currency: order.currency,
+      name: "Snitch",
+      description: "Test Transaction",
+      order_id: order.id, // Generate order_id on server
+      handler: async (response) => {
+        const isValid = await handleVerifyCartOrder(response);
+
+        if (isValid) {
+          navigate(`/order-success?order_id=${response?.razorpay_order_id}`);
+        }
+      },
+      prefill: {
+        name: user?.fullname,
+        email: user?.email,
+        contact: user?.contact,
+      },
+      theme: {
+        color: tokens.primary,
+      },
+    };
+
+    const razorpayInstance = new Razorpay(options);
+    razorpayInstance.open();
+  }
+
   /* ─── Empty state ─── */
   if (!cart?.items?.length) {
     return (
@@ -146,7 +173,8 @@ const Cart = () => {
           style={{
             backgroundColor: "var(--snitch-bg)",
             fontFamily: "'Inter', sans-serif",
-          }}>
+          }}
+        >
           <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 pb-24 text-center">
             <h1 className="text-4xl font-light leading-tight text-[#1b1c1a] md:text-5xl">
               Nothing in the bag. Yet.
@@ -155,7 +183,8 @@ const Cart = () => {
               className="w-full max-w-none whitespace-normal text-sm leading-relaxed text-[#7A6E63] sm:text-base lg:whitespace-nowrap"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
-              Your next favourite fit is waiting to be discovered. Explore the latest drops and find your style.
+              Your next favourite fit is waiting to be discovered. Explore the
+              latest drops and find your style.
             </p>
             <Link
               to="/"
@@ -417,7 +446,10 @@ const Cart = () => {
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-sm text-[#7A6E63]">Subtotal</span>
                       <span className="text-sm font-medium text-[#1b1c1a]">
-                        {formatCurrency(cart.totalPrice, cart.currency || "INR")}
+                        {formatCurrency(
+                          cart.totalPrice,
+                          cart.currency || "INR",
+                        )}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
