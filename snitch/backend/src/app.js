@@ -1,6 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
+import helmet from "helmet";
 import authRouter from "./routes/auth.routes.js";
 import productrouter from "./routes/product.routes.js";
 import cartrouter from "./routes/cart.routes.js"
@@ -11,6 +12,7 @@ import { config } from "./config/config.js";
 
 const app = express();
 
+app.use(helmet());
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -18,7 +20,7 @@ app.use(cookieParser());
 app.use(
   cors({
     origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   }),
 );
