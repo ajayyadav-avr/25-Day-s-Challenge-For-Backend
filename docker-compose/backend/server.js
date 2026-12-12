@@ -1,5 +1,9 @@
 import express from "express"
 import morgan from "morgan"
+import path from "path"
+import { fileURLToPath } from "url"
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const app = express();
 app.use(morgan('dev'));
@@ -22,6 +26,12 @@ app.get('/api/users',(req,res)=>{
         
     ];
     res.status(200).json(users)
+})
+
+app.use(express.static(path.join(__dirname, "public")))
+
+app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "index.html"))
 })
 
 app.listen(3000,()=>{
