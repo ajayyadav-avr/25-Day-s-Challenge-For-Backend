@@ -19,11 +19,16 @@ const emptyErrors = {
   pincode: "",
   city: "",
   state: "",
+  contact: "",
   form: "",
 };
 
+const isValidIndianPincode = (pincode) => /^[1-9][0-9]{5}$/.test(String(pincode).trim());
+const isValidIndianPhone = (phone) => /^[6-9]\d{9}$/.test(String(phone).trim());
+const isValidName = (name) => /^[A-Za-z ]+$/.test(name);
+
 const AddressForm = ({ user, onClose, onSaved }) => {
-  const [fullName, setFullName] = useState(user?.fullName || "");
+  const [fullName, setFullName] = useState((user?.fullName || "").replace(/[^A-Za-z ]/g, "").slice(0, 50));
   const [address, setAddress] = useState("");
   const [pincode, setPincode] = useState("");
   const [city, setCity] = useState("");
@@ -32,8 +37,8 @@ const AddressForm = ({ user, onClose, onSaved }) => {
   const [isStateListOpen, setIsStateListOpen] = useState(false);
   const [errors, setErrors] = useState(emptyErrors);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const contact = user?.contact || "";
+  const [contact, setContact] = useState((user?.contact || "").replace(/\D/g, "").slice(0, 10));
+  const [flashFields, setFlashFields] = useState({});
 
   const filteredStates = useMemo(() => {
     const query = stateQuery.trim().toLowerCase();
@@ -57,30 +62,68 @@ const AddressForm = ({ user, onClose, onSaved }) => {
   };
 
   const handleStateInput = (event) => {
+    if (state) return;
     const value = event.target.value;
     setStateQuery(value);
     setState("");
     setIsStateListOpen(true);
   };
 
+  const handleStateKeyDown = (event) => {
+    if (!state) return;
+    if (event.key === "Backspace" || event.key === "Delete") {
+      setState("");
+      setStateQuery("");
+      setIsStateListOpen(true);
+    }
+  };
+
+  const handleContactChange = (event) => {
+    const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 10);
+    setContact(digitsOnly);
+    if (digitsOnly.length > 0 && !/^[6-9]/.test(digitsOnly)) {
+      setErrors((prev) => ({ ...prev, contact: "Please enter valid Indian Phone number" }));
+    } else if (errors.contact) {
+      setErrors((prev) => ({ ...prev, contact: "" }));
+    }
+  };
+
+  const flashInvalid = (invalidKeys) => {
+    const next = {};
+    invalidKeys.forEach((key) => { next[key] = true; });
+    setFlashFields(next);
+    setTimeout(() => setFlashFields({}), 900);
+  };
+
   const validate = () => {
     const nextErrors = { ...emptyErrors };
+    const trimmedName = fullName.trim();
+    const trimmedAddress = address.trim();
+    const trimmedCity = city.trim();
 
-    if (!fullName.trim()) nextErrors.fullName = "Name is required";
-    if (!address.trim()) nextErrors.address = "Address is required";
-    if (!/^\d{6}$/.test(pincode))
-      nextErrors.pincode = "Pincode must be exactly 6 digits";
-    if (!city.trim()) nextErrors.city = "City is required";
+    if (!trimmedName) nextErrors.fullName = "Name is required";
+    else if (!isValidName(trimmedName)) nextErrors.fullName = "Name can contain only letters";
+    else if (trimmedName.length > 50) nextErrors.fullName = "name cannot be more than a 50 character";
 
-    const matchedState = INDIA_STATES.find(
-      (item) => item.toLowerCase() === state.toLowerCase(),
-    );
-    if (!matchedState) {
-      nextErrors.state = "Please select a state from the list";
-    }
+    if (!trimmedAddress) nextErrors.address = "Address is required";
+    else if (trimmedAddress.length > 200) nextErrors.address = "Address cannot be more than a 200 characters.";
+
+    if (!pincode) nextErrors.pincode = "Pincode is required";
+    else if (!isValidIndianPincode(pincode)) nextErrors.pincode = "Please enter a valid Indian pincode";
+
+    if (!trimmedCity) nextErrors.city = "City is required";
+    else if (trimmedCity.length > 50) nextErrors.city = "City cannot be more than a 50 character.";
+
+    if (!contact) nextErrors.contact = "Contact number is required";
+    else if (!isValidIndianPhone(contact)) nextErrors.contact = "Please enter valid Indian Phone number";
+
+    const matchedState = INDIA_STATES.find((item) => item.toLowerCase() === state.toLowerCase());
+    if (!matchedState) nextErrors.state = "Please select a state from the list";
 
     setErrors(nextErrors);
-    return !Object.values(nextErrors).some(Boolean);
+    const invalidKeys = Object.keys(nextErrors).filter((key) => key !== "form" && nextErrors[key]);
+    if (invalidKeys.length) flashInvalid(invalidKeys);
+    return invalidKeys.length === 0;
   };
 
   const handleSave = async () => {
@@ -91,7 +134,7 @@ const AddressForm = ({ user, onClose, onSaved }) => {
       const data = await addAddressApi({
         fullName: fullName.trim(),
         address: address.trim(),
-        contact,
+        contact: contact.trim(),
         pincode,
         city: city.trim(),
         state,
@@ -115,54 +158,75 @@ const AddressForm = ({ user, onClose, onSaved }) => {
     color: tokens.onSurface,
     fontFamily: "'Inter', sans-serif",
   };
-  const fieldWrapStyle = {
-    backgroundColor: tokens.surfaceLow,
-    border: `1px solid ${tokens.outlineVariant}`,
-  };
+  const fieldWrapStyle = (key) => ({
+    backgroundColor: flashFields[key] ? "#fdeaea" : tokens.surfaceLow,
+    border: `1px solid ${flashFields[key] ? tokens.error : errors[key] ? tokens.error : tokens.outlineVariant}`,
+    transition: "border-color 0.2s ease, background-color 0.2s ease",
+  });
   const labelClassName =
     "mb-2 block text-[10px] uppercase tracking-[0.2em]";
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-10"
-      style={{ backgroundColor: "rgba(27, 28, 26, 0.45)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: "rgba(0, 0, 0, 0.45)" }}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-address-title"
     >
       <div
-        className="w-full max-w-2xl p-6 md:p-10"
-        style={{ backgroundColor: tokens.surfaceLowest }}
+        className="w-full max-w-lg overflow-hidden rounded-2xl"
+        style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}` }}
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div
+          className="flex items-center justify-between border-b px-5 py-4"
+          style={{ borderColor: tokens.outlineVariant }}
+        >
           <div>
-            <span
-              className="text-[10px] uppercase tracking-[0.2em]"
-              style={{ color: tokens.secondary }}
-            >
+            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: tokens.secondary }}>
               NEW ADDRESS
             </span>
             <h2
-              className="mt-2 text-3xl font-light"
-              style={{
-                fontFamily: "'Cormorant Garamond', serif",
-                color: tokens.onSurface,
-              }}
+              id="add-address-title"
+              className="mt-1 text-lg font-semibold"
+              style={{ fontFamily: "'Inter', sans-serif", color: tokens.onSurface }}
             >
               Add a delivery address
             </h2>
           </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-black/5"
+            style={{ color: tokens.secondary }}
+            aria-label="Close"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
         </div>
 
-        <div className="mt-8 space-y-6">
+        <div className="max-h-[75vh] overflow-y-auto p-5 space-y-4">
           <div>
             <label className={labelClassName} style={{ color: tokens.outline }}>
               Username
             </label>
-            <div className="px-4 py-3" style={fieldWrapStyle}>
+            <div className="px-4 py-3" style={fieldWrapStyle("fullName")}>
               <input
                 value={fullName}
                 onChange={(event) => {
-                  setFullName(event.target.value);
-                  if (errors.fullName)
-                    setErrors((prev) => ({ ...prev, fullName: "" }));
+                  const value = event.target.value.replace(/[^A-Za-z ]/g, "");
+                  if (value.length > 50) {
+                    setFullName(value.slice(0, 50));
+                    setErrors((prev) => ({ ...prev, fullName: "name cannot be more than a 50 character" }));
+                    return;
+                  }
+                  setFullName(value);
+                  if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                 }}
                 className={inputClassName}
                 style={inputStyle}
@@ -180,11 +244,20 @@ const AddressForm = ({ user, onClose, onSaved }) => {
             <label className={labelClassName} style={{ color: tokens.outline }}>
               Address
             </label>
-            <div className="px-4 py-3" style={fieldWrapStyle}>
+            <div className="px-4 py-3" style={fieldWrapStyle("address")}>
               <textarea
                 value={address}
                 onChange={(event) => {
-                  setAddress(event.target.value);
+                  const value = event.target.value;
+                  if (value.length > 200) {
+                    setAddress(value.slice(0, 200));
+                    setErrors((prev) => ({
+                      ...prev,
+                      address: "Address cannot be more than a 200 characters.",
+                    }));
+                    return;
+                  }
+                  setAddress(value);
                   if (errors.address)
                     setErrors((prev) => ({ ...prev, address: "" }));
                 }}
@@ -193,21 +266,36 @@ const AddressForm = ({ user, onClose, onSaved }) => {
                 placeholder="House no, street, area, landmark"
               />
             </div>
-            {errors.address && (
-              <p className="mt-1 text-xs" style={{ color: tokens.error }}>
-                {errors.address}
+            <div className="mt-1 flex items-start justify-between gap-3">
+              {errors.address ? (
+                <p className="text-xs" style={{ color: tokens.error }}>
+                  {errors.address}
+                </p>
+              ) : (
+                <span />
+              )}
+              <p className="ml-auto text-[11px]" style={{ color: tokens.secondary }}>
+                {address.length}/200
               </p>
-            )}
+            </div>
           </div>
 
           <div>
             <label className={labelClassName} style={{ color: tokens.outline }}>
               Pin Code
             </label>
-            <div className="px-4 py-3" style={fieldWrapStyle}>
+            <div className="px-4 py-3" style={fieldWrapStyle("pincode")}>
               <input
                 value={pincode}
-                onChange={handlePincodeChange}
+                onChange={(event) => {
+                  const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 6);
+                  setPincode(digitsOnly);
+                  if (digitsOnly.length > 0 && !/^[1-9]/.test(digitsOnly)) {
+                    setErrors((prev) => ({ ...prev, pincode: "Please enter a valid Indian pincode" }));
+                  } else if (errors.pincode) {
+                    setErrors((prev) => ({ ...prev, pincode: "" }));
+                  }
+                }}
                 inputMode="numeric"
                 maxLength={6}
                 className={inputClassName}
@@ -226,11 +314,20 @@ const AddressForm = ({ user, onClose, onSaved }) => {
             <label className={labelClassName} style={{ color: tokens.outline }}>
               City
             </label>
-            <div className="px-4 py-3" style={fieldWrapStyle}>
+            <div className="px-4 py-3" style={fieldWrapStyle("city")}>
               <input
                 value={city}
                 onChange={(event) => {
-                  setCity(event.target.value);
+                  const value = event.target.value;
+                  if (value.length > 50) {
+                    setCity(value.slice(0, 50));
+                    setErrors((prev) => ({
+                      ...prev,
+                      city: "City cannot be more than a 50 character.",
+                    }));
+                    return;
+                  }
+                  setCity(value);
                   if (errors.city)
                     setErrors((prev) => ({ ...prev, city: "" }));
                 }}
@@ -250,16 +347,18 @@ const AddressForm = ({ user, onClose, onSaved }) => {
             <label className={labelClassName} style={{ color: tokens.outline }}>
               State
             </label>
-            <div className="px-4 py-3" style={fieldWrapStyle}>
+            <div className="px-4 py-3" style={fieldWrapStyle("state")}>
               <input
                 value={stateQuery}
                 onChange={handleStateInput}
-                onFocus={() => setIsStateListOpen(true)}
+                onKeyDown={handleStateKeyDown}
+                onFocus={() => !state && setIsStateListOpen(true)}
                 onBlur={() => setTimeout(() => setIsStateListOpen(false), 120)}
                 className={inputClassName}
                 style={inputStyle}
                 placeholder="Enter State"
                 autoComplete="off"
+                readOnly={Boolean(state)}
               />
             </div>
             {isStateListOpen && filteredStates.length > 0 && (
@@ -294,56 +393,26 @@ const AddressForm = ({ user, onClose, onSaved }) => {
             )}
           </div>
 
-          <div className="flex flex-col gap-4 pt-2 md:flex-row md:items-end md:justify-between">
-            <div className="flex-1">
-              <label className={labelClassName} style={{ color: tokens.outline }}>
-                Contact Number
-              </label>
-              <div
-                className="px-4 py-3"
-                style={{
-                  backgroundColor: tokens.surfaceLow,
-                  border: `1px solid ${tokens.outlineVariant}`,
-                }}
-              >
-                <input
-                  value={contact}
-                  readOnly
-                  disabled
-                  className={`${inputClassName} cursor-not-allowed`}
-                  style={{ ...inputStyle, color: tokens.secondary }}
-                  placeholder="Not available"
-                />
-              </div>
+          <div>
+            <label className={labelClassName} style={{ color: tokens.outline }}>
+              Contact Number
+            </label>
+            <div className="px-4 py-3" style={fieldWrapStyle("contact")}>
+              <input
+                value={contact}
+                onChange={handleContactChange}
+                inputMode="numeric"
+                maxLength={10}
+                className={inputClassName}
+                style={inputStyle}
+                placeholder="Enter 10 digit contact number"
+              />
             </div>
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="px-8 py-4 text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-90 disabled:opacity-60"
-                style={{
-                  backgroundColor: "transparent",
-                  border: `1px solid ${tokens.outline}`,
-                  color: tokens.onSurface,
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={isSubmitting}
-                className="px-8 py-4 text-xs uppercase tracking-[0.2em] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-                style={{
-                  backgroundColor: tokens.primaryDark,
-                  color: tokens.surfaceLowest,
-                }}
-              >
-                {isSubmitting ? "Saving..." : "Save"}
-              </button>
-            </div>
+            {errors.contact && (
+              <p className="mt-1 text-xs" style={{ color: tokens.error }}>
+                {errors.contact}
+              </p>
+            )}
           </div>
 
           {errors.form && (
@@ -351,6 +420,34 @@ const AddressForm = ({ user, onClose, onSaved }) => {
               {errors.form}
             </p>
           )}
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="flex-1 rounded-lg px-4 py-3 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{
+                backgroundColor: "transparent",
+                border: `1px solid ${tokens.outline}`,
+                color: tokens.onSurface,
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSubmitting}
+              className="flex-1 rounded-lg px-4 py-3 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+              style={{
+                backgroundColor: tokens.primaryDark,
+                color: tokens.surfaceLowest,
+              }}
+            >
+              {isSubmitting ? "Saving..." : "Save"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

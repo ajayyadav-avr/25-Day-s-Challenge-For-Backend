@@ -137,13 +137,28 @@ export const profile = async (req, res) => {
         return res.status(401).json({ success: false, message: "Not authenticated" });
     }
 
-    if (!firstName || !firstName.trim()) {
+    const trimmedFirst = firstName ? firstName.trim() : "";
+    const trimmedLast = lastName ? lastName.trim() : "";
+
+    if (!trimmedFirst) {
         return res.status(400).json({ success: false, message: "First name is required" });
+    }
+    if (!/^[A-Za-z]+$/.test(trimmedFirst)) {
+        return res.status(400).json({ success: false, message: "First name should only contain letters" });
+    }
+    if (trimmedFirst.length > 50) {
+        return res.status(400).json({ success: false, message: "name cannot be more than a 50 character" });
+    }
+    if (trimmedLast && !/^[A-Za-z]+$/.test(trimmedLast)) {
+        return res.status(400).json({ success: false, message: "Last name should only contain letters" });
+    }
+    if (trimmedLast.length > 50) {
+        return res.status(400).json({ success: false, message: "name cannot be more than a 50 character" });
     }
 
     try {
-        user.firstName = firstName.trim();
-        user.lastName = lastName ? lastName.trim() : "";
+        user.firstName = trimmedFirst;
+        user.lastName = trimmedLast;
         user.fullName = `${user.firstName} ${user.lastName}`.trim();
 
         await user.save();

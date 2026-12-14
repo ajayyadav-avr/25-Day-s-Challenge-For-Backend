@@ -14,3 +14,8 @@ export const addAddressApi = async (payload) => {
   const response = await addressApiInstance.post("/", payload);
   return response.data;
 };
+
+export const deleteAddressApi = async (id) => {
+  const response = await addressApiInstance.delete(`/${id}`);
+  return response.data;
+};

@@ -20,7 +20,7 @@ export const addAddress = async (req, res) => {
     user: req.user._id,
     fullName,
     address,
-    contact: req.user.contact || contact || "",
+    contact: (contact || req.user.contact || "").toString().trim(),
     pincode,
     city,
     state,
@@ -41,5 +41,26 @@ export const getAddresses = async (req, res) => {
   return res.status(200).json({
     success: true,
     addresses,
+  });
+};
+
+export const deleteAddress = async (req, res) => {
+  const { id } = req.params;
+
+  const deleted = await addressModel.findOneAndDelete({
+    _id: id,
+    user: req.user._id,
+  });
+
+  if (!deleted) {
+    return res.status(404).json({
+      message: "Address not found",
+      success: false,
+    });
+  }
+
+  return res.status(200).json({
+    message: "Address removed successfully",
+    success: true,
   });
 };

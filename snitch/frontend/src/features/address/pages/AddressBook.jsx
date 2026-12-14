@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import AddressForm from "../components/AddressForm";
-import { getAddressesApi } from "../service/address.api";
+import { deleteAddressApi, getAddressesApi } from "../service/address.api";
 import { MAX_ADDRESSES } from "../constants/indiaStates";
 
 const tokens = {
@@ -23,6 +23,7 @@ const AddressBook = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [error, setError] = useState("");
+  const [removingId, setRemovingId] = useState("");
 
   const hasReachedLimit = addresses.length >= MAX_ADDRESSES;
 
@@ -56,25 +57,57 @@ const AddressBook = () => {
     setIsFormOpen(false);
   };
 
+  const handleRemove = async (id) => {
+    if (!id || removingId) return;
+    setRemovingId(id);
+    setError("");
+    try {
+      await deleteAddressApi(id);
+      setAddresses((current) => current.filter((item) => item._id !== id));
+    } catch {
+      setError("Unable to remove this address.");
+    } finally {
+      setRemovingId("");
+    }
+  };
+
+  const shortAddress = (value) => {
+    const text = (value || "").trim();
+    if (text.length <= 30) return text;
+    return `${text.slice(0, 30)}...`;
+  };
+
+  const accountEmail = user?.email || "Not provided";
+
   return (
     <>
       <main
         className="min-h-[calc(100vh-4rem)] pb-14 selection:bg-[#C9A96E]/30"
         style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
       >
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-          <span
-            className="uppercase tracking-[0.2em] text-[10px]"
-            style={{ color: tokens.secondary }}
-          >
-            MY ACCOUNT
-          </span>
-          <h1
-            className="mt-1.5 text-2xl font-medium leading-tight sm:text-3xl"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
-          >
-            My <i className="italic">Addresses</i>
-          </h1>
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span
+                className="uppercase tracking-[0.2em] text-[10px]"
+                style={{ color: tokens.secondary }}
+              >
+                MY ACCOUNT
+              </span>
+              <h1
+                className="mt-1.5 text-3xl font-semibold leading-tight sm:text-4xl"
+                style={{ fontFamily: "'Inter', sans-serif", color: tokens.onSurface }}
+              >
+                My Address
+              </h1>
+            </div>
+            <img
+              src="/address-illustration.png"
+              alt="Address illustration"
+              className="w-20 shrink-0 object-contain opacity-95 sm:w-58 lg:w-70"
+              loading="lazy"
+            />
+          </div>
 
           {error && (
             <p className="mt-3 text-xs sm:text-sm" style={{ color: tokens.error }}>
@@ -82,121 +115,125 @@ const AddressBook = () => {
             </p>
           )}
 
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <aside className="lg:col-span-4">
+          <div className="mt-6">
+            {isLoading ? (
               <div
-                role="button"
-                tabIndex={hasReachedLimit ? -1 : 0}
-                aria-disabled={hasReachedLimit}
-                onClick={handleOpenForm}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    handleOpenForm();
-                  }
-                }}
-                className={`flex flex-col items-center justify-center gap-3 rounded-xl px-6 py-10 text-center transition-colors ${
-                  hasReachedLimit
-                    ? "cursor-not-allowed opacity-60"
-                    : "cursor-pointer hover:opacity-90"
-                }`}
-                style={{
-                  backgroundColor: tokens.surfaceLowest,
-                  border: `1px dashed ${tokens.outlineVariant}`,
-                }}
+                className="rounded-xl px-6 py-12 text-center text-xs sm:text-sm"
+                style={{ backgroundColor: tokens.surfaceLow, color: tokens.secondary }}
               >
-                <span
-                  className="flex h-11 w-11 items-center justify-center rounded-full"
-                  style={{ backgroundColor: tokens.primary, color: "#ffffff" }}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-                <span className="text-sm font-medium" style={{ color: tokens.onSurface }}>
-                  Add a new address
-                </span>
-                <span className="text-xs" style={{ color: tokens.secondary }}>
-                  {hasReachedLimit
-                    ? `Limit of ${MAX_ADDRESSES} addresses reached`
-                    : `You can save up to ${MAX_ADDRESSES} addresses`}
-                </span>
+                Loading your addresses...
               </div>
-            </aside>
-
-            <section className="space-y-4 lg:col-span-8">
-              {isLoading ? (
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 <div
-                  className="rounded-xl px-6 py-12 text-center text-xs sm:text-sm"
-                  style={{ backgroundColor: tokens.surfaceLow, color: tokens.secondary }}
+                  role="button"
+                  tabIndex={hasReachedLimit ? -1 : 0}
+                  aria-disabled={hasReachedLimit}
+                  onClick={handleOpenForm}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleOpenForm();
+                    }
+                  }}
+                  className={`flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-xl px-6 py-8 text-center transition-colors ${
+                    hasReachedLimit
+                      ? "cursor-not-allowed opacity-60"
+                      : "cursor-pointer hover:opacity-90"
+                  }`}
+                  style={{
+                    backgroundColor: tokens.surfaceLowest,
+                    border: `1px dashed ${tokens.outlineVariant}`,
+                  }}
                 >
-                  Loading your addresses...
-                </div>
-              ) : addresses.length === 0 ? (
-                <div
-                  className="flex flex-col items-center justify-center gap-2 rounded-xl px-6 py-12 text-center"
-                  style={{ backgroundColor: tokens.surfaceLow }}
-                >
-                  <p
-                    className="text-lg font-medium sm:text-xl"
-                    style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+                  <span
+                    className="flex h-11 w-11 items-center justify-center rounded-full"
+                    style={{ backgroundColor: tokens.primary, color: "#ffffff" }}
                   >
-                    No addresses yet
-                  </p>
-                  <p className="text-xs sm:text-sm" style={{ color: tokens.secondary }}>
-                    Add your first delivery address using the panel on the left.
-                  </p>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
+                  <span className="text-sm font-medium" style={{ color: tokens.onSurface }}>
+                    Add a new address
+                  </span>
+                  <span className="text-xs" style={{ color: tokens.secondary }}>
+                    {hasReachedLimit
+                      ? `Limit of ${MAX_ADDRESSES} addresses reached`
+                      : `You can save up to ${MAX_ADDRESSES} addresses`}
+                  </span>
                 </div>
-              ) : (
-                addresses.map((item, index) => (
+
+                {addresses.map((item, index) => (
                   <div
                     key={item._id || index}
-                    className="rounded-xl p-5 sm:p-6"
+                    className="flex min-h-[220px] flex-col rounded-xl p-5"
                     style={{
                       backgroundColor: tokens.surfaceLowest,
                       border: `1px solid ${tokens.outlineVariant}`,
                     }}
                   >
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3">
                       <h2
-                        className="text-base font-medium sm:text-lg"
-                        style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+                        className="min-w-0 truncate text-base font-medium leading-snug"
+                        style={{ fontFamily: "'Inter', sans-serif", color: tokens.onSurface }}
+                        title={item.fullName}
                       >
                         {item.fullName}
                       </h2>
                       <span
-                        className="text-[10px] uppercase tracking-[0.18em]"
+                        className="shrink-0 text-[10px] uppercase tracking-[0.18em]"
                         style={{ color: tokens.secondary }}
                       >
-                        Address {index + 1}
+                        #{index + 1}
                       </span>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed sm:text-sm" style={{ color: tokens.secondary }}>
-                      {item.address}
-                    </p>
-                    <p className="mt-1 text-xs sm:text-sm" style={{ color: tokens.secondary }}>
-                      {[item.city, item.state, item.pincode].filter(Boolean).join(", ")}
-                    </p>
-                    {item.contact && (
-                      <p className="mt-2 text-xs sm:text-sm" style={{ color: tokens.onSurface }}>
-                        Contact: {item.contact}
+
+                    <div className="mt-4 space-y-2">
+                      <p className="truncate text-xs sm:text-sm" style={{ color: tokens.secondary }} title={item.address}>
+                        <span style={{ color: tokens.onSurface }}>Address: </span>
+                        {shortAddress(item.address)}
                       </p>
-                    )}
+                      <p className="text-xs sm:text-sm" style={{ color: tokens.secondary }}>
+                        <span style={{ color: tokens.onSurface }}>Contact: </span>
+                        {item.contact || "Not provided"}
+                      </p>
+                      <p className="truncate text-xs sm:text-sm" style={{ color: tokens.secondary }}>
+                        <span style={{ color: tokens.onSurface }}>Gmail: </span>
+                        {accountEmail}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto flex justify-end pt-5">
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(item._id)}
+                        disabled={removingId === item._id}
+                        className="rounded-md px-3 py-2 text-[10px] uppercase tracking-[0.16em] transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-60"
+                        style={{
+                          color: tokens.error,
+                          border: `1px solid ${tokens.outlineVariant}`,
+                          backgroundColor: "transparent",
+                        }}
+                      >
+                        {removingId === item._id ? "Removing..." : "Remove"}
+                      </button>
+                    </div>
                   </div>
-                ))
-              )}
-            </section>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </main>

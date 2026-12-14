@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../../auth/hook/useAuth";
-
-import { useDispatch } from "react-redux";
+import { updateUserProfile } from "../../auth/state/auth.slice";
 
 const tokens = {
   surface: "var(--snitch-bg)",
@@ -21,6 +20,7 @@ const tokens = {
 
 const Profile = () => {
   const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
   const { handleLogout } = useAuth();
   const navigate = useNavigate();
   const [isAccountDetailsOpen, setIsAccountDetailsOpen] = useState(false);
@@ -28,22 +28,34 @@ const Profile = () => {
   const [lastName, setLastName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({ firstName: "", lastName: "" });
 
   const handleAccountDetailsClick = () => {
     if (user) {
       const nameParts = user.fullName?.trim().split(" ") || ["", ""];
-      setFirstName(nameParts[0] || "");
-      setLastName(nameParts.slice(1).join(" ") || "");
+      setFirstName((nameParts[0] || "").slice(0, 50));
+      setLastName((nameParts.slice(1).join(" ") || "").slice(0, 50));
     }
     setIsAccountDetailsOpen(true);
     setSaveMessage("");
+    setFieldErrors({ firstName: "", lastName: "" });
   };
 
   const handleSaveAccountDetails = async () => {
-    if (!firstName.trim()) {
-      setSaveMessage("First name is required");
-      return;
-    }
+    const trimmedFirst = firstName.trim();
+    const trimmedLast = lastName.trim();
+    const nextErrors = { firstName: "", lastName: "" };
+
+    if (!trimmedFirst) nextErrors.firstName = "First name is required";
+    else if (!/^[A-Za-z]+$/.test(trimmedFirst)) nextErrors.firstName = "First name should only contain letters";
+    else if (trimmedFirst.length > 50) nextErrors.firstName = "name cannot be more than a 50 character";
+
+    if (trimmedLast && !/^[A-Za-z]+$/.test(trimmedLast)) nextErrors.lastName = "Last name should only contain letters";
+    else if (trimmedLast.length > 50) nextErrors.lastName = "name cannot be more than a 50 character";
+
+    setFieldErrors(nextErrors);
+    if (nextErrors.firstName || nextErrors.lastName) return;
+
     setIsSaving(true);
     setSaveMessage("");
 
@@ -54,12 +66,15 @@ const Profile = () => {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
+        body: JSON.stringify({ firstName: trimmedFirst, lastName: trimmedLast }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
+        if (data.user) {
+          dispatch(updateUserProfile(data.user));
+        }
         setSaveMessage("Profile updated successfully");
         setTimeout(() => {
           setIsAccountDetailsOpen(false);
@@ -110,7 +125,8 @@ const Profile = () => {
     );
   }
 
-  const fullName = user.fullName || "User";
+  const rawFullName = user.fullName || "User";
+  const fullName = rawFullName.length > 40 ? `${rawFullName.slice(0, 40)}...` : rawFullName;
   const phoneNumber = user.contact || "Not provided";
   const email = user.email || "Not provided";
 
@@ -124,8 +140,9 @@ const Profile = () => {
           {/* Username Section - Large on the left */}
           <div className="mb-10">
             <h1
-              className="text-4xl font-medium leading-tight sm:text-5xl lg:text-6xl"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
+              className="max-w-full truncate text-4xl font-medium leading-tight sm:text-5xl lg:text-6xl"
+              style={{ fontFamily: "'Inter', sans-serif", color: tokens.onSurface }}
+              title={rawFullName}
             >
               {fullName}
             </h1>
@@ -239,7 +256,7 @@ const Profile = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: tokens.outlineVariant }}>
-              <h2 id="account-details-title" className="text-lg font-semibold" style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}>
+              <h2 id="account-details-title" className="text-lg font-semibold" style={{ fontFamily: "'Inter', sans-serif", color: tokens.onSurface }}>
                 Edit Account Details
               </h2>
               <button
@@ -267,16 +284,36 @@ const Profile = () => {
                     type="text"
                     id="firstName"
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const lettersOnly = raw.replace(/[^A-Za-z]/g, "");
+                      if (raw !== lettersOnly) {
+                        setFirstName(lettersOnly.slice(0, 50));
+                        setFieldErrors((prev) => ({ ...prev, firstName: "First name should only contain letters" }));
+                        return;
+                      }
+                      if (lettersOnly.length > 50) {
+                        setFirstName(lettersOnly.slice(0, 50));
+                        setFieldErrors((prev) => ({ ...prev, firstName: "name cannot be more than a 50 character" }));
+                        return;
+                      }
+                      setFirstName(lettersOnly);
+                      if (fieldErrors.firstName) setFieldErrors((prev) => ({ ...prev, firstName: "" }));
+                    }}
                     className="w-full rounded-lg border px-4 py-2.5 text-sm transition-colors"
                     style={{
                       backgroundColor: tokens.surface,
-                      borderColor: tokens.outlineVariant,
+                      borderColor: fieldErrors.firstName ? tokens.error : tokens.outlineVariant,
                       color: tokens.onSurface,
                     }}
                     placeholder="First Name"
                     disabled={isSaving}
                   />
+                  {fieldErrors.firstName && (
+                    <p className="mt-1 text-xs" style={{ color: tokens.error }}>
+                      {fieldErrors.firstName}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label htmlFor="lastName" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
@@ -286,16 +323,36 @@ const Profile = () => {
                     type="text"
                     id="lastName"
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const lettersOnly = raw.replace(/[^A-Za-z]/g, "");
+                      if (raw !== lettersOnly) {
+                        setLastName(lettersOnly.slice(0, 50));
+                        setFieldErrors((prev) => ({ ...prev, lastName: "Last name should only contain letters" }));
+                        return;
+                      }
+                      if (lettersOnly.length > 50) {
+                        setLastName(lettersOnly.slice(0, 50));
+                        setFieldErrors((prev) => ({ ...prev, lastName: "name cannot be more than a 50 character" }));
+                        return;
+                      }
+                      setLastName(lettersOnly);
+                      if (fieldErrors.lastName) setFieldErrors((prev) => ({ ...prev, lastName: "" }));
+                    }}
                     className="w-full rounded-lg border px-4 py-2.5 text-sm transition-colors"
                     style={{
                       backgroundColor: tokens.surface,
-                      borderColor: tokens.outlineVariant,
+                      borderColor: fieldErrors.lastName ? tokens.error : tokens.outlineVariant,
                       color: tokens.onSurface,
                     }}
                     placeholder="Last Name"
                     disabled={isSaving}
                   />
+                  {fieldErrors.lastName && (
+                    <p className="mt-1 text-xs" style={{ color: tokens.error }}>
+                      {fieldErrors.lastName}
+                    </p>
+                  )}
                 </div>
               </div>
 
