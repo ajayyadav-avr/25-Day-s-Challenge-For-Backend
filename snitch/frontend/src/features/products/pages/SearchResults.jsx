@@ -61,89 +61,85 @@ const SearchResults = () => {
     searchResult.query === normalizedQuery ? searchResult.products : [];
 
   return (
-    <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-      />
-      <main
-        className="min-h-screen selection:bg-[#C9A96E]/30"
-        style={{
-          backgroundColor: "var(--snitch-bg)",
-          fontFamily: "'Inter', sans-serif",
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24 pt-10 pb-32">
-          {!normalizedQuery ? null : isLoading ? (
-            <p className="py-20 text-center text-sm" style={{ color: "var(--snitch-text-muted)" }}>
-              Searching products...
-            </p>
-          ) : error ? (
-            <p className="py-20 text-center text-sm text-red-600" role="alert">
-              {error}
-            </p>
-          ) : visibleProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-16">
-              {visibleProducts.map((product) => (
-                <Link
-                  to={`/product/${product._id}`}
-                  key={product._id}
-                  className="group flex flex-col"
+    <main
+      className="min-h-[calc(100vh-4rem)] selection:bg-[#C9A96E]/30"
+      style={{
+        backgroundColor: "var(--snitch-bg)",
+        fontFamily: "'Inter', sans-serif",
+      }}
+    >
+      <div className="w-full px-4 pt-6 pb-16 sm:px-6 lg:px-10 xl:px-14">
+        {!normalizedQuery ? null : isLoading ? (
+          <p className="py-16 text-center text-xs sm:text-sm" style={{ color: "var(--snitch-text-muted)" }}>
+            Searching products...
+          </p>
+        ) : error ? (
+          <p className="py-16 text-center text-xs sm:text-sm text-red-600" role="alert">
+            {error}
+          </p>
+        ) : visibleProducts.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+            {visibleProducts.map((product) => (
+              <Link
+                to={`/product/${product._id}`}
+                key={product._id}
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
+              >
+                <div
+                  className="aspect-[4/5] overflow-hidden"
+                  style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                 >
-                  <div
-                    className="aspect-[4/5] overflow-hidden mb-6"
-                    style={{ backgroundColor: "var(--snitch-surface-soft)" }}
+                  <img
+                    src={
+                      product.images?.[0]?.url ||
+                      "/snitch_editorial_warm.jpg"
+                    }
+                    alt={product.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3.5">
+                  <h2
+                    className="line-clamp-2 text-xs font-medium leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] sm:text-[13px]"
+                    style={{
+                      fontFamily: "'Inter', sans-serif",
+                      color: "var(--snitch-text)",
+                    }}
                   >
-                    <img
-                      src={
-                        product.images?.[0]?.url ||
-                        "/snitch_editorial_warm.png"
-                      }
-                      alt={product.title}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <h2
-                      className="text-xl leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
-                      style={{
-                        fontFamily: "'Inter', sans-serif",
-                        color: "var(--snitch-text)",
-                      }}
-                    >
-                      {product.title}
-                    </h2>
-                    <p
-                      className="text-[12px] line-clamp-2 leading-relaxed"
-                      style={{ color: "var(--snitch-text-muted)" }}
-                    >
-                      {product.description}
-                    </p>
-                    <span
-                      className="mt-2 text-[10px] uppercase tracking-[0.2em] font-medium"
-                      style={{ color: "var(--snitch-text)" }}
-                    >
-                      {product.price?.currency}{" "}
-                      {product.price?.amount?.toLocaleString()}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p
-              className="py-20 text-center text-2xl"
-              style={{
-                color: "var(--snitch-text)",
-                fontFamily: "'Inter', sans-serif",
-              }}
-            >
-              No product found.
-            </p>
-          )}
-        </div>
-      </main>
-    </>
+                    {product.title}
+                  </h2>
+                  <p
+                    className="text-xs line-clamp-2 leading-relaxed"
+                    style={{ color: "var(--snitch-text-muted)" }}
+                  >
+                    {product.description}
+                  </p>
+                  <span
+                    className="mt-auto pt-1.5 text-xs font-semibold tracking-[0.06em] sm:text-[13px]"
+                    style={{ color: "var(--snitch-text)" }}
+                  >
+                    {product.price?.currency}{" "}
+                    {product.price?.amount?.toLocaleString()}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p
+            className="py-16 text-center text-lg font-medium sm:text-xl"
+            style={{
+              color: "var(--snitch-text)",
+              fontFamily: "'Inter', sans-serif",
+            }}
+          >
+            No product found.
+          </p>
+        )}
+      </div>
+    </main>
   );
 };
 

@@ -17,133 +17,131 @@ const Dashboard = () => {
   }, [handleGetSellerProduct]);
 
   return (
-    <>
-      {/* Google Fonts */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
+    <div
+      className="min-h-[calc(100vh-4rem)] selection:bg-[#C9A96E]/30"
+      style={{
+        backgroundColor: "var(--snitch-bg)",
+        fontFamily: "'Inter', sans-serif",
+      }}
+    >
+      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
+        {sellerProducts?.length > 0 && (
+          <div className="flex items-center justify-between gap-4 pb-6 pt-6">
+            <h1
+              className="text-base font-semibold uppercase tracking-[0.16em] sm:text-lg"
+              style={{ color: "var(--snitch-text)" }}
+            >
+              Your Listings
+            </h1>
+            <button
+              type="button"
+              onClick={handleNewListing}
+              className="rounded-lg bg-[#1b1c1a] px-5 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-all duration-300 hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] sm:text-xs cursor-pointer"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              New Listing
+            </button>
+          </div>
+        )}
 
-      <div
-        className="min-h-screen selection:bg-[#C9A96E]/30"
-        style={{
-          backgroundColor: "var(--snitch-bg)",
-          fontFamily: "'Inter', sans-serif",
-        }}
-      >
-        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
-          {sellerProducts?.length > 0 && (
-            <div className="flex justify-end pb-10 pt-10">
-              <button
-                type="button"
-                onClick={handleNewListing}
-                className="w-full px-8 py-4 text-center bg-[#1b1c1a] text-[#fbf9f6] hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] transition-all duration-300 md:w-auto cursor-pointer"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                New Listing
-              </button>
-            </div>
-          )}
+        {/* ── Product Grid ── */}
+        {sellerProducts && sellerProducts.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3.5 pb-14 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
+            {sellerProducts.map((product) => {
+              const imageUrl =
+                product.images && product.images.length > 0
+                  ? product.images[0].url
+                  : "/snitch_editorial_warm.jpg";
 
-          {/* ── Product Grid ── */}
-          {sellerProducts && sellerProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-7 pb-24">
-              {sellerProducts.map((product) => {
-                const imageUrl =
-                  product.images && product.images.length > 0
-                    ? product.images[0].url
-                    : "/snitch_editorial_warm.png";
-
-                return (
+              return (
+                <div
+                  onClick={() => {
+                    navigate(`/seller/product/${product._id}`);
+                  }}
+                  key={product._id}
+                  className="group cursor-pointer flex flex-col overflow-hidden rounded-xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
+                >
+                  {/* Image Container */}
                   <div
-                    onClick={() => {
-                      navigate(`/seller/product/${product._id}`);
-                    }}
-                    key={product._id}
-                    className="group cursor-pointer flex flex-col"
+                    className="aspect-[4/5] overflow-hidden"
+                    style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                   >
-                    {/* Image Container */}
-                    <div
-                      className="aspect-[3/4] overflow-hidden mb-5"
-                      style={{ backgroundColor: "var(--snitch-surface-soft)" }}
-                    >
-                      <img
-                        src={imageUrl}
-                        alt={product.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
+                    <img
+                      src={imageUrl}
+                      alt={product.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
 
-                    {/* Product Details */}
-                    <div className="flex flex-col gap-2 flex-1">
-                      {product.category && (
-                        <span
-                          className="text-xs uppercase tracking-[0.16em] font-semibold"
-                          style={{ color: "#C9A96E" }}
-                        >
-                          {product.category}
-                        </span>
-                      )}
-
-                      <div className="flex items-start justify-between gap-4">
-                        <h3
-                          className="text-xl sm:text-2xl font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E]"
-                          style={{
-                            fontFamily: "'Inter', sans-serif",
-                            color: "var(--snitch-text)",
-                          }}
-                        >
-                          {product.title}
-                        </h3>
-                      </div>
-
-                      <p
-                        className="text-sm font-medium line-clamp-2 leading-relaxed"
-                        style={{ color: "var(--snitch-text-muted)" }}
+                  {/* Product Details */}
+                  <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-3.5">
+                    {product.category && (
+                      <span
+                        className="text-[10px] uppercase tracking-[0.16em] font-semibold"
+                        style={{ color: "#C9A96E" }}
                       >
-                        {product.description}
-                      </p>
+                        {product.category}
+                      </span>
+                    )}
 
-                      <div className="mt-auto pt-2">
-                        <span
-                          className="text-sm sm:text-base uppercase tracking-[0.14em] font-semibold"
-                          style={{ color: "var(--snitch-text)" }}
-                        >
-                          {product.price?.currency}{" "}
-                          {product.price?.amount?.toLocaleString()}
-                        </span>
-                      </div>
+                    <h3
+                      className="line-clamp-2 text-xs font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] sm:text-sm"
+                      style={{
+                        fontFamily: "'Inter', sans-serif",
+                        color: "var(--snitch-text)",
+                      }}
+                    >
+                      {product.title}
+                    </h3>
+
+                    <p
+                      className="text-xs line-clamp-2 leading-relaxed"
+                      style={{ color: "var(--snitch-text-muted)" }}
+                    >
+                      {product.description}
+                    </p>
+
+                    <div className="mt-auto pt-1.5">
+                      <span
+                        className="text-xs font-semibold tracking-[0.06em] sm:text-[13px]"
+                        style={{ color: "var(--snitch-text)" }}
+                      >
+                        {product.price?.currency}{" "}
+                        {product.price?.amount?.toLocaleString()}
+                      </span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          ) : (
-            <section className="relative left-1/2 flex min-h-[calc(100vh-8rem)] w-screen -translate-x-1/2 flex-col items-center justify-center px-6 py-12 text-center text-[#1b1c1a] sm:px-8 lg:min-h-[calc(100vh-5.5rem)]">
-              <h2 className="text-2xl font-semibold sm:text-3xl">
-                Welcome aboard, {firstName}! 👋
-              </h2>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <section className="flex min-h-[calc(100vh-8rem)] w-full flex-col items-center justify-center px-4 py-12 text-center text-[#1b1c1a] sm:px-6">
+            <h2 className="text-xl font-semibold sm:text-2xl">
+              Welcome aboard, {firstName}!
+            </h2>
 
-              <p className="mt-5 text-lg font-medium leading-relaxed text-[#1b1c1a] sm:text-xl">
-                Your store. Your vision. Your success.
-              </p>
-              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#7A6E63] sm:text-base">
-                "Your business deserves the spotlight. Manage, grow, and take
-                your store to the next level with SNITCH."
-              </p>
-              <button
-                type="button"
-                onClick={handleNewListing}
-                className="mt-10 min-w-56 bg-[#1b1c1a] px-10 py-4 text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                New Listing
-              </button>
-            </section>
-          )}
-        </div>
+            <p className="mt-3 text-sm font-medium leading-relaxed text-[#1b1c1a] sm:text-base">
+              Your store. Your vision. Your success.
+            </p>
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-[#7A6E63] sm:text-sm">
+              Your business deserves the spotlight. Manage, grow, and take
+              your store to the next level with SNITCH.
+            </p>
+            <button
+              type="button"
+              onClick={handleNewListing}
+              className="mt-6 rounded-full bg-[#1b1c1a] px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              New Listing
+            </button>
+          </section>
+        )}
       </div>
-    </>
+    </div>
   );
 };
 

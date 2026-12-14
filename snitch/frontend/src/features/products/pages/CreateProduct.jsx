@@ -238,10 +238,10 @@ const CreateProduct = () => {
     }
   };
 
-  const labelClass = "text-xs sm:text-sm uppercase tracking-[0.16em] font-semibold";
-  const subLabelClass = "text-xs uppercase tracking-[0.14em] font-semibold";
+  const labelClass = "text-xs uppercase tracking-[0.14em] font-semibold";
+  const subLabelClass = "text-[11px] uppercase tracking-[0.12em] font-semibold";
   const inputClass =
-    "w-full bg-transparent outline-none py-4 text-base sm:text-lg font-medium transition-colors duration-300 placeholder:text-[#B5ADA3] placeholder:font-normal";
+    "w-full bg-transparent outline-none py-3 text-sm sm:text-base font-medium transition-colors duration-300 placeholder:text-[#B5ADA3] placeholder:font-normal";
   const getInputStyle = (field) => ({
     color: "var(--snitch-text)",
     borderBottom: `1px solid ${errors[field] ? "#a4473f" : "var(--snitch-border)"}`,
@@ -258,12 +258,6 @@ const CreateProduct = () => {
 
   return (
     <>
-      {/* Google Fonts */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-
       <Toast
         key={toast?.id}
         message={toast?.message}
@@ -272,17 +266,17 @@ const CreateProduct = () => {
       />
 
       <div
-        className="min-h-screen selection:bg-[#C9A96E]/30"
+        className="min-h-[calc(100vh-4rem)] selection:bg-[#C9A96E]/30"
         style={{
           backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           {/* ── Page Header ── */}
-          <div className="pt-12 pb-0">
+          <div className="pt-8 pb-0">
             <h1
-              className="text-5xl lg:text-6xl font-semibold leading-tight tracking-wide"
+              className="text-2xl font-semibold leading-tight tracking-wide sm:text-3xl"
               style={{
                 fontFamily: "'Inter', sans-serif",
                 color: "var(--snitch-text)",
@@ -292,16 +286,16 @@ const CreateProduct = () => {
             </h1>
             {/* Gold rule separator */}
             <div
-              className="mt-4 w-16 h-px"
+              className="mt-3 h-px w-12"
               style={{ backgroundColor: "#C9A96E" }}
             />
           </div>
 
           {/* ── Form ── */}
-          <form onSubmit={handleSubmit} noValidate className="pt-14 pb-24">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 xl:gap-20 lg:items-start">
+          <form onSubmit={handleSubmit} noValidate className="pt-8 pb-16">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start lg:gap-12 xl:gap-16">
               {/* ── LEFT COLUMN: Text Fields ── */}
-              <div className="flex flex-col gap-12">
+              <div className="flex flex-col gap-7">
                 {/* Product Title */}
                 <div className="flex flex-col gap-2">
                   <label

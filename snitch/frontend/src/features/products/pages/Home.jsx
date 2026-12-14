@@ -56,7 +56,7 @@ const FooterItem = ({ children, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="group flex w-fit cursor-pointer items-center gap-2 whitespace-nowrap text-left text-sm font-medium tracking-wide text-[#1b1c1a]/80 transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] dark:text-[#f5f2eb]/85 md:text-base"
+    className="group flex w-fit cursor-pointer items-center gap-1.5 whitespace-nowrap text-left text-xs font-medium tracking-wide text-[#1b1c1a]/80 transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] dark:text-[#f5f2eb]/85 sm:text-[13px]"
   >
     {children}
     <svg
@@ -68,7 +68,7 @@ const FooterItem = ({ children, onClick }) => (
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="h-4 w-4 flex-none -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+      className="h-3.5 w-3.5 flex-none -translate-x-1 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100"
     >
       <path d="M5 12h14m-6-6 6 6-6 6" />
     </svg>
@@ -413,14 +413,14 @@ const Home = () => {
             </p>
             <h2
               id="cart-auth-title"
-              className="mb-3 text-3xl font-light text-[#1b1c1a]"
+              className="mb-2.5 text-xl font-semibold text-[#1b1c1a] sm:text-2xl"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Sign up to continue
             </h2>
             <p
               id="cart-auth-description"
-              className="mb-7 text-sm leading-relaxed text-[#7A6E63]"
+              className="mb-6 text-xs leading-relaxed text-[#7A6E63] sm:text-sm"
             >
               Please sign up to add products to your cart.
             </p>
@@ -443,31 +443,25 @@ const Home = () => {
         centered
         variant={toast?.variant}
       />
-      {/* Google Fonts */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-
       <div
-        className="min-h-screen selection:bg-[#C9A96E]/30"
+        className="min-h-screen overflow-x-hidden selection:bg-[#C9A96E]/30"
         style={{
           backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        <div className="max-w-7xl mx-auto px-8 lg:px-16 xl:px-24">
+        <div>
           {/* ── Hero / Header ── */}
           {searchTerm ? (
-            <div className="pt-14 pb-10">
+            <div className="px-4 pt-8 pb-6 sm:px-6 lg:px-10 xl:px-14">
               <span
-                className="text-[10px] uppercase tracking-[0.24em] font-medium"
+                className="text-[10px] uppercase tracking-[0.22em] font-medium"
                 style={{ color: "#C9A96E" }}
               >
                 Search results
               </span>
               <h1
-                className="mt-3 text-4xl lg:text-5xl font-light"
+                className="mt-2 text-2xl font-medium lg:text-3xl"
                 style={{
                   fontFamily: "'Inter', sans-serif",
                   color: "var(--snitch-text)",
@@ -477,13 +471,13 @@ const Home = () => {
               </h1>
             </div>
           ) : (
-            <header
-              className="relative left-1/2 w-screen -translate-x-1/2 bg-[#fbf9f6] pb-12 pt-[4.5rem] md:pt-14"
-            >
+            <header className="w-full bg-[#fbf9f6] pb-8 sm:pb-10">
               <img
                 src="/snitch-home-banner.jpg"
                 alt="Snitch streetwear collection"
-                className="block h-auto w-full"
+                fetchPriority="high"
+                decoding="async"
+                className="block h-auto w-full object-cover"
               />
             </header>
           )}
@@ -492,19 +486,19 @@ const Home = () => {
             <section
               id="categories"
               aria-label="Product categories"
-              className="relative left-1/2 w-screen -translate-x-1/2 scroll-mt-36 bg-[#fbf9f6] pb-14 md:scroll-mt-24"
+              className="scroll-mt-24 bg-[#fbf9f6] pb-10 sm:pb-12"
             >
-              <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+              <div className="px-4 sm:px-6 lg:px-10 xl:px-14">
                 <h2
-                  className="mb-8 text-left text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
+                  className="mb-5 text-left text-base font-semibold uppercase tracking-[0.16em] text-[#1b1c1a] sm:mb-6 sm:text-lg"
                   style={{ fontFamily: "'Inter', sans-serif" }}
                 >
-                  CATEGORIES
+                  Categories
                 </h2>
                 <div className="group relative">
                   <div
                     ref={categoryCarouselRef}
-                    className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth py-1 [&::-webkit-scrollbar]:hidden"
+                    className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth py-1 sm:gap-5 [&::-webkit-scrollbar]:hidden"
                     style={{ scrollbarWidth: "none" }}
                     aria-label="Browse product categories"
                   >
@@ -533,11 +527,13 @@ const Home = () => {
                         <article
                           key={category.name}
                           data-category-card
-                          className="group/card relative aspect-[4/5] w-[80%] flex-none snap-start overflow-hidden rounded-2xl bg-[#f5f3f0] sm:w-[calc(50%_-_0.75rem)] md:w-[calc(33.333%_-_1rem)] lg:w-[calc(25%_-_1.125rem)]"
+                          className="group/card relative aspect-[4/5] w-[68%] flex-none snap-start overflow-hidden rounded-xl bg-[#f5f3f0] sm:w-[calc(50%_-_0.625rem)] md:w-[calc(33.333%_-_0.833rem)] lg:w-[calc(25%_-_0.9375rem)] xl:w-[calc(20%_-_1rem)]"
                         >
                           <img
                             src={imageUrl}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             onError={(event) => {
                               event.currentTarget.onerror = null;
                               event.currentTarget.src = category.fallbackImage;
@@ -551,9 +547,9 @@ const Home = () => {
                             }}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
                           />
-                          <div className="absolute inset-x-0 bottom-0 border-t border-[#e4e2df] bg-[#fbf9f6]/95 px-4 py-4 dark:bg-[#181816]/95">
+                          <div className="absolute inset-x-0 bottom-0 border-t border-[#e4e2df] bg-[#fbf9f6]/95 px-3.5 py-2.5 dark:bg-[#181816]/95 sm:px-4 sm:py-3">
                             <h3
-                              className="text-base font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
+                              className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1b1c1a] sm:text-[13px]"
                               style={{ fontFamily: "'Inter', sans-serif" }}
                             >
                               {category.name}
@@ -568,13 +564,13 @@ const Home = () => {
                     <button
                       type="button"
                       onClick={() => scrollCategories(-1)}
-                      className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#e4e2df] bg-[#fbf9f6] text-[#1b1c1a] shadow-md transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                      className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#e4e2df] bg-[#fbf9f6] text-[#1b1c1a] shadow-md transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                       aria-label="Scroll categories left"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        width="16"
+                        height="16"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -592,13 +588,13 @@ const Home = () => {
                     <button
                       type="button"
                       onClick={() => scrollCategories(1)}
-                      className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#e4e2df] bg-[#fbf9f6] text-[#1b1c1a] shadow-md transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                      className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#e4e2df] bg-[#fbf9f6] text-[#1b1c1a] shadow-md transition-opacity focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                       aria-label="Scroll categories right"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        width="16"
+                        height="16"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -619,37 +615,37 @@ const Home = () => {
           {/* ── Product Grid ── */}
           <div
             id="products"
-            className="scroll-mt-36 md:scroll-mt-24"
+            className="scroll-mt-24"
             aria-hidden="true"
           />
           {isLoadingProducts && products.length === 0 ? (
-            <div className="py-24 text-center text-sm" style={{ color: "var(--snitch-text-muted)" }}>
+            <div className="py-20 text-center text-xs sm:text-sm" style={{ color: "var(--snitch-text-muted)" }}>
               Loading products...
             </div>
           ) : productsError && products.length === 0 ? (
-            <div className="py-24 text-center text-sm text-red-600" role="alert">
+            <div className="py-20 text-center text-xs sm:text-sm text-red-600" role="alert">
               {productsError}
             </div>
           ) : matchingProducts.length > 0 ? (
             <section
               aria-label="Collection"
-              className="relative left-1/2 w-screen -translate-x-1/2 pb-16"
+              className="pb-12 sm:pb-14"
             >
-              <div className="px-4 sm:px-8 lg:px-16 xl:px-24">
+              <div className="px-4 sm:px-6 lg:px-10 xl:px-14">
                 {!searchTerm && (
                   <h2
-                    className="mb-8 text-left text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] sm:text-[2rem]"
+                    className="mb-5 text-left text-base font-semibold uppercase tracking-[0.16em] text-[#1b1c1a] sm:mb-6 sm:text-lg"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Collection
                   </h2>
                 )}
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 lg:gap-5">
                 {matchingProducts.map((product) => {
                   const imageUrl =
                     product.images && product.images.length > 0
                       ? product.images[0].url
-                      : "/snitch_editorial_warm.png";
+                      : "/snitch_editorial_warm.jpg";
                   const existingCartItem = cartItems.find(
                     (item) =>
                       String(item.product?._id ?? item.product) ===
@@ -684,7 +680,7 @@ const Home = () => {
                     <article
                       onClick={() => navigate(`/product/${product._id}`)}
                       key={product._id}
-                      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-[#d0c5b5] bg-[#fbf9f6] transition-shadow hover:shadow-md dark:bg-[#151513]"
                     >
                       <div
                         className="relative aspect-[4/5] w-full overflow-hidden"
@@ -693,6 +689,8 @@ const Home = () => {
                         <img
                           src={imageUrl}
                           alt={product.title}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                         <button
@@ -707,7 +705,7 @@ const Home = () => {
                               : `Add ${product.title} to wishlist`
                           }
                           aria-pressed={isWishlisted}
-                          className={`absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#d0c5b5] transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E] hover:text-[#1b1c1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A96E] ${
+                          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#d0c5b5] transition-colors hover:border-[#C9A96E] hover:bg-[#C9A96E] hover:text-[#1b1c1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A96E] sm:h-9 sm:w-9 ${
                             isWishlisted
                               ? "bg-[#C9A96E] text-[#1b1c1a]"
                               : "bg-[#fbf9f6]/95 text-[#1b1c1a] dark:bg-[#181816]/90 dark:text-[#f5f2eb]"
@@ -722,16 +720,16 @@ const Home = () => {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             aria-hidden="true"
-                            className="h-5 w-5"
+                            className="h-4 w-4"
                           >
                             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
                           </svg>
                         </button>
                       </div>
 
-                      <div className="flex flex-1 flex-col p-3 md:p-4">
+                      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
                         <h3
-                          className="mb-1.5 line-clamp-2 min-h-10 text-base font-semibold leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] md:text-lg"
+                          className="mb-1 line-clamp-2 min-h-[2.35rem] text-xs font-medium leading-snug transition-colors duration-300 group-hover:text-[#C9A96E] sm:text-[13px]"
                           style={{
                             fontFamily: "'Inter', sans-serif",
                             color: "var(--snitch-text)",
@@ -741,7 +739,7 @@ const Home = () => {
                         </h3>
 
                         <p
-                          className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#1b1c1a]"
+                          className="mb-2.5 text-xs font-semibold tracking-[0.06em] text-[#1b1c1a] sm:text-[13px]"
                           style={{ fontFamily: "'Inter', sans-serif" }}
                         >
                           {displayPrice?.currency}{" "}
@@ -753,7 +751,7 @@ const Home = () => {
                         <div className="mt-auto border-t border-[#e4e2df] pt-2.5">
                           {quantity > 0 ? (
                             <div
-                              className="flex h-10 items-center justify-between"
+                              className="flex h-8 items-center justify-between sm:h-9"
                               onClick={(event) => event.stopPropagation()}
                               aria-label={`Quantity for ${product.title}`}
                             >
@@ -767,13 +765,13 @@ const Home = () => {
                                   )
                                 }
                                 disabled={isPending}
-                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
+                                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#d0c5b5] text-sm text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
                                 aria-label={`Decrease ${product.title} quantity`}
                               >
                                 −
                               </button>
                               <span
-                                className="min-w-8 text-center text-sm font-medium text-[#1b1c1a]"
+                                className="min-w-7 text-center text-xs font-medium text-[#1b1c1a]"
                                 aria-live="polite"
                               >
                                 {quantity}
@@ -788,7 +786,7 @@ const Home = () => {
                                   )
                                 }
                                 disabled={isPending}
-                                className="flex h-9 w-9 items-center justify-center border border-[#d0c5b5] text-base text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
+                                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#d0c5b5] text-sm text-[#1b1c1a] transition-colors hover:bg-[#eae8e5] disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-[#24231f]"
                                 aria-label={`Increase ${product.title} quantity`}
                               >
                                 +
@@ -802,7 +800,7 @@ const Home = () => {
                                 handleAddToCart(product, variant);
                               }}
                               disabled={isPending || !variant}
-                              className="h-10 w-full bg-[#1b1c1a] text-[10px] font-medium uppercase tracking-[0.2em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#36332c] dark:bg-[#1e1d19] dark:text-[#f5f2eb] dark:hover:border-[#C9A96E] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer"
+                              className="h-8 w-full rounded-lg bg-[#1b1c1a] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-50 dark:border dark:border-[#36332c] dark:bg-[#1e1d19] dark:text-[#f5f2eb] dark:hover:border-[#C9A96E] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer sm:h-9"
                             >
                               {!variant
                                 ? "Unavailable"
@@ -828,9 +826,9 @@ const Home = () => {
               </div>
             </section>
           ) : searchTerm ? (
-            <div className="py-24 text-center flex flex-col items-center">
+            <div className="flex flex-col items-center px-4 py-16 text-center sm:px-6">
               <h2
-                className="text-2xl mb-4"
+                className="mb-2.5 text-lg font-medium sm:text-xl"
                 style={{
                   fontFamily: "'Inter', sans-serif",
                   color: "var(--snitch-text)",
@@ -840,9 +838,9 @@ const Home = () => {
               </h2>
             </div>
           ) : (
-            <div className="py-24 text-center flex flex-col items-center">
+            <div className="flex flex-col items-center px-4 py-16 text-center sm:px-6">
               <h2
-                className="text-2xl mb-4"
+                className="mb-2.5 text-lg font-medium sm:text-xl"
                 style={{
                   fontFamily: "'Inter', sans-serif",
                   color: "var(--snitch-text)",
@@ -851,7 +849,7 @@ const Home = () => {
                 No pieces available.
               </h2>
               <p
-                className="max-w-md mx-auto text-sm leading-relaxed"
+                className="mx-auto max-w-md text-xs leading-relaxed sm:text-sm"
                 style={{ color: "var(--snitch-text-muted)" }}
               >
                 We are currently preparing our next collection. Please check
@@ -862,12 +860,12 @@ const Home = () => {
         </div>
 
         <footer
-          className="relative left-1/2 w-screen -translate-x-1/2 border-t border-[#e4e2df] bg-[#fbf9f6] px-4 pb-8 pt-12 text-[#1b1c1a] sm:px-8 lg:px-16 xl:px-24 md:pt-16"
+          className="border-t border-[#e4e2df] bg-[#fbf9f6] px-4 pb-6 pt-10 text-[#1b1c1a] sm:px-6 lg:px-10 xl:px-14 md:pt-12"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >
           <div className="w-full">
-            <div className="grid grid-cols-1 gap-10 border-b border-[#e4e2df] pb-12 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_1fr] lg:gap-12 md:pb-14">
-              <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-8 border-b border-[#e4e2df] pb-8 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1fr_1fr] lg:gap-10 md:pb-10">
+              <div className="space-y-2.5">
                 <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
@@ -875,20 +873,20 @@ const Home = () => {
 
               <div className="max-w-md">
                 <h2
-                  className="text-2xl font-semibold text-[#1b1c1a] md:text-3xl"
+                  className="text-base font-semibold tracking-wide text-[#1b1c1a] sm:text-lg"
                   style={{ fontFamily: "'Inter', sans-serif" }}
                 >
                   Stay Connected
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#7A6E63] md:text-base">
+                <p className="mt-2 text-xs leading-relaxed text-[#7A6E63] sm:text-[13px]">
                   Follow us on social media for updates, offers and new arrivals.
                 </p>
-                <div className="mt-5 flex items-center gap-3">
+                <div className="mt-4 flex items-center gap-2.5">
                   <span
                     role="img"
                     aria-label="Instagram"
                     title="Instagram"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E] dark:border-[#f5f2eb]/25"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -897,7 +895,7 @@ const Home = () => {
                       stroke="currentColor"
                       strokeWidth="1.7"
                       aria-hidden="true"
-                      className="h-5 w-5"
+                      className="h-4 w-4"
                     >
                       <rect x="3" y="3" width="18" height="18" rx="5" />
                       <circle cx="12" cy="12" r="4" />
@@ -908,23 +906,7 @@ const Home = () => {
                     role="img"
                     aria-label="Facebook"
                     title="Facebook"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                      className="h-5 w-5"
-                    >
-                      <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.3V10H7.5v3h2.8v8h3.2Z" />
-                    </svg>
-                  </span>
-                  <span
-                    role="img"
-                    aria-label="X"
-                    title="X"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E] dark:border-[#f5f2eb]/25"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -933,6 +915,22 @@ const Home = () => {
                       aria-hidden="true"
                       className="h-4 w-4"
                     >
+                      <path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.3V10H7.5v3h2.8v8h3.2Z" />
+                    </svg>
+                  </span>
+                  <span
+                    role="img"
+                    aria-label="X"
+                    title="X"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E] dark:border-[#f5f2eb]/25"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                    >
                       <path d="M18.9 1.2h3.7l-8.1 9.2L24 22.9h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9Zm-1.3 19.5h2L6.5 3.2h-2l13.1 17.5Z" />
                     </svg>
                   </span>
@@ -940,7 +938,7 @@ const Home = () => {
                     role="img"
                     aria-label="WhatsApp"
                     title="WhatsApp"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#1b1c1a]/25 text-[#1b1c1a] transition-colors hover:border-[#C9A96E] hover:text-[#C9A96E] dark:border-[#f5f2eb]/25"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -951,7 +949,7 @@ const Home = () => {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
-                      className="h-5 w-5"
+                      className="h-4 w-4"
                     >
                       <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.1a8.4 8.4 0 1 1 16.2-4.6Z" />
                       <path d="M8.2 7.7c.3-.4.5-.5.8-.5h.4c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4 0 .6l-.6.7c-.2.2-.2.4-.1.6.4.8 1.1 1.5 1.8 2 .7.5 1.3.8 1.7.9.2.1.4 0 .6-.2l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.3.3.3.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-.8-.1-1.8-.4-3.2-1.2-1.8-1-3.1-2.7-3.5-3.3-.4-.7-1-1.8-1-2.8 0-.8.4-1.3.9-1.5Z" />
@@ -960,27 +958,27 @@ const Home = () => {
                 </div>
               </div>
 
-              <div className="space-y-4 lg:justify-self-center">
+              <div className="space-y-2.5 lg:justify-self-center">
                 <FooterItem onClick={handleFooterHelpClick}>About Us</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Our Story</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>About Our Store</FooterItem>
               </div>
 
-              <div className="space-y-4 lg:justify-self-end">
+              <div className="space-y-2.5 lg:justify-self-end">
                 <FooterItem onClick={handleFooterHelpClick}>Policies</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Privacy Policy</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Terms &amp; Conditions</FooterItem>
               </div>
             </div>
 
-            <div className="pt-8 text-center">
+            <div className="pt-6 text-center">
               <p
-                className="text-2xl font-semibold tracking-[0.12em] text-[#C9A96E] md:text-3xl"
-                style={{ fontFamily: "'Inter', sans-serif" }}
+                className="text-lg font-semibold tracking-[0.22em] text-[#C9A96E] sm:text-xl"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 SNITCH
               </p>
-              <p className="mt-3 text-xs tracking-wide text-[#7A6E63] md:text-sm">
+              <p className="mt-1.5 text-[11px] tracking-wide text-[#7A6E63] sm:text-xs">
                 © {new Date().getFullYear()} Snitch. All rights reserved.
               </p>
             </div>

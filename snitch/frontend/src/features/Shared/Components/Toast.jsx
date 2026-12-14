@@ -9,7 +9,7 @@ const Toast = ({
   useEffect(() => {
     if (!message) return undefined;
 
-    const timeoutId = setTimeout(onDismiss, centered ? 2000 : 3000);
+    const timeoutId = setTimeout(onDismiss, centered ? 1500 : 2500);
     return () => clearTimeout(timeoutId);
   }, [message, onDismiss, centered]);
 
@@ -19,8 +19,8 @@ const Toast = ({
     <div
       className={
         centered
-          ? "fixed left-1/2 top-24 z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-full border border-[#C9A96E]/40 px-5 py-3 shadow-xl sm:px-7 sm:py-4"
-          : "fixed top-24 right-6 z-[100] flex items-center gap-3 px-5 py-4 shadow-xl"
+          ? "fixed left-1/2 top-[4.5rem] z-[100] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-[#C9A96E]/40 px-3.5 py-1.5 shadow-lg"
+          : "fixed right-4 top-[4.5rem] z-[100] flex items-center gap-2 rounded-lg border px-3.5 py-2 shadow-lg"
       }
       style={{
         backgroundColor: variant === "error" ? "#a4473f" : "#181816",
@@ -33,7 +33,7 @@ const Toast = ({
     >
       {centered ? (
         <span
-          className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-lg font-semibold ${
+          className={`flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold ${
             variant === "error"
               ? "bg-[#fbf9f6] text-[#a4473f]"
               : "bg-[#C9A96E] text-[#1b1c1a]"
@@ -44,19 +44,20 @@ const Toast = ({
         </span>
       ) : (
         <span
+          className="text-xs font-bold"
           style={{ color: variant === "error" ? "#fbf9f6" : "#C9A96E" }}
           aria-hidden="true"
         >
           {variant === "error" ? "!" : "✓"}
         </span>
       )}
-      <span className={centered ? "min-w-0 text-sm font-medium sm:text-base" : "text-xs"}>
+      <span className="min-w-0 text-xs font-medium tracking-wide">
         {message}
       </span>
       {!centered && (
         <button
           type="button"
-          className="ml-2 text-lg leading-none opacity-70 hover:opacity-100"
+          className="ml-1.5 text-sm leading-none opacity-70 hover:opacity-100 cursor-pointer"
           onClick={onDismiss}
           aria-label="Dismiss notification"
         >

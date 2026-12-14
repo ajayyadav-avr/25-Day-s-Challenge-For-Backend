@@ -184,7 +184,7 @@ const Nav = () => {
     <button
       type="button"
       onClick={handleSearchClick}
-      className="flex cursor-pointer items-center hover:opacity-70 transition-opacity"
+      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-opacity hover:opacity-70"
       style={{ color: "var(--snitch-text)" }}
       aria-label={
         location.pathname === "/search"
@@ -194,12 +194,12 @@ const Nav = () => {
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
+        width="17"
+        height="17"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -213,9 +213,10 @@ const Nav = () => {
   if (location.pathname === "/cart") {
     return (
       <nav
-        className="sticky top-0 z-50 flex min-h-20 items-center border-b bg-[#fbf9f6] px-4 py-4 sm:min-h-[88px] sm:px-8 lg:px-16 xl:px-24"
+        className="sticky top-0 z-50 flex items-center border-b px-4 py-2.5 sm:px-6 sm:py-3 lg:px-10 xl:px-14"
         style={{
           borderColor: "var(--snitch-border-soft)",
+          backgroundColor: "var(--snitch-bg)",
           color: "var(--snitch-text-muted)",
           fontFamily: "'Inter', sans-serif",
         }}
@@ -223,16 +224,16 @@ const Nav = () => {
         <button
           type="button"
           onClick={handleCheckout}
-          className="inline-flex min-h-12 items-center gap-3 text-sm font-bold uppercase tracking-[0.12em] transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] lg:text-base"
+          className="inline-flex h-9 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors hover:text-[#C9A96E] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#C9A96E] sm:h-10 xl:text-xs cursor-pointer"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -249,11 +250,15 @@ const Nav = () => {
   if (location.pathname === "/search") {
     return (
       <nav
-        className="sticky top-0 z-50 px-8 lg:px-16 xl:px-24 py-6"
-        style={{ backgroundColor: "var(--snitch-bg)" }}
+        className="sticky top-0 z-50 border-b px-4 py-2.5 sm:px-6 sm:py-3 lg:px-10 xl:px-14"
+        style={{
+          backgroundColor: "var(--snitch-bg)",
+          borderColor: "var(--snitch-border-soft)",
+          fontFamily: "'Inter', sans-serif",
+        }}
       >
         <div
-          className="flex items-center gap-5 w-full min-h-[72px] px-5 rounded-xl border-2"
+          className="flex h-9 w-full items-center gap-2.5 rounded-lg border px-3 sm:h-10 sm:px-3.5"
           style={{
             backgroundColor: "var(--snitch-surface)",
             borderColor: "var(--snitch-border)",
@@ -262,14 +267,14 @@ const Nav = () => {
           <button
             type="button"
             onClick={handleSearchBack}
-            className="flex items-center justify-center shrink-0"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-opacity hover:opacity-70 cursor-pointer"
             style={{ color: "var(--snitch-text-muted)" }}
             aria-label="Back"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
+              width="17"
+              height="17"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -290,10 +295,32 @@ const Nav = () => {
             placeholder="Search for products"
             aria-label="Search products"
             autoFocus
-            className="min-w-0 flex-1 bg-transparent text-lg outline-none"
+            className="min-w-0 flex-1 bg-transparent text-xs outline-none sm:text-sm"
             style={{ color: "var(--snitch-text)" }}
           />
-          {searchButton}
+          <button
+            type="button"
+            onClick={handleSearchClick}
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-opacity hover:opacity-70"
+            style={{ color: "var(--snitch-text-muted)" }}
+            aria-label="Focus product search"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+          </button>
         </div>
       </nav>
     );
@@ -301,17 +328,22 @@ const Nav = () => {
 
   const handleHomeClick = (event) => {
     event.preventDefault();
-    navigate("/", { replace: location.pathname === "/" });
-    window.requestAnimationFrame(() =>
-      window.scrollTo({ top: 0, behavior: "smooth" }),
-    );
+    if (location.pathname === "/") {
+      if (location.hash || location.search) {
+        navigate("/", { replace: true });
+      }
+      window.requestAnimationFrame(() =>
+        window.scrollTo({ top: 0, behavior: "smooth" }),
+      );
+      return;
+    }
+
+    navigate("/");
   };
 
   return (
     <nav
-      className={`z-50 px-4 sm:px-8 lg:px-16 xl:px-24 py-4 border-b transition-colors duration-300 ${
-        isHomePage ? "fixed inset-x-0 top-0" : "sticky top-0"
-      }`}
+      className="sticky top-0 z-50 border-b px-4 py-2.5 transition-colors duration-300 sm:px-6 sm:py-3 lg:px-10 xl:px-14"
       style={{
         borderColor: isOverHomeBanner ? "transparent" : "var(--snitch-border-soft)",
         backgroundColor: "var(--snitch-bg)",
@@ -320,7 +352,7 @@ const Nav = () => {
       }}
     >
       <div
-        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
+        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4"
       >
         <Link
           to="/"
@@ -331,41 +363,45 @@ const Nav = () => {
           <img
             src="/snitch-brand-mark.png"
             alt="Snitch logo mark"
-            className="snitch-brand-mark h-12 w-12 object-contain sm:h-14 sm:w-14"
+            className="snitch-brand-mark h-9 w-9 object-contain sm:h-10 sm:w-10"
           />
         </Link>
         <Link
           to="/"
           aria-label="Snitch home"
           onClick={handleHomeClick}
-          className="justify-self-center text-3xl font-semibold tracking-[0.2em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-[2rem]"
+          className="justify-self-center text-xl font-semibold leading-none tracking-[0.22em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-2xl"
           style={{ fontFamily: "'Cormorant Garamond', serif" }}
         >
           SNITCH
         </Link>
-        <div className="flex min-w-0 items-center justify-self-end gap-4 sm:gap-6 lg:gap-8">
-          <div className="hidden items-center gap-6 text-sm font-bold uppercase tracking-[0.12em] lg:flex lg:text-base">
+        <div className="flex min-w-0 items-center justify-self-end gap-4 sm:gap-5 lg:gap-6">
+          <div className="hidden items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.14em] lg:flex xl:gap-5 xl:text-xs">
             <Link
               to="/#products"
-              className="transition-colors hover:text-[#C9A96E]"
+              className="whitespace-nowrap transition-colors hover:text-[#C9A96E]"
             >
               Shop
             </Link>
             <Link
               to="/#categories"
-              className="transition-colors hover:text-[#C9A96E]"
+              className="whitespace-nowrap transition-colors hover:text-[#C9A96E]"
             >
               Categories
             </Link>
             {user?.role === "seller" && (
               <Link
                 to="/seller/dashboard"
-                className="transition-colors hover:text-[#C9A96E]"
+                className="whitespace-nowrap transition-colors hover:text-[#C9A96E]"
               >
                 Dashboard
               </Link>
             )}
           </div>
+          <div
+            className="flex items-center gap-3.5 sm:gap-4 lg:border-l lg:pl-5"
+            style={{ borderColor: "var(--snitch-border-soft)" }}
+          >
           {(!user || user.role === "buyer") && (
             <Link
               to="/wishlist"
@@ -375,12 +411,12 @@ const Nav = () => {
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="19"
+                height="19"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -398,12 +434,12 @@ const Nav = () => {
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
+              width="19"
+              height="19"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -416,8 +452,8 @@ const Nav = () => {
                 className="absolute -top-2 -right-2 flex items-center justify-center rounded-full text-white"
                 style={{
                   backgroundColor: "#C9A96E",
-                  width: "16px",
-                  height: "16px",
+                  width: "15px",
+                  height: "15px",
                   fontSize: "9px",
                   fontFamily: "'Inter', sans-serif",
                   fontWeight: 600,
@@ -441,12 +477,12 @@ const Nav = () => {
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
+              width="19"
+              height="19"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -458,19 +494,19 @@ const Nav = () => {
           {isProfileMenuOpen && (
             <div
               id="profile-menu"
-              className="absolute right-0 top-full z-[60] mt-5 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border p-5 shadow-2xl"
+              className="absolute right-0 top-full z-[60] mt-3.5 w-[min(20rem,calc(100vw-2rem))] rounded-xl border p-4 shadow-2xl"
               style={{
                 backgroundColor: "var(--snitch-surface)",
                 borderColor: "var(--snitch-border-soft)",
                 color: "var(--snitch-text)",
               }}
             >
-              <div className="flex items-start gap-4 pb-5">
+              <div className="flex items-start gap-3.5 pb-4">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="mt-1 shrink-0"
-                  width="25"
-                  height="25"
+                  className="mt-0.5 shrink-0"
+                  width="22"
+                  height="22"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="#7A6E63"
@@ -482,11 +518,11 @@ const Nav = () => {
                   <circle cx="12" cy="8" r="4" />
                   <path d="M5 21a7 7 0 0 1 14 0" />
                 </svg>
-                <div>
-                  <p className="text-lg font-semibold normal-case tracking-normal text-[#1b1c1a]">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-semibold normal-case tracking-normal text-[#1b1c1a]">
                     {user ? user.fullName : "Welcome!"}
                   </p>
-                  <p className="text-sm normal-case tracking-normal text-[#7A6E63]">
+                  <p className="truncate text-xs normal-case tracking-normal text-[#7A6E63]">
                     {user
                       ? user.email
                       : "Sign in to access your account"}
@@ -494,18 +530,18 @@ const Nav = () => {
                 </div>
               </div>
               {!user && (
-                <div className="space-y-3 pb-5">
+                <div className="space-y-2.5 pb-4">
                   <Link
                     to="/login"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
+                    className="flex min-h-10 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-sm font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex min-h-12 items-center justify-center rounded-full border border-[#e4e2df] px-4 text-base font-medium normal-case tracking-normal text-[#1b1c1a] transition-colors hover:border-[#C9A96E]"
+                    className="flex min-h-10 items-center justify-center rounded-full border border-[#e4e2df] px-4 text-sm font-medium normal-case tracking-normal text-[#1b1c1a] transition-colors hover:border-[#C9A96E]"
                   >
                     Create Account
                   </Link>
@@ -515,20 +551,20 @@ const Nav = () => {
                 <Link
                   to="/seller/dashboard"
                   onClick={() => setIsProfileMenuOpen(false)}
-                  className="mb-5 flex min-h-12 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-base font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
+                  className="mb-4 flex min-h-10 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-sm font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                 >
                   Seller Dashboard
                 </Link>
               )}
-              <div className="space-y-2 border-t border-[#e4e2df] pt-3">
+              <div className="space-y-1 border-t border-[#e4e2df] pt-2.5">
                 {accountMenuItems.map((item) => {
                   const row = (
                     <>
                       <span className="flex items-center gap-3">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
+                          width="18"
+                          height="18"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="#7A6E63"
@@ -542,7 +578,7 @@ const Nav = () => {
                         <span className="flex flex-col">
                           <span>{item}</span>
                           {!user && guestMenuDescriptions[item] && (
-                            <span className="text-sm font-normal text-[#7A6E63]">
+                            <span className="text-xs font-normal text-[#7A6E63]">
                               {guestMenuDescriptions[item]}
                             </span>
                           )}
@@ -550,8 +586,8 @@ const Nav = () => {
                       </span>
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        width="16"
+                        height="16"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="#7A6E63"
@@ -565,7 +601,7 @@ const Nav = () => {
                     </>
                   );
                   const rowClassName =
-                    "flex min-h-12 items-center justify-between gap-3 text-base normal-case tracking-normal text-[#1b1c1a]";
+                    "flex min-h-10 items-center justify-between gap-3 text-sm normal-case tracking-normal text-[#1b1c1a] transition-colors hover:text-[#C9A96E]";
 
                   return profileMenuPaths[item] ? (
                     <Link
@@ -584,9 +620,9 @@ const Nav = () => {
                 })}
               </div>
               {user && (
-                <div className="mt-3 border-t border-[#e4e2df] pt-3">
+                <div className="mt-2.5 border-t border-[#e4e2df] pt-2.5">
                   {logoutError && (
-                    <p className="mb-2 text-sm text-red-600" role="alert">
+                    <p className="mb-2 text-xs text-red-600" role="alert">
                       {logoutError}
                     </p>
                   )}
@@ -594,12 +630,12 @@ const Nav = () => {
                     type="button"
                     onClick={handleLogoutClick}
                     disabled={isLoggingOut}
-                    className="flex min-h-12 w-full items-center gap-3 text-base normal-case tracking-normal text-[#a4473f] transition-opacity hover:opacity-75 disabled:cursor-wait disabled:opacity-60"
+                    className="flex min-h-10 w-full items-center gap-3 text-sm normal-case tracking-normal text-[#a4473f] transition-opacity hover:opacity-75 disabled:cursor-wait disabled:opacity-60"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
+                      width="18"
+                      height="18"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -625,14 +661,14 @@ const Nav = () => {
             aria-checked={isThemeToggled}
             aria-label="Toggle theme"
             onClick={() => setIsThemeToggled((prev) => !prev)}
-            className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-300 cursor-pointer ${
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-300 cursor-pointer ${
               isThemeToggled
                 ? "border-[#36332c] bg-[#1e1d19]"
                 : "border-[#d0c5b5] bg-[#f5f3f0]"
             }`}
           >
             <span
-              className={`flex h-5 w-5 items-center justify-center rounded-full transition-transform duration-300 ${
+              className={`flex h-4 w-4 items-center justify-center rounded-full transition-transform duration-300 ${
                 isThemeToggled
                   ? "translate-x-[22px] bg-[#C9A96E] text-[#0b0b0a]"
                   : "translate-x-0 bg-[#1b1c1a] text-[#fbf9f6]"
@@ -648,7 +684,7 @@ const Nav = () => {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  className="h-3 w-3"
+                  className="h-2.5 w-2.5"
                 >
                   <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
@@ -662,7 +698,7 @@ const Nav = () => {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                  className="h-3 w-3"
+                  className="h-2.5 w-2.5"
                 >
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
@@ -670,10 +706,11 @@ const Nav = () => {
               )}
             </span>
           </button>
+          </div>
         </div>
       </div>
       <div
-        className="mt-3 flex items-center justify-center gap-8 border-t border-[#e4e2df] pt-3 text-sm font-bold uppercase tracking-[0.16em] lg:hidden"
+        className="mt-2.5 flex items-center justify-center gap-6 border-t border-[#e4e2df] pt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] lg:hidden"
         style={{
           color: "var(--snitch-text-muted)",
           borderColor: isOverHomeBanner

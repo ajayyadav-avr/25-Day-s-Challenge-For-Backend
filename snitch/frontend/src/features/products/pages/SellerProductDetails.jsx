@@ -218,12 +218,12 @@ const SellerProductDetails = () => {
   };
 
   const labelClass =
-    "block text-xs sm:text-sm uppercase tracking-[0.16em] font-semibold text-[#7A6E63]";
+    "block text-xs uppercase tracking-[0.14em] font-semibold text-[#7A6E63]";
 
   if (loading) {
     return (
       <div
-        className="min-h-screen bg-[#fbf9f6] flex items-center justify-center text-lg font-medium text-[#7A6E63]"
+        className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6] flex items-center justify-center text-sm font-medium text-[#7A6E63]"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         Loading gallery...
@@ -234,7 +234,7 @@ const SellerProductDetails = () => {
   if (!product) {
     return (
       <div
-        className="min-h-screen bg-[#fbf9f6] flex items-center justify-center text-2xl font-semibold text-[#1b1c1a]"
+        className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6] flex items-center justify-center text-lg font-semibold text-[#1b1c1a]"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
         Product Not Found
@@ -248,11 +248,6 @@ const SellerProductDetails = () => {
 
   return (
     <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-
       <Toast
         key={toast?.id}
         message={toast?.message}
@@ -261,23 +256,23 @@ const SellerProductDetails = () => {
       />
 
       <div
-        className="min-h-screen bg-[#fbf9f6] text-[#1b1c1a] pb-24 selection:bg-[#C9A96E]/30"
+        className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6] text-[#1b1c1a] pb-14 selection:bg-[#C9A96E]/30"
         style={{ fontFamily: "'Inter', sans-serif" }}
       >
-        <main className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-10">
+        <main className="w-full px-4 pt-6 sm:px-6 lg:px-10 xl:px-14">
           {/* Base Product Info */}
-          <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_1fr] gap-10 lg:gap-14 xl:gap-16 mb-14 items-start">
-            <div className="w-full max-w-[380px]">
+          <section className="mb-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,320px)_1fr] lg:gap-10 xl:gap-12">
+            <div className="w-full max-w-[320px]">
               {/* Main Image */}
-              <div className="w-full aspect-[4/5] bg-[#f5f3f0] overflow-hidden">
+              <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#f5f3f0]">
                 {activeImageUrl ? (
                   <img
                     src={activeImageUrl}
                     alt={product.title}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-base font-medium text-[#7A6E63]">
+                  <div className="flex h-full w-full items-center justify-center text-sm font-medium text-[#7A6E63]">
                     No Image
                   </div>
                 )}
@@ -285,24 +280,24 @@ const SellerProductDetails = () => {
 
               {/* Thumbnails */}
               {productImages.length > 1 && (
-                <div className="flex gap-3 mt-4 overflow-x-auto pb-1">
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                   {productImages.map((img, i) => (
                     <button
                       type="button"
                       key={img._id || i}
                       onClick={() => setSelectedMainImage(i)}
-                      className={`w-16 h-20 shrink-0 overflow-hidden border transition-colors cursor-pointer ${
+                      className={`h-16 w-14 shrink-0 overflow-hidden rounded-lg border transition-colors cursor-pointer ${
                         selectedMainImage === i
                           ? "border-[#1b1c1a]"
                           : "border-transparent opacity-75 hover:opacity-100"
                       }`}
-                      style={{ backgroundColor: "#f5f3f0" }}
+                      style={{ backgroundColor: "var(--snitch-surface-soft)" }}
                       aria-label={`View image ${i + 1}`}
                     >
                       <img
                         src={img.url}
                         alt={`${product.title} ${i + 1}`}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-cover"
                       />
                     </button>
                   ))}
@@ -310,36 +305,36 @@ const SellerProductDetails = () => {
               )}
             </div>
 
-            <div className="flex flex-col justify-center lg:pt-4">
+            <div className="flex flex-col justify-center lg:pt-2">
               <h1
-                className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight tracking-wide mb-4"
+                className="mb-2 text-xl font-semibold leading-snug tracking-wide sm:text-2xl lg:text-[1.65rem]"
                 style={{ fontFamily: "'Inter', sans-serif" }}
               >
                 {product.title}
               </h1>
 
-              <div className="mb-6">
-                <div className="text-2xl sm:text-3xl tracking-wide font-semibold text-[#1b1c1a]">
+              <div className="mb-4">
+                <div className="text-base font-semibold tracking-wide text-[#1b1c1a] sm:text-lg">
                   {product.price?.currency}{" "}
                   {product.price?.amount?.toLocaleString()}
                 </div>
               </div>
 
               <div
-                className="mb-6 w-16 h-px"
+                className="mb-4 h-px w-12"
                 style={{ backgroundColor: "#C9A96E" }}
               />
 
-              <div className="mb-6">
+              <div className="mb-4">
                 <span className={labelClass}>Category</span>
-                <p className="mt-1.5 text-sm sm:text-base font-semibold uppercase tracking-[0.18em] text-[#C9A96E]">
+                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A96E] sm:text-sm">
                   {product.category || "Uncategorized"}
                 </p>
               </div>
 
               <div>
                 <span className={labelClass}>Description</span>
-                <p className="mt-2 text-base sm:text-lg font-medium text-[#7A6E63] leading-relaxed max-w-2xl">
+                <p className="mt-1.5 max-w-2xl text-xs font-normal leading-relaxed text-[#7A6E63] sm:text-sm">
                   {product.description}
                 </p>
               </div>
@@ -347,17 +342,17 @@ const SellerProductDetails = () => {
           </section>
 
           {/* Variants & Inventory */}
-          <section className="bg-[#f5f3f0] p-6 sm:p-10 lg:p-14">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
+          <section className="rounded-xl bg-[#f5f3f0] p-5 sm:p-7 lg:p-9">
+            <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <h2
-                  className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-wide text-[#1b1c1a]"
+                  className="text-lg font-semibold uppercase tracking-[0.12em] text-[#1b1c1a] sm:text-xl"
                   style={{ fontFamily: "'Inter', sans-serif" }}
                 >
                   Variants &amp; Inventory
                 </h2>
                 <div
-                  className="mt-3 w-14 h-px"
+                  className="mt-2 h-px w-12"
                   style={{ backgroundColor: "#C9A96E" }}
                 />
               </div>
@@ -365,7 +360,7 @@ const SellerProductDetails = () => {
                 <button
                   type="button"
                   onClick={() => setIsAddingVariant(true)}
-                  className="bg-[#1b1c1a] text-[#fbf9f6] px-7 py-4 uppercase tracking-[0.2em] text-xs sm:text-sm font-semibold hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] transition-colors flex items-center gap-2.5 cursor-pointer"
+                  className="flex items-center gap-2 rounded-lg bg-[#1b1c1a] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
                 >
                   <PlusIcon /> Add New Variant
                 </button>
@@ -374,10 +369,10 @@ const SellerProductDetails = () => {
 
             {/* Add New Variant Form */}
             {isAddingVariant && (
-              <div className="bg-[#fbf9f6] border border-[#e4e2df] p-6 sm:p-10 lg:p-12 mb-12">
-                <div className="flex justify-between items-center mb-8 pb-4 border-b border-[#e4e2df]">
+              <div className="mb-8 rounded-xl border border-[#e4e2df] bg-[#fbf9f6] p-5 sm:p-7">
+                <div className="mb-6 flex items-center justify-between border-b border-[#e4e2df] pb-3">
                   <h3
-                    className="text-2xl sm:text-3xl font-semibold tracking-wide text-[#1b1c1a]"
+                    className="text-base font-semibold tracking-wide text-[#1b1c1a] sm:text-lg"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Create Variant
@@ -388,21 +383,21 @@ const SellerProductDetails = () => {
                       setIsAddingVariant(false);
                       resetVariantForm();
                     }}
-                    className="text-xs sm:text-sm font-semibold text-[#7A6E63] hover:text-[#1b1c1a] uppercase tracking-[0.18em] cursor-pointer transition-colors"
+                    className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7A6E63] transition-colors hover:text-[#1b1c1a] cursor-pointer"
                   >
                     Cancel
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-12">
                   {/* Form Left Col: Size Selection & Initial Stock */}
-                  <div className="space-y-10">
+                  <div className="space-y-6">
                     {/* Size Selector */}
                     <div>
-                      <label className={`${labelClass} mb-4`}>
+                      <label className={`${labelClass} mb-3`}>
                         Size <span style={{ color: "#C9A96E" }}>*</span>
                       </label>
-                      <div className="flex flex-wrap gap-3">
+                      <div className="flex flex-wrap gap-2">
                         {AVAILABLE_SIZES.map((size) => {
                           const isSelected = selectedSizes.includes(size);
                           return (
@@ -411,7 +406,7 @@ const SellerProductDetails = () => {
                               key={size}
                               onClick={() => toggleSize(size)}
                               aria-pressed={isSelected}
-                              className={`min-w-14 px-5 py-3 text-sm sm:text-base font-semibold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
+                              className={`min-w-11 rounded-lg border px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                                 isSelected
                                   ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#f5f2eb] dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
                                   : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#C9A96E]"
@@ -424,7 +419,7 @@ const SellerProductDetails = () => {
                       </div>
                       {sizeError && (
                         <p
-                          className="mt-3 text-xs font-medium text-[#a4473f]"
+                          className="mt-2 text-xs font-medium text-[#a4473f]"
                           role="alert"
                         >
                           {sizeError}
@@ -436,7 +431,7 @@ const SellerProductDetails = () => {
                     <div>
                       <label
                         htmlFor="variant-color"
-                        className={`${labelClass} mb-2`}
+                        className={`${labelClass} mb-1.5`}
                       >
                         Color
                       </label>
@@ -446,7 +441,7 @@ const SellerProductDetails = () => {
                         value={variantColor}
                         onChange={(e) => setVariantColor(e.target.value)}
                         placeholder="e.g. Black, Olive, Ivory"
-                        className="w-full bg-transparent border-b border-[#d0c5b5] py-4 text-base sm:text-lg font-medium text-[#1b1c1a] placeholder:text-[#B5ADA3] placeholder:font-normal focus:outline-none focus:border-[#C9A96E] transition-colors"
+                        className="w-full border-b border-[#d0c5b5] bg-transparent py-2.5 text-sm font-medium text-[#1b1c1a] placeholder:font-normal placeholder:text-[#B5ADA3] transition-colors focus:border-[#C9A96E] focus:outline-none"
                       />
                     </div>
 
@@ -454,7 +449,7 @@ const SellerProductDetails = () => {
                     <div>
                       <label
                         htmlFor="variant-initial-stock"
-                        className={`${labelClass} mb-2`}
+                        className={`${labelClass} mb-1.5`}
                       >
                         Initial Stock
                       </label>
@@ -469,7 +464,7 @@ const SellerProductDetails = () => {
                             stock: e.target.value,
                           })
                         }
-                        className="w-full bg-transparent border-b border-[#d0c5b5] py-4 text-base sm:text-lg font-medium text-[#1b1c1a] focus:outline-none focus:border-[#C9A96E] transition-colors"
+                        className="w-full border-b border-[#d0c5b5] bg-transparent py-2.5 text-sm font-medium text-[#1b1c1a] transition-colors focus:border-[#C9A96E] focus:outline-none"
                       />
                     </div>
                   </div>

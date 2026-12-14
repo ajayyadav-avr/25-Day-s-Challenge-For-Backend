@@ -5,15 +5,15 @@ import { getAddressesApi } from "../service/address.api";
 import { MAX_ADDRESSES } from "../constants/indiaStates";
 
 const tokens = {
-  surface: "#fbf9f6",
-  surfaceLow: "#f5f3f0",
-  surfaceLowest: "#ffffff",
-  onSurface: "#1b1c1a",
-  secondary: "#7A6E63",
+  surface: "var(--snitch-bg)",
+  surfaceLow: "var(--snitch-surface-soft)",
+  surfaceLowest: "var(--snitch-surface)",
+  onSurface: "var(--snitch-text)",
+  secondary: "var(--snitch-text-muted)",
   primary: "#C9A96E",
   primaryDark: "#745a27",
-  outlineVariant: "#d0c5b5",
-  outline: "#7f7668",
+  outlineVariant: "var(--snitch-border)",
+  outline: "var(--snitch-text-subtle)",
   error: "#a4473f",
 };
 
@@ -58,15 +58,11 @@ const AddressBook = () => {
 
   return (
     <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-      />
       <main
-        className="min-h-screen pb-24 selection:bg-[#C9A96E]/30"
+        className="min-h-[calc(100vh-4rem)] pb-14 selection:bg-[#C9A96E]/30"
         style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
       >
-        <div className="mx-auto max-w-6xl px-6 py-12 md:px-12 lg:py-20">
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
           <span
             className="uppercase tracking-[0.2em] text-[10px]"
             style={{ color: tokens.secondary }}
@@ -74,19 +70,19 @@ const AddressBook = () => {
             MY ACCOUNT
           </span>
           <h1
-            className="mt-3 text-4xl font-light leading-tight md:text-5xl"
+            className="mt-1.5 text-2xl font-medium leading-tight sm:text-3xl"
             style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
           >
             My <i className="italic">Addresses</i>
           </h1>
 
           {error && (
-            <p className="mt-4 text-sm" style={{ color: tokens.error }}>
+            <p className="mt-3 text-xs sm:text-sm" style={{ color: tokens.error }}>
               {error}
             </p>
           )}
 
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <aside className="lg:col-span-4">
               <div
                 role="button"
@@ -99,10 +95,10 @@ const AddressBook = () => {
                     handleOpenForm();
                   }
                 }}
-                className={`flex flex-col items-center justify-center gap-4 px-8 py-16 text-center transition-colors ${
+                className={`flex flex-col items-center justify-center gap-3 rounded-xl px-6 py-10 text-center transition-colors ${
                   hasReachedLimit
                     ? "cursor-not-allowed opacity-60"
-                    : "cursor-pointer hover:bg-[#fbf9f6]"
+                    : "cursor-pointer hover:opacity-90"
                 }`}
                 style={{
                   backgroundColor: tokens.surfaceLowest,
@@ -110,13 +106,13 @@ const AddressBook = () => {
                 }}
               >
                 <span
-                  className="flex h-14 w-14 items-center justify-center rounded-full"
-                  style={{ backgroundColor: tokens.primary, color: tokens.surfaceLowest }}
+                  className="flex h-11 w-11 items-center justify-center rounded-full"
+                  style={{ backgroundColor: tokens.primary, color: "#ffffff" }}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="26"
-                    height="26"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -128,7 +124,7 @@ const AddressBook = () => {
                     <path d="M12 5v14M5 12h14" />
                   </svg>
                 </span>
-                <span className="text-base" style={{ color: tokens.onSurface }}>
+                <span className="text-sm font-medium" style={{ color: tokens.onSurface }}>
                   Add a new address
                 </span>
                 <span className="text-xs" style={{ color: tokens.secondary }}>
@@ -139,26 +135,26 @@ const AddressBook = () => {
               </div>
             </aside>
 
-            <section className="space-y-6 lg:col-span-8">
+            <section className="space-y-4 lg:col-span-8">
               {isLoading ? (
                 <div
-                  className="px-8 py-16 text-center text-sm"
+                  className="rounded-xl px-6 py-12 text-center text-xs sm:text-sm"
                   style={{ backgroundColor: tokens.surfaceLow, color: tokens.secondary }}
                 >
                   Loading your addresses...
                 </div>
               ) : addresses.length === 0 ? (
                 <div
-                  className="flex flex-col items-center justify-center gap-3 px-8 py-16 text-center"
+                  className="flex flex-col items-center justify-center gap-2 rounded-xl px-6 py-12 text-center"
                   style={{ backgroundColor: tokens.surfaceLow }}
                 >
                   <p
-                    className="text-2xl font-light"
+                    className="text-lg font-medium sm:text-xl"
                     style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
                   >
                     No addresses yet
                   </p>
-                  <p className="text-sm" style={{ color: tokens.secondary }}>
+                  <p className="text-xs sm:text-sm" style={{ color: tokens.secondary }}>
                     Add your first delivery address using the panel on the left.
                   </p>
                 </div>
@@ -166,7 +162,7 @@ const AddressBook = () => {
                 addresses.map((item, index) => (
                   <div
                     key={item._id || index}
-                    className="p-8"
+                    className="rounded-xl p-5 sm:p-6"
                     style={{
                       backgroundColor: tokens.surfaceLowest,
                       border: `1px solid ${tokens.outlineVariant}`,
@@ -174,26 +170,26 @@ const AddressBook = () => {
                   >
                     <div className="flex items-center justify-between gap-4">
                       <h2
-                        className="text-xl"
+                        className="text-base font-medium sm:text-lg"
                         style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
                       >
                         {item.fullName}
                       </h2>
                       <span
-                        className="text-[10px] uppercase tracking-[0.2em]"
+                        className="text-[10px] uppercase tracking-[0.18em]"
                         style={{ color: tokens.secondary }}
                       >
                         Address {index + 1}
                       </span>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed" style={{ color: tokens.secondary }}>
+                    <p className="mt-2 text-xs leading-relaxed sm:text-sm" style={{ color: tokens.secondary }}>
                       {item.address}
                     </p>
-                    <p className="mt-1 text-sm" style={{ color: tokens.secondary }}>
+                    <p className="mt-1 text-xs sm:text-sm" style={{ color: tokens.secondary }}>
                       {[item.city, item.state, item.pincode].filter(Boolean).join(", ")}
                     </p>
                     {item.contact && (
-                      <p className="mt-3 text-sm" style={{ color: tokens.onSurface }}>
+                      <p className="mt-2 text-xs sm:text-sm" style={{ color: tokens.onSurface }}>
                         Contact: {item.contact}
                       </p>
                     )}

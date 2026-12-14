@@ -164,23 +164,19 @@ const Cart = () => {
           onDismiss={dismissToast}
           variant={toast?.variant}
         />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
         <div
-          className="min-h-screen flex flex-col"
+          className="flex min-h-[calc(100vh-4rem)] flex-col"
           style={{
             backgroundColor: "var(--snitch-bg)",
             fontFamily: "'Inter', sans-serif",
           }}
         >
-          <div className="flex flex-1 flex-col items-center justify-center gap-6 px-8 pb-24 text-center">
-            <h1 className="text-4xl font-light leading-tight text-[#1b1c1a] md:text-5xl">
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 pb-16 text-center sm:px-6">
+            <h1 className="text-2xl font-medium leading-tight text-[#1b1c1a] sm:text-3xl">
               Nothing in the bag. Yet.
             </h1>
             <p
-              className="w-full max-w-none whitespace-normal text-sm leading-relaxed text-[#7A6E63] sm:text-base lg:whitespace-nowrap"
+              className="max-w-md text-xs leading-relaxed text-[#7A6E63] sm:text-sm"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Your next favourite fit is waiting to be discovered. Explore the
@@ -188,7 +184,7 @@ const Cart = () => {
             </p>
             <Link
               to="/"
-              className="mt-4 inline-flex items-center gap-3 bg-[#1b1c1a] px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#fbf9f6] transition-all duration-300 hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E]"
+              className="mt-2 inline-flex items-center gap-2.5 rounded-full bg-[#1b1c1a] px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#fbf9f6] transition-all duration-300 hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E]"
             >
               <span>Explore the Collection</span>
               <span aria-hidden="true">→</span>
@@ -207,44 +203,39 @@ const Cart = () => {
         onDismiss={dismissToast}
         variant={toast?.variant}
       />
-      {/* Google Fonts */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
-        rel="stylesheet"
-      />
 
       <div
-        className="flex min-h-[calc(100vh-5.5rem)] flex-col selection:bg-[#C9A96E]/30"
+        className="flex min-h-[calc(100vh-4rem)] flex-col selection:bg-[#C9A96E]/30"
         style={{
           backgroundColor: "var(--snitch-bg)",
           fontFamily: "'Inter', sans-serif",
         }}
       >
         <main className="w-full flex-1">
-          <section className="w-full border-y border-[#e4e2df] bg-[#fbf9f6] px-4 py-6 sm:px-8 sm:py-8 lg:px-16 xl:px-24">
+          <section className="w-full bg-[#fbf9f6] px-4 py-5 sm:px-6 sm:py-6 lg:px-10 xl:px-14">
             <h1
-              className="mb-6 text-3xl font-semibold text-[#1b1c1a] sm:text-4xl"
+              className="mb-4 text-base font-semibold uppercase tracking-[0.16em] text-[#1b1c1a] sm:text-lg"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               Shopping Cart
             </h1>
 
-            <div className="grid items-start gap-8 lg:gap-12 xl:gap-16 lg:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.8fr)]">
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(270px,330px)] lg:gap-8 xl:gap-10">
               <section className="min-w-0" aria-label="Cart items">
                 {cartActionError && (
-                  <p className="mb-4 text-sm text-red-600" role="alert">
+                  <p className="mb-3 text-xs sm:text-sm text-red-600" role="alert">
                     {cartActionError}
                   </p>
                 )}
 
-                <div className="mb-2 hidden grid-cols-[minmax(0,1fr)_144px_132px_48px] gap-4 border-b-2 border-[#1b1c1a] pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] dark:border-[#f5f2eb] md:grid">
+                <div className="mb-1 hidden grid-cols-[minmax(0,1fr)_120px_110px_40px] gap-4 border-b border-[#d0c5b5] pb-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A6E63] md:grid">
                   <span>Product</span>
                   <span className="text-center">Quantity</span>
                   <span className="text-right">Total</span>
                   <span className="text-center">Action</span>
                 </div>
 
-                <div className="divide-y divide-[#d0c5b5]">
+                <div className="divide-y divide-[#e4e2df]">
                   {cart.items.map((item) => {
                     const {
                       product,
@@ -276,13 +267,13 @@ const Cart = () => {
                     return (
                       <div
                         key={cartItemId}
-                        className="grid grid-cols-2 gap-x-4 gap-y-3 py-5 md:grid-cols-[minmax(0,1fr)_144px_132px_48px] md:items-center md:gap-4"
+                        className="grid grid-cols-2 gap-x-3 gap-y-2.5 py-3.5 sm:py-4 md:grid-cols-[minmax(0,1fr)_120px_110px_40px] md:items-center md:gap-4"
                       >
                         <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
                           <Link
                             to={`/product/${_id}`}
                             aria-label={`View ${product?.title ?? "product"}`}
-                            className="block h-16 w-16 flex-none overflow-hidden rounded-lg bg-[#f5f3f0] transition-opacity hover:opacity-85 sm:h-20 sm:w-20"
+                            className="block h-14 w-14 flex-none overflow-hidden rounded-lg bg-[#f5f3f0] transition-opacity hover:opacity-85 sm:h-16 sm:w-16"
                           >
                             {imageUrl ? (
                               <img
@@ -295,11 +286,11 @@ const Cart = () => {
                             )}
                           </Link>
                           <div className="min-w-0">
-                            <h2 className="text-base font-medium leading-snug text-[#1b1c1a] sm:text-lg">
+                            <h2 className="truncate text-xs font-medium leading-snug text-[#1b1c1a] sm:text-sm">
                               {product?.title}
                             </h2>
                             {Object.keys(attributes).length > 0 && (
-                              <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-[#7A6E63]">
+                              <div className="mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-[#7A6E63]">
                                 {Object.entries(attributes).map(
                                   ([key, value]) => (
                                     <span key={key}>
@@ -310,7 +301,7 @@ const Cart = () => {
                               </div>
                             )}
                             {stock !== undefined && (
-                              <p className="mt-1 text-xs text-[#7A6E63]">
+                              <p className="mt-0.5 text-[11px] text-[#7A6E63]">
                                 {stock > 0
                                   ? `${stock} in stock`
                                   : "Out of stock"}
@@ -321,7 +312,7 @@ const Cart = () => {
                               Number(displayPrice.amount) !==
                                 Number(variantPrice.amount) && (
                                 <p
-                                  className={`mt-1 text-xs ${
+                                  className={`mt-0.5 text-[11px] ${
                                     Number(displayPrice.amount) >
                                     Number(variantPrice.amount)
                                       ? "text-green-800"
@@ -339,10 +330,10 @@ const Cart = () => {
 
                         <div className="col-span-2 flex items-center justify-between gap-3 md:contents">
                           <div className="flex items-center gap-2 md:justify-center">
-                            <span className="text-sm text-[#7A6E63] md:hidden">
+                            <span className="text-xs text-[#7A6E63] md:hidden">
                               Qty
                             </span>
-                            <div className="inline-flex items-center rounded-full border border-[#d0c5b5] px-1">
+                            <div className="inline-flex items-center rounded-full border border-[#d0c5b5] px-0.5">
                               <button
                                 id={`qty-dec-${cartItemId}`}
                                 type="button"
@@ -356,13 +347,13 @@ const Cart = () => {
                                   )
                                 }
                                 disabled={qty <= 1}
-                                className="flex h-8 w-8 items-center justify-center text-base text-[#1b1c1a] transition-colors hover:text-[#C9A96E] disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex h-7 w-7 items-center justify-center text-sm text-[#1b1c1a] transition-colors hover:text-[#C9A96E] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                                 aria-label={`Decrease ${product?.title} quantity`}
                               >
                                 −
                               </button>
                               <span
-                                className="min-w-8 text-center text-sm font-medium text-[#1b1c1a]"
+                                className="min-w-6 text-center text-xs font-medium text-[#1b1c1a]"
                                 aria-live="polite"
                               >
                                 {qty}
@@ -380,7 +371,7 @@ const Cart = () => {
                                     { isIncrement: true, quantity: qty, stock },
                                   )
                                 }
-                                className="flex h-8 w-8 items-center justify-center text-base text-[#1b1c1a] transition-colors hover:text-[#C9A96E]"
+                                className="flex h-7 w-7 items-center justify-center text-sm text-[#1b1c1a] transition-colors hover:text-[#C9A96E] cursor-pointer"
                                 aria-label={`Increase ${product?.title} quantity`}
                               >
                                 +
@@ -389,10 +380,10 @@ const Cart = () => {
                           </div>
 
                           <div className="flex items-center gap-2 md:justify-end">
-                            <span className="text-sm text-[#7A6E63] md:hidden">
+                            <span className="text-xs text-[#7A6E63] md:hidden">
                               Total
                             </span>
-                            <span className="text-base font-semibold text-[#1b1c1a]">
+                            <span className="text-xs font-semibold text-[#1b1c1a] sm:text-sm">
                               {lineTotal == null
                                 ? "—"
                                 : formatCurrency(lineTotal, currency)}
@@ -405,13 +396,13 @@ const Cart = () => {
                             onClick={() =>
                               handleRemove({ productId: _id, variantId })
                             }
-                            className="flex h-10 w-10 items-center justify-center text-[#7A6E63] transition-colors hover:text-[#a4473f]"
+                            className="flex h-8 w-8 items-center justify-center justify-self-end text-[#7A6E63] transition-colors hover:text-[#a4473f] cursor-pointer md:justify-self-center"
                             aria-label={`Remove ${product?.title} from cart`}
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              width="20"
-                              height="20"
+                              width="16"
+                              height="16"
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"
@@ -433,19 +424,19 @@ const Cart = () => {
                 </div>
               </section>
 
-              <aside className="w-full lg:sticky lg:top-28">
-                <div className="rounded-2xl border-2 border-[#1b1c1a] bg-[#fbf9f6] p-5 dark:border-[#f5f2eb]/70 dark:bg-[#151513] sm:p-6">
+              <aside className="w-full lg:sticky lg:top-20">
+                <div className="rounded-xl border border-[#d0c5b5] bg-[#fbf9f6] p-4 dark:border-[#36332c] dark:bg-[#151513]">
                   <h2
-                    className="mb-5 text-2xl font-semibold text-[#1b1c1a]"
+                    className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
                     style={{ fontFamily: "'Inter', sans-serif" }}
                   >
                     Order Summary
                   </h2>
 
-                  <div className="space-y-4 border-y-2 border-[#d0c5b5] py-5">
+                  <div className="space-y-2.5 border-y border-[#e4e2df] py-3">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#7A6E63]">Subtotal</span>
-                      <span className="text-sm font-medium text-[#1b1c1a]">
+                      <span className="text-xs text-[#7A6E63]">Subtotal</span>
+                      <span className="text-xs font-medium text-[#1b1c1a]">
                         {formatCurrency(
                           cart.totalPrice,
                           cart.currency || "INR",
@@ -453,31 +444,33 @@ const Cart = () => {
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#7A6E63]">Shipping</span>
-                      <span className="text-right text-xs font-medium text-[#7A6E63]">
+                      <span className="text-xs text-[#7A6E63]">Shipping</span>
+                      <span className="text-right text-[11px] font-medium text-[#7A6E63]">
                         {cart.totalPrice >= 15000
                           ? "Complimentary"
                           : "Complimentary over INR 15,000"}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-sm text-[#7A6E63]">
+                      <span className="text-xs text-[#7A6E63]">
                         Duties &amp; Taxes
                       </span>
-                      <span className="text-xs text-[#7A6E63]">Included</span>
+                      <span className="text-[11px] text-[#7A6E63]">Included</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between py-5">
-                    <span className="font-medium text-[#1b1c1a]">Total</span>
-                    <span className="text-lg font-semibold text-[#1b1c1a]">
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#1b1c1a]">
+                      Total
+                    </span>
+                    <span className="text-sm font-semibold text-[#1b1c1a] sm:text-base">
                       {formatCurrency(cart.totalPrice, cart.currency || "INR")}
                     </span>
                   </div>
 
                   {checkoutMessage && (
                     <p
-                      className="mb-3 text-center text-xs text-[#7A6E63]"
+                      className="mb-2.5 text-center text-xs text-[#7A6E63]"
                       role="status"
                     >
                       {checkoutMessage}
@@ -486,7 +479,7 @@ const Cart = () => {
                   <button
                     id="proceed-checkout"
                     type="button"
-                    className="mb-3 w-full rounded-full bg-[#1b1c1a] py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
+                    className="mb-2 w-full rounded-lg bg-[#1b1c1a] py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E] cursor-pointer"
                     onClick={handleCheckout}
                   >
                     Checkout Now
@@ -494,12 +487,12 @@ const Cart = () => {
                   <button
                     id="continue-shopping"
                     type="button"
-                    className="w-full rounded-full border border-[#d0c5b5] py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1b1c1a] transition-colors hover:border-[#C9A96E] cursor-pointer"
+                    className="w-full rounded-lg border border-[#d0c5b5] py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#1b1c1a] transition-colors hover:border-[#C9A96E] cursor-pointer"
                     onClick={() => navigate("/")}
                   >
                     Continue Shopping
                   </button>
-                  <p className="mt-5 text-center text-xs leading-relaxed text-[#7A6E63]">
+                  <p className="mt-3 text-center text-[11px] leading-relaxed text-[#7A6E63]">
                     Free returns within 14 days · Authenticity guaranteed
                   </p>
                 </div>
@@ -508,39 +501,40 @@ const Cart = () => {
           </section>
         </main>
 
-        <footer className="sticky bottom-0 z-30 mt-auto w-full border-t border-[#e4e2df] bg-[#fbf9f6]">
-          <div className="mx-auto grid w-full grid-cols-1 gap-5 px-4 py-6 text-[#1b1c1a] sm:grid-cols-3 sm:gap-8 sm:px-8 lg:px-16 xl:px-24">
-            <div>
-              <h2
-                className="mb-2 text-lg font-semibold text-[#C9A96E]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                Shipping
-              </h2>
-              <p className="text-sm text-[#7A6E63]">
-                Complimentary over INR 15,000
-              </p>
-            </div>
-            <div>
-              <h2
-                className="mb-2 text-lg font-semibold text-[#C9A96E]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                Returns
-              </h2>
-              <p className="text-sm text-[#7A6E63]">
-                Within 14 days of delivery
-              </p>
-            </div>
-            <div>
-              <h2
-                className="mb-2 text-lg font-semibold text-[#C9A96E]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                Authenticity
-              </h2>
-              <p className="text-sm text-[#7A6E63]">100% Guaranteed</p>
-            </div>
+        <footer
+          aria-label="Shopping benefits"
+          className="mt-auto grid w-full grid-cols-1 divide-y divide-[#e4e2df] border-t border-[#e4e2df] bg-[#f5f3f0] py-3 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+        >
+          <div className="flex flex-col items-center justify-center gap-0.5 px-4 py-2 text-center">
+            <h2
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Shipping
+            </h2>
+            <p className="text-xs font-medium text-[#7A6E63]">
+              Complimentary over INR 15,000
+            </p>
+          </div>
+          <div className="flex flex-col items-center justify-center gap-0.5 px-4 py-2 text-center">
+            <h2
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Returns
+            </h2>
+            <p className="text-xs font-medium text-[#7A6E63]">
+              Within 14 days of delivery
+            </p>
+          </div>
+          <div className="flex flex-col items-center justify-center gap-0.5 px-4 py-2 text-center">
+            <h2
+              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1b1c1a]"
+              style={{ fontFamily: "'Inter', sans-serif" }}
+            >
+              Authenticity
+            </h2>
+            <p className="text-xs font-medium text-[#7A6E63]">100% Guaranteed</p>
           </div>
         </footer>
       </div>
