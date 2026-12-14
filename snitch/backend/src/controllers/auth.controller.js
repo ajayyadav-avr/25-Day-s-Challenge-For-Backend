@@ -122,7 +122,47 @@ export const getMe = async (req, res) => {
             email: user.email,
             contact: user.contact,
             fullName: user.fullName,
+            firstName: user.firstName,
+            lastName: user.lastName,
             role: user.role
         } : null
     })
+}
+
+export const profile = async (req, res) => {
+    const user = req.user;
+    const { firstName, lastName } = req.body;
+
+    if (!user) {
+        return res.status(401).json({ success: false, message: "Not authenticated" });
+    }
+
+    if (!firstName || !firstName.trim()) {
+        return res.status(400).json({ success: false, message: "First name is required" });
+    }
+
+    try {
+        user.firstName = firstName.trim();
+        user.lastName = lastName ? lastName.trim() : "";
+        user.fullName = `${user.firstName} ${user.lastName}`.trim();
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            user: {
+                id: user._id,
+                email: user.email,
+                contact: user.contact,
+                fullName: user.fullName,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error("Update profile error:", error);
+        res.status(500).json({ success: false, message: "Server error" });
+    }
 }

@@ -9,6 +9,7 @@ import {
   login,
   logout,
   register,
+  profile,
 } from "../controllers/auth.controller.js";
 import { optionalAuthenticateUser, authenticateUser } from "../middlewares/auth.middleware.js";
 import passport from "passport";
@@ -38,5 +39,6 @@ authRouter.get(
 );
 
 authRouter.get("/me", optionalAuthenticateUser, getMe);
+authRouter.put("/profile", authenticateUser, profile);
 
 export default authRouter;

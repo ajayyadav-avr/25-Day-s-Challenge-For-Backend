@@ -11,6 +11,8 @@ const userSchema = new mongoose.Schema({
     },
   },
   fullName: { type: String, required: true },
+  firstName: { type: String, required: false },
+  lastName: { type: String, required: false },
   role: {
     type: String,
     enum: ["buyer", "seller"],

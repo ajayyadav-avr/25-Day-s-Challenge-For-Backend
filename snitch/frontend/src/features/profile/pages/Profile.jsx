@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../../auth/hook/useAuth";
+
+import { useDispatch } from "react-redux";
 
 const tokens = {
   surface: "var(--snitch-bg)",
@@ -12,155 +15,358 @@ const tokens = {
   primaryDark: "#745a27",
   outlineVariant: "var(--snitch-border)",
   outline: "var(--snitch-text-subtle)",
+  error: "#a4473f",
+  success: "#2e7d32",
 };
 
 const Profile = () => {
   const user = useSelector((state) => state.auth.user);
   const { handleLogout } = useAuth();
   const navigate = useNavigate();
+  const [isAccountDetailsOpen, setIsAccountDetailsOpen] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
 
-  const initials = (user?.fullName || "U")
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const handleAccountDetailsClick = () => {
+    if (user) {
+      const nameParts = user.fullName?.trim().split(" ") || ["", ""];
+      setFirstName(nameParts[0] || "");
+      setLastName(nameParts.slice(1).join(" ") || "");
+    }
+    setIsAccountDetailsOpen(true);
+    setSaveMessage("");
+  };
+
+  const handleSaveAccountDetails = async () => {
+    if (!firstName.trim()) {
+      setSaveMessage("First name is required");
+      return;
+    }
+    setIsSaving(true);
+    setSaveMessage("");
+
+    try {
+      const response = await fetch("/api/auth/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSaveMessage("Profile updated successfully");
+        setTimeout(() => {
+          setIsAccountDetailsOpen(false);
+          setSaveMessage("");
+        }, 1500);
+      } else {
+        setSaveMessage(data.message || "Failed to update profile");
+      }
+    } catch (error) {
+      setSaveMessage("Something went wrong. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCloseAccountDetails = () => {
+    setIsAccountDetailsOpen(false);
+    setSaveMessage("");
+  };
 
   const handleLogoutClick = async () => {
     await handleLogout();
     navigate("/");
   };
 
-  const details = [
-    { label: "Contact", value: user?.contact || "—" },
-    { label: "Gmail", value: user?.email || "—" },
-  ];
+  if (!user) {
+    return (
+      <main
+        className="min-h-[calc(100vh-4rem)] selection:bg-[#C9A96E]/30"
+        style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+      >
+        <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16 text-center">
+          <h1 className="text-2xl font-medium sm:text-3xl" style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}>
+            Please sign in
+          </h1>
+          <p className="mt-3 text-sm" style={{ color: tokens.secondary }}>
+            You need to be logged in to view your profile.
+          </p>
+          <Link
+            to="/login"
+            className="mt-6 inline-flex items-center justify-center rounded-lg px-6 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90"
+            style={{ backgroundColor: tokens.primaryDark, color: "#ffffff" }}
+          >
+            Sign In
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const fullName = user.fullName || "User";
+  const phoneNumber = user.contact || "Not provided";
+  const email = user.email || "Not provided";
 
   return (
-    <main
-      className="min-h-[calc(100vh-4rem)] pb-14 selection:bg-[#C9A96E]/30"
-      style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
-    >
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-        <span
-          className="uppercase tracking-[0.2em] text-[10px]"
-          style={{ color: tokens.secondary }}
-        >
-          MY ACCOUNT
-        </span>
-        <h1
-          className="mt-1.5 text-2xl font-medium leading-tight sm:text-3xl"
-          style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
-        >
-          Your Profile
-        </h1>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <aside className="lg:col-span-5">
-            <div
-              className="flex flex-col items-center rounded-t-xl px-6 py-7 text-center"
-              style={{ backgroundColor: tokens.surfaceLow }}
+    <>
+      <main
+        className="min-h-[calc(100vh-4rem)] pb-14 selection:bg-[#C9A96E]/30"
+        style={{ backgroundColor: tokens.surface, fontFamily: "'Inter', sans-serif" }}
+      >
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+          {/* Username Section - Large on the left */}
+          <div className="mb-10">
+            <h1
+              className="text-4xl font-medium leading-tight sm:text-5xl lg:text-6xl"
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
             >
-              <div
-                className="flex h-16 w-16 items-center justify-center rounded-full text-xl font-medium"
-                style={{ backgroundColor: tokens.primary, color: "#ffffff" }}
-              >
-                {initials}
-              </div>
-              <h2
-                className="mt-4 text-xl font-medium sm:text-2xl"
-                style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
-              >
-                {user?.fullName || "Guest"}
-              </h2>
-              <p className="mt-1 text-xs" style={{ color: tokens.secondary }}>
-                {user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : "Member"}
-              </p>
-            </div>
+              {fullName}
+            </h1>
+          </div>
 
-            <div
-              className="mt-4 rounded-xl px-6 py-6"
-              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}` }}
-            >
-              <div className="space-y-5">
-                {details.map(({ label, value }) => (
-                  <div key={label} className="space-y-1">
-                    <p
-                      className="text-[10px] uppercase tracking-[0.2em]"
-                      style={{ color: tokens.secondary }}
-                    >
-                      {label}
-                    </p>
-                    <p
-                      className="break-words text-sm"
-                      style={{ color: tokens.onSurface }}
-                    >
-                      {value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => navigate("/address")}
-                className="mt-6 w-full rounded-lg py-3 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-85 cursor-pointer"
-                style={{
-                  backgroundColor: "transparent",
-                  border: `1px solid ${tokens.outlineVariant}`,
-                  color: tokens.onSurface,
-                }}
-              >
-                My Address
-              </button>
-
-              <button
-                type="button"
-                onClick={handleLogoutClick}
-                className="mt-3 w-full rounded-lg py-3 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90 cursor-pointer"
-                style={{ backgroundColor: tokens.primaryDark, color: "#ffffff" }}
-              >
-                Logout
-              </button>
-            </div>
-          </aside>
-
-          <section className="lg:col-span-7">
-            <div
-              className="flex h-full flex-col justify-center rounded-xl px-6 py-8 sm:px-8 sm:py-10"
-              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}` }}
-            >
-              <span
-                className="text-[10px] uppercase tracking-[0.2em]"
+          {/* Contact Info: Phone and Email */}
+          <div className="flex flex-col sm:flex-row gap-6 mb-10">
+            <div className="flex items-center gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="shrink-0"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
                 style={{ color: tokens.secondary }}
               >
-                ORDER HISTORY
-              </span>
-              <h2
-                className="mt-2 text-2xl font-medium sm:text-3xl"
-                style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}
-              >
-                Your Orders
-              </h2>
-              <p
-                className="mt-3 max-w-md text-xs leading-relaxed sm:text-sm"
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <div>
+                <span className="text-xs uppercase tracking-[0.18em]" style={{ color: tokens.secondary }}>Contact Number</span>
+                <p className="text-base font-medium" style={{ color: tokens.onSurface }}>{phoneNumber}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="shrink-0"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
                 style={{ color: tokens.secondary }}
               >
-                Track your recent purchases, review past orders, and follow the
-                status of every piece you have ordered.
-              </p>
-              <Link
-                to="/orders"
-                className="mt-6 inline-flex w-full items-center justify-center rounded-lg px-6 py-3 text-xs font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-90 md:w-fit"
-                style={{ backgroundColor: tokens.primaryDark, color: "#ffffff" }}
-              >
-                View My Orders
-              </Link>
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              <div>
+                <span className="text-xs uppercase tracking-[0.18em]" style={{ color: tokens.secondary }}>Email Address</span>
+                <p className="text-base font-medium" style={{ color: tokens.onSurface }}>{email}</p>
+              </div>
             </div>
-          </section>
+          </div>
+
+          {/* Four Action Buttons */}
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleAccountDetailsClick}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-colors"
+              style={{ backgroundColor: tokens.primaryDark, color: "#ffffff" }}
+            >
+              Account Details
+            </button>
+            <Link
+              to="/address"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-colors"
+              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}`, color: tokens.onSurface }}
+            >
+              My Address
+            </Link>
+            <Link
+              to="/orders"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-colors"
+              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}`, color: tokens.onSurface }}
+            >
+              Orders
+            </Link>
+            <Link
+              to="/help"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-colors"
+              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}`, color: tokens.onSurface }}
+            >
+              Help &amp; Support
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogoutClick}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-colors"
+              style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}`, color: tokens.error }}
+            >
+              Logout
+            </button>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      {/* Account Details Modal */}
+      {isAccountDetailsOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+          onClick={handleCloseAccountDetails}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="account-details-title"
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl overflow-hidden"
+            style={{ backgroundColor: tokens.surfaceLowest, border: `1px solid ${tokens.outlineVariant}` }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b" style={{ borderColor: tokens.outlineVariant }}>
+              <h2 id="account-details-title" className="text-lg font-semibold" style={{ fontFamily: "'Cormorant Garamond', serif", color: tokens.onSurface }}>
+                Edit Account Details
+              </h2>
+              <button
+                type="button"
+                onClick={handleCloseAccountDetails}
+                className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-gray-100"
+                style={{ color: tokens.secondary }}
+                aria-label="Close"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5">
+              {/* First Name & Last Name - Editable */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="firstName" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    className="w-full rounded-lg border px-4 py-2.5 text-sm transition-colors"
+                    style={{
+                      backgroundColor: tokens.surface,
+                      borderColor: tokens.outlineVariant,
+                      color: tokens.onSurface,
+                    }}
+                    placeholder="First Name"
+                    disabled={isSaving}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="lastName" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    className="w-full rounded-lg border px-4 py-2.5 text-sm transition-colors"
+                    style={{
+                      backgroundColor: tokens.surface,
+                      borderColor: tokens.outlineVariant,
+                      color: tokens.onSurface,
+                    }}
+                    placeholder="Last Name"
+                    disabled={isSaving}
+                  />
+                </div>
+              </div>
+
+              {/* Phone Number - Read Only */}
+              <div>
+                <label htmlFor="phoneNumber" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  id="phoneNumber"
+                  value={phoneNumber}
+                  readOnly
+                  className="w-full rounded-lg border px-4 py-2.5 text-sm"
+                  style={{
+                    backgroundColor: tokens.surfaceLow,
+                    borderColor: tokens.outlineVariant,
+                    color: tokens.onSurface,
+                    cursor: "not-allowed",
+                  }}
+                />
+                <p className="mt-1 text-[11px]" style={{ color: tokens.secondary }}>Phone number cannot be changed</p>
+              </div>
+
+              {/* Email - Read Only */}
+              <div>
+                <label htmlFor="email" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  readOnly
+                  className="w-full rounded-lg border px-4 py-2.5 text-sm"
+                  style={{
+                    backgroundColor: tokens.surfaceLow,
+                    borderColor: tokens.outlineVariant,
+                    color: tokens.onSurface,
+                    cursor: "not-allowed",
+                  }}
+                />
+                <p className="mt-1 text-[11px]" style={{ color: tokens.secondary }}>Email cannot be changed</p>
+              </div>
+
+              {/* Save Message */}
+              {saveMessage && (
+                <div
+                  className="text-sm text-center"
+                  style={{ color: saveMessage.includes("success") ? tokens.success : tokens.error }}
+                  role="alert"
+                >
+                  {saveMessage}
+                </div>
+              )}
+
+              {/* Save Button */}
+              <button
+                type="button"
+                onClick={handleSaveAccountDetails}
+                disabled={isSaving || !firstName.trim()}
+                className="w-full mt-2 rounded-lg px-5 py-3 text-sm font-medium uppercase tracking-[0.18em] transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                style={{ backgroundColor: tokens.primaryDark, color: "#ffffff" }}
+              >
+                {isSaving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

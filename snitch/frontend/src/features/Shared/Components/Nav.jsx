@@ -50,10 +50,11 @@ const Nav = () => {
   const isHomePage =
     location.pathname === "/" &&
     !new URLSearchParams(location.search).has("search");
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [isHomeNavScrolled, setIsHomeNavScrolled] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
   const [isThemeToggled, setIsThemeToggled] = useState(() => {
     if (typeof document === "undefined") return false;
     return (
@@ -70,37 +71,7 @@ const Nav = () => {
       // Ignore storage failures in restricted environments
     }
   }, [isThemeToggled]);
-  const profileMenuRef = useRef(null);
-  const accountMenuItems = user
-    ? [
-        "My Profile",
-        "My Orders",
-        "Help & Support",
-      ]
-    : ["My Orders", "Help & Support"];
-
-  useEffect(() => {
-    if (!isProfileMenuOpen) return undefined;
-
-    const handlePointerDown = (event) => {
-      if (!profileMenuRef.current?.contains(event.target)) {
-        setIsProfileMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setIsProfileMenuOpen(false);
-        profileMenuRef.current?.querySelector("button")?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isProfileMenuOpen]);
+  const isOverHomeBanner = isHomePage && !isHomeNavScrolled;
 
   useEffect(() => {
     if (!isHomePage) return undefined;
@@ -113,8 +84,6 @@ const Nav = () => {
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
   }, [isHomePage]);
-
-  const isOverHomeBanner = isHomePage && !isHomeNavScrolled;
 
   const handleCheckout = () => {
     if (window.history.state?.idx > 0) {
@@ -179,6 +148,21 @@ const Nav = () => {
       setIsLoggingOut(false);
     }
   };
+
+  const handleProfileIconClick = (e) => {
+    e.preventDefault();
+    setIsProfileMenuOpen((prev) => !prev);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const searchButton = (
     <button
@@ -464,196 +448,97 @@ const Nav = () => {
               </span>
             )}
           </Link>
-          <div className="relative" ref={profileMenuRef}>
-          <button
-            type="button"
-            onClick={() => setIsProfileMenuOpen((isOpen) => !isOpen)}
-            className="flex items-center hover:opacity-70 transition-opacity cursor-pointer"
-            style={{ color: "var(--snitch-text)" }}
-            aria-label="Profile"
-            aria-haspopup="true"
-            aria-expanded={isProfileMenuOpen}
-            aria-controls="profile-menu"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div ref={profileMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={handleProfileIconClick}
+              className="flex items-center hover:opacity-70 transition-opacity cursor-pointer"
+              style={{ color: "var(--snitch-text)" }}
+              aria-label="Profile"
+              aria-expanded={isProfileMenuOpen}
+              aria-haspopup="true"
             >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M5 21a7 7 0 0 1 14 0" />
-            </svg>
-          </button>
-          {isProfileMenuOpen && (
-            <div
-              id="profile-menu"
-              className="absolute right-0 top-full z-[60] mt-3.5 w-[min(20rem,calc(100vw-2rem))] rounded-xl border p-4 shadow-2xl"
-              style={{
-                backgroundColor: "var(--snitch-surface)",
-                borderColor: "var(--snitch-border-soft)",
-                color: "var(--snitch-text)",
-              }}
-            >
-              <div className="flex items-start gap-3.5 pb-4">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="mt-0.5 shrink-0"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#7A6E63"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M5 21a7 7 0 0 1 14 0" />
-                </svg>
-                <div className="min-w-0">
-                  <p className="truncate text-base font-semibold normal-case tracking-normal text-[#1b1c1a]">
-                    {user ? user.fullName : "Welcome!"}
-                  </p>
-                  <p className="truncate text-xs normal-case tracking-normal text-[#7A6E63]">
-                    {user
-                      ? user.email
-                      : "Sign in to access your account"}
-                  </p>
-                </div>
-              </div>
-              {!user && (
-                <div className="space-y-2.5 pb-4">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 21a7 7 0 0 1 14 0" />
+              </svg>
+            </button>
+            {isProfileMenuOpen && (
+              <div
+                className="absolute right-0 mt-2 w-48 rounded-lg shadow-lg border py-1 z-50"
+                style={{
+                  backgroundColor: "var(--snitch-bg)",
+                  borderColor: "var(--snitch-border-soft)",
+                  boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
+                }}
+                role="menu"
+              >
+                {Object.keys(profileMenuItems).map((itemKey) => (
                   <Link
-                    to="/login"
+                    key={itemKey}
+                    to={profileMenuPaths[itemKey]}
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex min-h-10 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-sm font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setIsProfileMenuOpen(false)}
-                    className="flex min-h-10 items-center justify-center rounded-full border border-[#e4e2df] px-4 text-sm font-medium normal-case tracking-normal text-[#1b1c1a] transition-colors hover:border-[#C9A96E]"
-                  >
-                    Create Account
-                  </Link>
-                </div>
-              )}
-              {user?.role === "seller" && (
-                <Link
-                  to="/seller/dashboard"
-                  onClick={() => setIsProfileMenuOpen(false)}
-                  className="mb-4 flex min-h-10 items-center justify-center rounded-full bg-[#1b1c1a] px-4 text-sm font-medium normal-case tracking-normal text-white transition-opacity hover:opacity-90 dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
-                >
-                  Seller Dashboard
-                </Link>
-              )}
-              <div className="space-y-1 border-t border-[#e4e2df] pt-2.5">
-                {accountMenuItems.map((item) => {
-                  const row = (
-                    <>
-                      <span className="flex items-center gap-3">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="#7A6E63"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          {profileMenuItems[item]}
-                        </svg>
-                        <span className="flex flex-col">
-                          <span>{item}</span>
-                          {!user && guestMenuDescriptions[item] && (
-                            <span className="text-xs font-normal text-[#7A6E63]">
-                              {guestMenuDescriptions[item]}
-                            </span>
-                          )}
-                        </span>
-                      </span>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="#7A6E63"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m9 18 6-6-6-6" />
-                      </svg>
-                    </>
-                  );
-                  const rowClassName =
-                    "flex min-h-10 items-center justify-between gap-3 text-sm normal-case tracking-normal text-[#1b1c1a] transition-colors hover:text-[#C9A96E]";
-
-                  return profileMenuPaths[item] ? (
-                    <Link
-                      key={item}
-                      to={profileMenuPaths[item]}
-                      onClick={() => setIsProfileMenuOpen(false)}
-                      className={rowClassName}
-                    >
-                      {row}
-                    </Link>
-                  ) : (
-                    <div key={item} className={rowClassName}>
-                      {row}
-                    </div>
-                  );
-                })}
-              </div>
-              {user && (
-                <div className="mt-2.5 border-t border-[#e4e2df] pt-2.5">
-                  {logoutError && (
-                    <p className="mb-2 text-xs text-red-600" role="alert">
-                      {logoutError}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleLogoutClick}
-                    disabled={isLoggingOut}
-                    className="flex min-h-10 w-full items-center gap-3 text-sm normal-case tracking-normal text-[#a4473f] transition-opacity hover:opacity-75 disabled:cursor-wait disabled:opacity-60"
+                    className="flex items-center gap-3 px-4 py-2 text-sm transition-colors"
+                    style={{ color: "var(--snitch-text)" }}
+                    role="menuitem"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
+                      width="16"
+                      height="16"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="1.7"
+                      strokeWidth="1.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      <path d="M10 17l5-5-5-5" />
-                      <path d="M15 12H3" />
-                      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                      {profileMenuItems[itemKey]}
                     </svg>
-                    {isLoggingOut ? "Logging out..." : "Logout"}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+                    <span>{itemKey}</span>
+                  </Link>
+                ))}
+                <div className="border-t my-1" style={{ borderColor: "var(--snitch-border-soft)" }} />
+                <button
+                  type="button"
+                  onClick={handleLogoutClick}
+                  disabled={isLoggingOut}
+                  className="flex w-full items-center gap-3 px-4 py-2 text-sm transition-colors"
+                  style={{ color: "var(--snitch-error)" }}
+                  role="menuitem"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+                </button>
+              </div>
+            )}
           </div>
           <button
             type="button"

@@ -41,3 +41,11 @@ export async function getMe() {
 
     return response.data
 }
+
+export async function updateProfile({ firstName, lastName }) {
+    const response = await authApiInstance.put("/profile", {
+        firstName,
+        lastName,
+    });
+    return response.data;
+}
