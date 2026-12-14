@@ -48,12 +48,6 @@ const AddressForm = ({ user, onClose, onSaved }) => {
     );
   }, [stateQuery]);
 
-  const handlePincodeChange = (event) => {
-    const digitsOnly = event.target.value.replace(/\D/g, "").slice(0, 6);
-    setPincode(digitsOnly);
-    if (errors.pincode) setErrors((prev) => ({ ...prev, pincode: "" }));
-  };
-
   const handleSelectState = (value) => {
     setState(value);
     setStateQuery(value);

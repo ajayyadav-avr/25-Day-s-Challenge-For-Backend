@@ -60,3 +60,10 @@ export const verifyCartOrder = async ({
 
   return response.data;
 };
+
+export const getMyOrders = async (orderId) => {
+  const response = await cartApiInstance.get("/orders/my", {
+    params: orderId ? { order_id: orderId } : {},
+  });
+  return response.data;
+};

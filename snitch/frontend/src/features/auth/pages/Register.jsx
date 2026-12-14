@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../hook/useAuth";
 import { useNavigate } from "react-router";
 import ContinueWithGoogle from "../components/ContinueWithGoogle";
@@ -24,14 +24,14 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const user = await handleRegister({
+    await handleRegister({
       email: formData.email,
       contact: formData.contactNumber,
       password: formData.password,
       isSeller: formData.isSeller,
       fullName: formData.fullName,
     });
-   navigate("/");
+    navigate("/");
   };
 
   const inputStyle = {

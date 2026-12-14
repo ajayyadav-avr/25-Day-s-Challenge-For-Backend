@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { useCart } from "../hook/useCart";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -35,10 +35,9 @@ const Cart = () => {
   } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  const { error, isLoading, Razorpay } = useRazorpay();
+  const { Razorpay } = useRazorpay();
   const user = useSelector((state) => state.user);
 
-  const [checkoutMessage, setCheckoutMessage] = useState("");
   const [cartActionError, setCartActionError] = useState("");
   const [toast, setToast] = useState(null);
   const toastSequence = useRef(0);
@@ -50,7 +49,7 @@ const Cart = () => {
 
   useEffect(() => {
     handleGetCart();
-  }, []);
+  }, [handleGetCart]);
 
   useEffect(() => {
     if (!location.state?.toastMessage) return;
@@ -468,14 +467,7 @@ const Cart = () => {
                     </span>
                   </div>
 
-                  {checkoutMessage && (
-                    <p
-                      className="mb-2.5 text-center text-xs text-[#7A6E63]"
-                      role="status"
-                    >
-                      {checkoutMessage}
-                    </p>
-                  )}
+
                   <button
                     id="proceed-checkout"
                     type="button"

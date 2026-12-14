@@ -83,7 +83,7 @@ const Profile = () => {
       } else {
         setSaveMessage(data.message || "Failed to update profile");
       }
-    } catch (error) {
+    } catch {
       setSaveMessage("Something went wrong. Please try again.");
     } finally {
       setIsSaving(false);

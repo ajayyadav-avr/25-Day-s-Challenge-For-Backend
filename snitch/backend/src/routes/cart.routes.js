@@ -13,7 +13,8 @@ import {
   incrementCartItemQuantity,
   removeCartItem,
   createOrderController,
-  verifyOrderController
+  verifyOrderController,
+  getMyOrdersController,
 } from "../controllers/cart.controller.js";
 
 const cartrouter = Router();
@@ -31,5 +32,7 @@ cartrouter.patch("/quantity/decrease/:productId/:variantId", authenticateUser, v
 cartrouter.post("/payment/create/order", authenticateUser, createOrderController)
 
 cartrouter.post("/payment/verify/order", authenticateUser, verifyOrderController)
+
+cartrouter.get("/orders/my", authenticateUser, getMyOrdersController)
 
 export default cartrouter

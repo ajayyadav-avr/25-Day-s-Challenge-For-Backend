@@ -31,10 +31,6 @@ const profileMenuPaths = {
   "Help & Support": "/help",
 };
 
-const guestMenuDescriptions = {
-  "My Orders": "Login required",
-  "Help & Support": "Available to everyone",
-};
 
 const Nav = () => {
   const navigate = useNavigate();
@@ -51,7 +47,6 @@ const Nav = () => {
     location.pathname === "/" &&
     !new URLSearchParams(location.search).has("search");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
   const [isHomeNavScrolled, setIsHomeNavScrolled] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
@@ -133,7 +128,6 @@ const Nav = () => {
   };
 
   const handleLogoutClick = async () => {
-    setLogoutError("");
     setIsLoggingOut(true);
     try {
       await handleLogout();
@@ -141,9 +135,6 @@ const Nav = () => {
       navigate("/");
     } catch (error) {
       console.error("Unable to log out", error);
-      setLogoutError(
-        error.response?.data?.message || "Unable to log out. Please try again.",
-      );
     } finally {
       setIsLoggingOut(false);
     }

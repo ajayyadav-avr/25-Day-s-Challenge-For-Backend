@@ -1,234 +1,255 @@
-import { useLocation, Link } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router";
+import { useSelector } from "react-redux";
+import { getMyOrders } from "../service/cart.api";
+import { getAddressesApi } from "../../address/service/address.api";
 
-const tokens = {
-  surface: "var(--snitch-bg)",
-  surfaceLow: "var(--snitch-surface-soft)",
-  surfaceLowest: "var(--snitch-surface)",
-  surfaceHigh: "var(--snitch-surface-elevated)",
-  onSurface: "var(--snitch-text)",
-  onSurfaceVariant: "var(--snitch-text-muted)",
-  secondary: "var(--snitch-text-muted)",
-  primary: "#C9A96E",
-  primaryDark: "#745a27",
-  outlineVariant: "var(--snitch-border)",
-  outline: "var(--snitch-text-subtle)",
+const formatCurrency = (amount, currency = "INR") =>
+  `${currency} ${Number(amount || 0).toLocaleString("en-IN")}`;
+
+const formatArrival = (seed) => {
+  const base = seed ? new Date(seed) : new Date();
+  const offsetDays = 3 + (String(seed || "").length % 4);
+  const arrival = new Date(base.getTime() + offsetDays * 24 * 60 * 60 * 1000);
+  const date = arrival.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+  });
+  const hours = 10 + (String(seed || "0").charCodeAt(0) % 8);
+  const mins = (String(seed || "0").charCodeAt(1) || 48) % 2 === 0 ? "00" : "30";
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours > 12 ? hours - 12 : hours;
+  return `${date}, ${hour12}:${mins} ${suffix}`;
 };
 
 const OrderSuccess = () => {
+  const user = useSelector((state) => state.auth.user);
   const location = useLocation();
+  const [order, setOrder] = useState(null);
+  const [address, setAddress] = useState(null);
+  const [loadedFor, setLoadedFor] = useState("");
 
-  const queryParams = new URLSearchParams(location.search);
-  const orderId = queryParams.get("order_id") || "SN-00000";
+  const orderId = useMemo(
+    () => new URLSearchParams(location.search).get("order_id"),
+    [location.search],
+  );
 
-  return (
-    <div
-      className="min-h-[calc(100vh-4rem)] pb-14 selection:bg-[#C9A96E]/30"
-      style={{
-        backgroundColor: tokens.surface,
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
-      <main className="mx-auto max-w-5xl px-4 pt-8 sm:px-6 lg:px-10 lg:pt-12">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Success Message & Summary */}
-          <div className="space-y-8 lg:col-span-7">
-            <section className="space-y-3">
-              <span
-                className="uppercase tracking-[0.2em] text-[10px]"
-                style={{ color: tokens.secondary }}
-              >
-                TRANSACTION COMPLETE
-              </span>
-              <h1
-                className="text-3xl font-light leading-tight tracking-tight sm:text-4xl"
-                style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  color: tokens.onSurface,
-                }}
-              >
-                A piece of our <br />
-                <i className="italic">Atelier</i> is yours.
-              </h1>
-              <div className="mt-4 space-y-1">
-                <p
-                  className="text-xs uppercase tracking-widest"
-                  style={{ color: tokens.secondary }}
-                >
-                  Order Reference
-                </p>
-                <p
-                  className="text-lg sm:text-xl"
-                  style={{
-                    fontFamily: "'Cormorant Garamond', serif",
-                    color: tokens.primaryDark,
-                  }}
-                >
-                  #{orderId}
-                </p>
-              </div>
-            </section>
+  useEffect(() => {
+    if (orderId) {
+      try { localStorage.setItem("snitch-last-order-id", orderId); } catch {}
+    }
+  }, [orderId]);
+  const requestKey = user ? `${user.id || user._id || "u"}:${orderId || "latest"}` : "";
 
-            <section
-              className="space-y-5 rounded-xl p-5 sm:p-7"
-              style={{ backgroundColor: tokens.surfaceLow }}
-            >
-              <h3
-                className="pb-3 text-base font-medium sm:text-lg"
-                style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  borderBottom: `1px solid ${tokens.outlineVariant}`,
-                }}
-              >
-                Order Summary
-              </h3>
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    (async () => {
+      try {
+        const [ordersRes, addrRes] = await Promise.all([
+          getMyOrders(orderId || ""),
+          getAddressesApi().catch(() => ({ addresses: [] })),
+        ]);
+        if (!active) return;
+        const list = ordersRes.orders || [];
+        setOrder(list[0] || null);
+        setAddress((addrRes.addresses || [])[0] || null);
+      } catch {
+        if (active) setOrder(null);
+      } finally {
+        if (active) setLoadedFor(requestKey);
+      }
+    })();
+    return () => { active = false; };
+  }, [user, orderId, requestKey]);
 
-              <div className="flex items-center gap-4">
-                <div
-                  className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-lg"
-                  style={{ backgroundColor: tokens.surfaceHigh }}
-                >
-                  <img
-                    className="h-full w-full object-cover grayscale-[20%]"
-                    alt="Close-up of a high-end luxury wool coat"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2RecxLWsxoaJynjbfvLhuprDTMGsixBfioU4mbbHAwGqbpMf6F_huInjecTUxna_Zu_L7Gi4m-t0JDR9fsydoDl1zu3a-c0YusFQtRSFCdag1T6MBqd8acu7PunJfNXzTc5uK4eBNrw1lh0lgL_9CbR2AZs24nUxgGwKlUYjOEqEof9FSZrlOpzDmxlNMsvGmGAEPWFT42HixJtHAGEYo2R4TR2b-IV0kxjCslE4okGTbl-Ikc7WyUMQtSnfcurwHAc1qshFN3Ho"
-                  />
-                </div>
-                <div className="flex-grow space-y-1">
-                  <h4
-                    className="text-base font-medium"
-                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                  >
-                    Architectural Wool Overcoat
-                  </h4>
-                  <p
-                    className="text-xs uppercase tracking-wider"
-                    style={{ color: tokens.secondary }}
-                  >
-                    Camel / Large
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">$1,450.00</p>
-                </div>
-              </div>
+  const loading = !!user && loadedFor !== requestKey;
 
-              <div
-                className="space-y-2.5 pt-3"
-                style={{ borderTop: `1px solid ${tokens.outlineVariant}` }}
-              >
-                <div
-                  className="flex justify-between text-xs uppercase tracking-widest"
-                  style={{ color: tokens.secondary }}
-                >
-                  <span>Subtotal</span>
-                  <span>$1,450.00</span>
-                </div>
-                <div
-                  className="flex justify-between text-xs uppercase tracking-widest"
-                  style={{ color: tokens.secondary }}
-                >
-                  <span>Shipping</span>
-                  <span>Complimentary</span>
-                </div>
-                <div
-                  className="flex justify-between pt-2 text-base font-medium"
-                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                >
-                  <span>Total</span>
-                  <span style={{ color: tokens.primaryDark }}>$1,450.00</span>
-                </div>
-              </div>
-            </section>
-          </div>
+  if (!user) {
+    return (
+      <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6]" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="mx-auto max-w-4xl px-4 py-14 text-center">
+          <h1 className="text-2xl font-semibold text-[#1b1c1a]">My Order</h1>
+          <p className="mt-3 text-sm text-[#7A6E63]">Sign in to view your order.</p>
+          <Link to="/login" className="mt-6 inline-flex rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6]">Sign In</Link>
+        </div>
+      </main>
+    );
+  }
 
-          {/* Right Column: Delivery Details & Actions */}
-          <div className="space-y-7 lg:col-span-5 lg:sticky lg:top-24">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h3
-                  className="text-lg italic"
-                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                >
-                  Arrival Estimate
-                </h3>
-                <p
-                  className="text-xs leading-relaxed sm:text-sm"
-                  style={{ color: tokens.onSurfaceVariant }}
-                >
-                  Your curated selection is being prepared for transit. Expect
-                  arrival between{" "}
-                  <span
-                    className="font-semibold"
-                    style={{ color: tokens.onSurface }}
-                  >
-                    October 24th — 26th
-                  </span>
-                  .
-                </p>
-              </div>
+  if (loading) {
+    return (
+      <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6]" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-10">
+          <h1 className="text-2xl font-semibold text-[#1b1c1a] sm:text-3xl">My Order</h1>
+          <p className="mt-6 text-sm text-[#7A6E63]">Loading your order...</p>
+        </div>
+      </main>
+    );
+  }
 
-              <div className="space-y-2">
-                <h3
-                  className="text-lg italic"
-                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
-                >
-                  Shipping Address
-                </h3>
-                <p
-                  className="text-xs uppercase leading-relaxed tracking-wider"
-                  style={{ color: tokens.onSurfaceVariant }}
-                >
-                  Julianne V. Sterling
-                  <br />
-                  742 Avenue Montaigne, Apt 4B
-                  <br />
-                  Paris, France 75008
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 pt-2">
-                {/* Primary CTA */}
-                <Link
-                  to="/orders"
-                  className="rounded-lg px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.18em] transition-opacity duration-300 hover:opacity-90"
-                  style={{
-                    backgroundColor: tokens.primaryDark,
-                    color: "#ffffff",
-                  }}
-                >
-                  View Order Status
-                </Link>
-
-                {/* Secondary CTA */}
-                <Link
-                  to="/"
-                  className="rounded-lg px-6 py-3.5 text-center text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 hover:opacity-80"
-                  style={{
-                    backgroundColor: "transparent",
-                    border: `1px solid ${tokens.outlineVariant}`,
-                    color: tokens.onSurface,
-                  }}
-                >
-                  Continue Shopping
-                </Link>
-              </div>
-            </div>
-
-            <div
-              className="pt-6"
-              style={{ borderTop: `1px solid ${tokens.outlineVariant}` }}
-            >
-              <p
-                className="text-[10px] uppercase tracking-widest leading-relaxed"
-                style={{ color: tokens.secondary }}
-              >
-                A confirmation email has been dispatched. For bespoke
-                alterations or inquiries, please contact our private
-                concierge.
-              </p>
-            </div>
+  if (!order) {
+    return (
+      <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6]" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-10">
+          <h1 className="text-2xl font-semibold text-[#1b1c1a] sm:text-3xl">My Order</h1>
+          <div className="mt-8 rounded-2xl border border-[#e4e2df] bg-white px-6 py-12 text-center">
+            <p className="text-sm text-[#7A6E63]">Order not found.</p>
+            <Link to="/" className="mt-5 inline-flex rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6]">Continue Shopping</Link>
           </div>
         </div>
       </main>
-    </div>
+    );
+  }
+
+  const items = order.orderItems || [];
+  const currency = order.price?.currency || items[0]?.price?.currency || "INR";
+  const subtotal = items.reduce((sum, it) => sum + Number(it.price?.amount || 0) * Number(it.quantity || 0), 0);
+  const total = Number(order.price?.amount ?? subtotal);
+  const displayOrderId = order.razorpay?.orderId || order._id;
+  const arrival = formatArrival(order.createdAt || displayOrderId);
+  const deliverName = address?.fullName || user?.fullName || "Customer";
+  const deliverAddress = address
+    ? [address.address, address.city, address.state, address.pincode].filter(Boolean).join(", ")
+    : "Address not available";
+  const deliverEmail = user?.email || "Not provided";
+  const deliverContact = address?.contact || user?.contact || "Not provided";
+
+  const steps = ["Order placed", "In Transit", "Out for delivery", "Delivered"];
+  const activeStep = 0;
+
+  return (
+    <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6] pb-10" style={{ fontFamily: "'Inter', sans-serif" }}>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1b1c1a] sm:text-3xl">My Order</h1>
+
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
+          <section className="flex min-h-[320px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-[#1b1c1a]">Order detail</p>
+                <p className="mt-1 text-[11px] text-[#7A6E63] break-all">Order ID: <span className="text-[#1b1c1a]">{displayOrderId}</span></p>
+              </div>
+              <span className="shrink-0 text-xs font-medium text-[#745a27]">Details</span>
+            </div>
+
+            <div className="mt-5">
+              <p className="text-sm font-semibold text-[#2e7d32]">On Time</p>
+              <p className="mt-2 text-base font-medium text-[#1b1c1a]">
+                Arriving <span className="font-semibold">{arrival}</span>
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[#7A6E63]">
+                Your order is confirmed and it&apos;s being prepared.
+              </p>
+            </div>
+
+            <div className="mt-auto pt-8">
+              <div className="flex items-start justify-between">
+                {steps.map((label, idx) => (
+                  <div key={label} className="relative flex flex-1 flex-col items-center text-center">
+                    {idx < steps.length - 1 && (
+                      <div className="absolute left-1/2 top-[7px] h-[2px] w-full bg-[#d8d2c9]">
+                        <div className={`h-full ${idx < activeStep ? "bg-[#745a27]" : "bg-[#d8d2c9]"}`} />
+                      </div>
+                    )}
+                    <span
+                      className={`relative z-10 h-3.5 w-3.5 rounded-full border-2 ${idx <= activeStep ? "border-[#745a27] bg-[#745a27]" : "border-[#cfc6b8] bg-white"}`}
+                    />
+                    <span className={`mt-3 text-[10px] leading-tight sm:text-[11px] ${idx <= activeStep ? "font-medium text-[#1b1c1a]" : "text-[#8a8178]"}`}>
+                      {label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="flex h-[320px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
+            <p className="text-sm font-semibold text-[#1b1c1a]">
+              {items.length} {items.length === 1 ? "product" : "products"}
+            </p>
+            <div className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+              {items.map((item, idx) => {
+                const img = item.images?.[0]?.url || item.images?.[0]?.thumbnail || item.images?.[0];
+                const imgSrc = typeof img === "string" ? img : img?.url;
+                return (
+                  <div key={`${item.productId}-${idx}`} className="flex items-center gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f5f3f0]">
+                      {imgSrc ? (
+                        <img src={imgSrc} alt={item.title || "Product"} className="h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[10px] text-[#7A6E63]">No image</div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-[#1b1c1a]" title={item.title}>{item.title}</p>
+                      <p className="mt-1 text-xs text-[#7A6E63]">Qty: {item.quantity}</p>
+                    </div>
+                    <p className="shrink-0 text-sm font-medium text-[#1b1c1a]">
+                      {formatCurrency(item.price?.amount, item.price?.currency || currency)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="flex min-h-[320px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
+            <p className="text-sm font-semibold text-[#1b1c1a]">Shipping details</p>
+            <div className="mt-5 space-y-4">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7A6E63]">Deliver to</p>
+                <p className="mt-1 text-sm font-medium text-[#1b1c1a]">{deliverName}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7A6E63]">Address</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#4d463a]">{deliverAddress}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7A6E63]">Gmail</p>
+                <p className="mt-1 text-sm text-[#4d463a] break-all">{deliverEmail}</p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#7A6E63]">Contact number</p>
+                <p className="mt-1 text-sm text-[#4d463a]">{deliverContact}</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="flex min-h-[320px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
+            <p className="text-sm font-semibold text-[#1b1c1a]">Order summary</p>
+            <div className="mt-5 space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#4d463a]">Subtotal</span>
+                <span className="font-medium text-[#1b1c1a]">{formatCurrency(subtotal, currency)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#4d463a]">Shipping</span>
+                <span className="font-medium text-[#1b1c1a]">FREE</span>
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[#4d463a]">Duties &amp; Taxes</span>
+                <span className="font-medium text-[#1b1c1a]">Included</span>
+              </div>
+              <div className="border-t border-[#e4e2df] pt-3 flex items-center justify-between gap-4">
+                <span className="text-base font-semibold text-[#1b1c1a]">Total</span>
+                <span className="text-base font-semibold text-[#1b1c1a]">{formatCurrency(total, currency)}</span>
+              </div>
+            </div>
+
+            <div className="mt-auto pt-6">
+              <Link
+                to="/"
+                className="inline-flex w-full items-center justify-center rounded-full bg-[#1b1c1a] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-opacity hover:opacity-90"
+              >
+                Continue Shopping
+              </Link>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
   );
 };
 

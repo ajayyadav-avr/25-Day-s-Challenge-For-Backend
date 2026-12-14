@@ -295,19 +295,30 @@ export const createOrderController = async (req, res) => {
       amount: cart.totalPrice,
       currency: cart.currency,
     },
-    orderItems: cart.items.map((item) => ({
-      title: item.product.title,
-      productId: item.product._id,
-      variantId: item.variant,
-      quantity: item.quantity,
-      images: item.product.variants.images || item.product.images,
-      description: item.product.description,
-      price: {
-        amount: item.product.variants.price.amount || item.product.price.amount,
-        currency:
-          item.product.variants.price.currency || item.product.price.currency,
-      },
-    })),
+    orderItems: cart.items.map((item) => {
+      const variantImages = item.product?.variants?.images;
+      const productImages = item.product?.images;
+      const images =
+        Array.isArray(variantImages) && variantImages.length > 0
+          ? variantImages
+          : Array.isArray(productImages)
+            ? productImages
+            : [];
+      const variantPrice = item.product?.variants?.price;
+      const productPrice = item.product?.price;
+      return {
+        title: item.product.title,
+        productId: item.product._id,
+        variantId: item.variant,
+        quantity: item.quantity,
+        images,
+        description: item.product.description,
+        price: {
+          amount: variantPrice?.amount ?? productPrice?.amount,
+          currency: variantPrice?.currency ?? productPrice?.currency,
+        },
+      };
+    }),
   });
 
   return res.status(200).json({
@@ -353,14 +364,36 @@ export const verifyOrderController = async (req, res) => {
   }
 
   payment.status = "paid";
-
   payment.razorpay.paymentId = razorpay_payment_id;
   payment.razorpay.signature = razorpay_signature;
-
   await payment.save();
+
+  await cartModel.findOneAndUpdate(
+    { user: req.user._id },
+    { $set: { items: [] } },
+  );
 
   return res.status(200).json({
     message: "Payment verified successfully",
     success: true,
+  });
+};
+
+export const getMyOrdersController = async (req, res) => {
+  const { order_id } = req.query;
+
+  const filter = { user: req.user._id, status: "paid" };
+  if (order_id) {
+    filter["razorpay.orderId"] = order_id;
+  }
+
+  const orders = await paymentModel
+    .find(filter)
+    .sort({ createdAt: -1, _id: -1 })
+    .lean();
+
+  return res.status(200).json({
+    success: true,
+    orders,
   });
 };
