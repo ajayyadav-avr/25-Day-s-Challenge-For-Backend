@@ -7,19 +7,42 @@ function validateRequest(req, res, next) {
   next();
 }
 
+const emailRule = body("email")
+  .trim()
+  .notEmpty().withMessage("Email is required")
+  .isEmail().withMessage("Please enter a valid email address")
+  .normalizeEmail();
+
+const passwordRule = body("password")
+  .notEmpty().withMessage("Password is required")
+  .isLength({ min: 8 }).withMessage("Password must be at least 8 characters")
+  .matches(/[A-Z]/).withMessage("Password must include one uppercase letter")
+  .matches(/[a-z]/).withMessage("Password must include one lowercase letter")
+  .matches(/\d/).withMessage("Password must include one number")
+  .matches(/[^A-Za-z0-9]/).withMessage("Password must include one special character");
+
 // Register payload validation
 export const validateRegisterUser = [
-  body("email").isEmail().withMessage("Invalid Email Format"),
-  body("contact").notEmpty().withMessage("Contact is Required").matches(/^\d{10}$/).withMessage("Contact must be 10-digit Number"),
-  body("password").isLength({ min: 6 }).withMessage("Password must be at least 6 Characters long"),
-  body("fullName").notEmpty().withMessage("Full-Name is Required").isLength({ min: 3 }).withMessage("Full-Name must be at least 3 Characters long"),
+  body("fullName")
+    .trim()
+    .notEmpty().withMessage("Full name is required")
+    .matches(/^[A-Za-z ]+$/).withMessage("Full name can contain only letters and spaces")
+    .isLength({ min: 2, max: 25 }).withMessage("Full name must be 2-25 characters"),
+  body("contact")
+    .trim()
+    .notEmpty().withMessage("Contact number is required")
+    .matches(/^\d+$/).withMessage("Contact number must contain only digits")
+    .isLength({ max: 10 }).withMessage("Contact number cannot be more than 10 digits")
+    .matches(/^[6-9]\d{9}$/).withMessage("Please enter a valid Indian phone number"),
+  emailRule,
+  passwordRule,
   body("isSeller").isBoolean().withMessage("isSeller must be a boolean value"),
   validateRequest,
 ];
 
 // Login payload validation
 export const validateLoginUser = [
-  body("email").isEmail().withMessage("Invalid Email Format"),
-  body("password").notEmpty().withMessage("Password is Required"),
+  emailRule,
+  body("password").notEmpty().withMessage("Password is required"),
   validateRequest,
 ];
