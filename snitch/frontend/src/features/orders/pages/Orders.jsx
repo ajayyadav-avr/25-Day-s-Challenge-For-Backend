@@ -5,6 +5,12 @@ import { getMyOrders } from "../../cart/service/cart.api";
 import Toast from "../../Shared/Components/Toast";
 
 
+const ORDER_TABS = [
+  { id: "all", label: "All" },
+  { id: "ongoing", label: "Ongoing Delivery" },
+  { id: "cancelled", label: "Cancel Order" },
+];
+
 const CATEGORY_IMAGES = [
   { name: "Shoes", image: "/shoes.jpg" },
   { name: "Jacket", image: "/jacket.jpg" },
@@ -36,6 +42,9 @@ const Orders = () => {
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
+  const [cancelledIds, setCancelledIds] = useState([]);
+  // Order status filter
+  const [activeTab, setActiveTab] = useState("all");
   const [loadedFor, setLoadedFor] = useState("");
   const [toast, setToast] = useState(null);
   const toastSeq = useRef(0);
@@ -62,17 +71,15 @@ const Orders = () => {
       try {
         const res = await getMyOrders("");
         if (!active) return;
+        // Cancelled orders are stored locally
         let cancelled = [];
         try {
           const raw = localStorage.getItem("snitch-cancelled-orders");
           const parsed = raw ? JSON.parse(raw) : [];
           cancelled = Array.isArray(parsed) ? parsed : [];
         } catch { cancelled = []; }
-        const filtered = (res.orders || []).filter((o) => {
-          const id = o?.razorpay?.orderId || o?._id;
-          return !cancelled.includes(id);
-        });
-        setOrders(filtered);
+        setCancelledIds(cancelled);
+        setOrders(res.orders || []);
       } catch {
         if (active) setOrders([]);
       } finally {
@@ -118,6 +125,17 @@ const Orders = () => {
   const handleFooterHelpClick = () => navigate("/help");
   const loopImages = useMemo(() => [...CATEGORY_IMAGES, ...CATEGORY_IMAGES], []);
 
+  // Show ongoing, cancelled, or both
+  const visibleOrders = useMemo(() => {
+    if (activeTab === "ongoing") {
+      return orders.filter((order) => !cancelledIds.includes(order?.razorpay?.orderId || order?._id));
+    }
+    if (activeTab === "cancelled") {
+      return orders.filter((order) => cancelledIds.includes(order?.razorpay?.orderId || order?._id));
+    }
+    return orders;
+  }, [orders, cancelledIds, activeTab]);
+
 
 
   if (!user) {
@@ -139,7 +157,26 @@ const Orders = () => {
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1c1a] sm:text-3xl">Order History</h1>
       </div>
 
-      <div className="mt-6 w-full overflow-hidden">
+      <div className="mx-auto mt-6 flex max-w-6xl flex-wrap gap-2 px-4 sm:px-6 lg:px-10" role="tablist" aria-label="Order filters">
+        {ORDER_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+              activeTab === tab.id
+                ? "border-[#1b1c1a] bg-[#1b1c1a] text-[#fbf9f6] dark:border-[#f5f2eb] dark:bg-[#f5f2eb] dark:text-[#0b0b0a]"
+                : "border-[#d0c5b5] bg-transparent text-[#1b1c1a] hover:border-[#C9A96E] hover:text-[#745a27] dark:border-[#36332c] dark:text-[#f5f2eb]"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 w-full overflow-hidden">
         <div ref={trackRef} className="flex gap-4 overflow-x-hidden" aria-label="Category highlights">
           {loopImages.map((item, idx) => (
             <div key={`${item.name}-${idx}`} className="h-40 w-32 flex-none overflow-hidden bg-[#f5f3f0] sm:h-48 sm:w-40 md:h-52 md:w-44">
@@ -155,34 +192,46 @@ const Orders = () => {
             <div className="w-full max-w-2xl rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
               <p className="text-sm text-[#7A6E63]">Loading your orders...</p>
             </div>
-          ) : orders.length === 0 ? (
+          ) : visibleOrders.length === 0 ? (
             <div className="w-full max-w-2xl rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
               <div className="py-6 text-center">
-                <p className="text-sm text-[#7A6E63]">No previous orders yet.</p>
+                <p className="text-sm text-[#7A6E63]">
+                  {activeTab === "cancelled"
+                    ? "No cancelled orders."
+                    : activeTab === "ongoing"
+                      ? "No ongoing orders."
+                      : "No previous orders yet."}
+                </p>
                 <Link to="/" className="mt-4 inline-flex rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6]">Start Shopping</Link>
               </div>
             </div>
           ) : (
-            orders.map((order) => {
+            visibleOrders.map((order) => {
               const items = order?.orderItems || [];
               const currency = order?.price?.currency || items[0]?.price?.currency || "INR";
               const total = Number(order?.price?.amount ?? items.reduce((s, it) => s + Number(it.price?.amount || 0) * Number(it.quantity || 0), 0));
               const displayOrderId = order?.razorpay?.orderId || order?._id || "";
               const key = displayOrderId || order?._id;
+              const isCancelled = cancelledIds.includes(key);
 
               const orderLink = displayOrderId ? `/order-success?order_id=${encodeURIComponent(displayOrderId)}` : "/order-success";
               return (
                 <div
                   key={key}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => navigate(orderLink)}
-                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(orderLink); } }}
-                  className="w-full max-w-2xl cursor-pointer rounded-2xl border border-[#e4e2df] bg-white p-5 transition-colors hover:border-[#cfc6b8] sm:p-6"
+                  // Cancelled cards stay static: no redirect, no toast
+                  role={isCancelled ? undefined : "button"}
+                  tabIndex={isCancelled ? undefined : 0}
+                  onClick={isCancelled ? undefined : () => navigate(orderLink)}
+                  onKeyDown={isCancelled ? undefined : (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(orderLink); } }}
+                  className={`w-full max-w-2xl rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6 ${
+                    isCancelled ? "cursor-default" : "cursor-pointer transition-colors hover:border-[#cfc6b8]"
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="text-sm font-semibold text-[#2e7d32]">Order delivered</p>
+                      <p className={`text-sm font-semibold ${isCancelled ? "text-red-700" : "text-[#2e7d32]"}`}>
+                        {isCancelled ? "Order cancelled" : "Ongoing delivery"}
+                      </p>
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#1b1c1a]">
                         <span className="font-medium">{formatCurrency(total, currency)}</span>
                         <span className="text-[#7A6E63] break-all">Order ID: <span className="text-[#1b1c1a]">{displayOrderId}</span></span>
@@ -204,13 +253,19 @@ const Orders = () => {
 
 
                   <div className="mt-6">
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); navigate(orderLink); }}
-                      className="inline-flex items-center justify-center rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-opacity hover:opacity-90"
-                    >
-                      Track Order
-                    </button>
+                    {isCancelled ? (
+                      <span className="inline-flex items-center justify-center rounded-full bg-[#f5f3f0] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#7A6E63]">
+                        Cancelled
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); navigate(orderLink); }}
+                        className="inline-flex items-center justify-center rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-opacity hover:opacity-90"
+                      >
+                        Track Order
+                      </button>
+                    )}
                   </div>
                 </div>
               );
