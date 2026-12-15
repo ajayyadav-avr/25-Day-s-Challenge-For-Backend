@@ -80,6 +80,7 @@ const ProductDetail = () => {
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [cartMessage, setCartMessage] = useState("");
+  const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [addingRecommendedProductId, setAddingRecommendedProductId] =
     useState(null);
@@ -295,9 +296,11 @@ const ProductDetail = () => {
       });
       return true;
     } catch (error) {
-      setCartMessage(
-        error.response?.data?.message || "Unable to add this item to cart.",
-      );
+      if (error.response?.status === 401) {
+        setIsAuthPromptOpen(true);
+      } else {
+        setCartMessage(error.response?.data?.message || "Unable to add this item to cart.");
+      }
       return false;
     } finally {
       setIsAddingToCart(false);
@@ -337,10 +340,11 @@ const ProductDetail = () => {
       });
       showToast("Cart updated successfully");
     } catch (error) {
-      console.error("Failed to add recommended product to cart", error);
-      showToast(
-        error.response?.data?.message || "Unable to add this item to cart.",
-      );
+      if (error.response?.status === 401) {
+        setIsAuthPromptOpen(true);
+      } else {
+        showToast(error.response?.data?.message || "Unable to add this item to cart.");
+      }
     } finally {
       setAddingRecommendedProductId(null);
     }
@@ -348,6 +352,47 @@ const ProductDetail = () => {
 
   return (
     <>
+      {isAuthPromptOpen && (
+        <div
+          className="fixed inset-0 z-[120] flex items-center justify-center bg-[#1b1c1a]/50 px-4"
+          onClick={() => setIsAuthPromptOpen(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="detail-cart-auth-title"
+            className="relative w-full max-w-md bg-[#fbf9f6] p-8 text-center shadow-2xl"
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsAuthPromptOpen(false)}
+              className="absolute right-4 top-4 text-2xl leading-none text-[#7A6E63] hover:text-[#1b1c1a]"
+              aria-label="Close sign-up prompt"
+              autoFocus
+            >
+              ×
+            </button>
+            <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-[#C9A96E]">
+              Sign-up required
+            </p>
+            <h2 id="detail-cart-auth-title" className="mb-2.5 text-xl font-semibold text-[#1b1c1a] sm:text-2xl">
+              Sign up to continue
+            </h2>
+            <p className="mb-6 text-xs leading-relaxed text-[#7A6E63] sm:text-sm">
+              Please sign up to add products to your cart.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/register")}
+              className="bg-[#1b1c1a] px-5 py-3 text-[10px] font-medium uppercase tracking-[0.18em] text-[#fbf9f6] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] dark:bg-[#f5f2eb] dark:text-[#0b0b0a] dark:hover:bg-[#C9A96E]"
+            >
+              Sign up
+            </button>
+          </div>
+        </div>
+      )}
       <Toast
         key={toast?.id}
         message={toast?.message}
@@ -640,7 +685,7 @@ const ProductDetail = () => {
                 <button
                   type="button"
                   disabled={!activeVariant || isAddingToCart}
-                  className="h-10 flex-1 rounded-lg border border-[#1b1c1a] bg-transparent px-4 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] transition-colors hover:bg-[#1b1c1a] hover:text-[#fbf9f6] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#f5f2eb] dark:text-[#f5f2eb] dark:hover:bg-[#f5f2eb] dark:hover:text-[#0b0b0a] cursor-pointer sm:h-11"
+                  className="h-10 flex-1 rounded-lg border border-[#1b1c1a] bg-transparent px-4 text-xs font-semibold uppercase tracking-[0.15em] text-[#1b1c1a] transition-colors hover:bg-[#C9A96E] hover:text-[#1b1c1a] disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#f5f2eb] dark:text-[#f5f2eb] dark:hover:bg-[#C9A96E] dark:hover:text-[#0b0b0a] cursor-pointer sm:h-11"
                   onClick={handleBuyNow}
                 >
                   {isAddingToCart ? "Processing..." : "Buy Now"}

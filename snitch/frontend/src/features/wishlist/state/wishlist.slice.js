@@ -30,7 +30,8 @@ const wishlistSlice = createSlice({
       );
 
       if (productIndex === -1) {
-        state.push(product);
+        // New wishlist items appear first
+        state.unshift(product);
       } else {
         state.splice(productIndex, 1);
       }

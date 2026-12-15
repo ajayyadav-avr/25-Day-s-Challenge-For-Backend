@@ -58,7 +58,11 @@ const OrderSuccess = () => {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    (async () => {
+    let attempt = 0;
+    let retryTimer;
+
+    // Retry briefly while payment verification is finishing
+    async function loadOrder() {
       try {
         const [ordersRes, addrRes] = await Promise.all([
           getMyOrders(orderId || ""),
@@ -66,15 +70,37 @@ const OrderSuccess = () => {
         ]);
         if (!active) return;
         const list = ordersRes.orders || [];
-        setOrder(list[0] || null);
         setAddress((addrRes.addresses || [])[0] || null);
+
+        if (list[0]) {
+          setOrder(list[0]);
+          setLoadedFor(requestKey);
+          return;
+        }
+        if (orderId && attempt < 5) {
+          attempt += 1;
+          retryTimer = setTimeout(loadOrder, 400);
+          return;
+        }
+        setOrder(null);
+        setLoadedFor(requestKey);
       } catch {
-        if (active) setOrder(null);
-      } finally {
-        if (active) setLoadedFor(requestKey);
+        if (!active) return;
+        if (orderId && attempt < 5) {
+          attempt += 1;
+          retryTimer = setTimeout(loadOrder, 400);
+          return;
+        }
+        setOrder(null);
+        setLoadedFor(requestKey);
       }
-    })();
-    return () => { active = false; };
+    }
+
+    loadOrder();
+    return () => {
+      active = false;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [user, orderId, requestKey]);
 
   const loading = !!user && loadedFor !== requestKey;

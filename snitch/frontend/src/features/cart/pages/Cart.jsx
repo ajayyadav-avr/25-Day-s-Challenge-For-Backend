@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useCart } from "../hook/useCart";
 import { Link, useLocation, useNavigate } from "react-router";
 import Toast from "../../Shared/Components/Toast";
 import { isStockLimitError, SOLD_OUT_MESSAGE } from "../utils/stock";
 import { useRazorpay } from "react-razorpay";
+import { clearCart } from "../state/cart.slice";
 
 /* ─── Inline styles & tokens matching the "Avenue Montaigne" design system ─── */
 const tokens = {
@@ -33,6 +34,7 @@ const Cart = () => {
     handleCreateCartOrder,
     handleVerifyCartOrder
   } = useCart();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { Razorpay } = useRazorpay();
@@ -131,12 +133,15 @@ const Cart = () => {
       name: "Snitch",
       description: "Test Transaction",
       order_id: order.id, // Generate order_id on server
-      handler: async (response) => {
-        const isValid = await handleVerifyCartOrder(response);
-
-        if (isValid) {
-          navigate(`/order-success?order_id=${response?.razorpay_order_id}`);
-        }
+      handler: (response) => {
+        // Redirect immediately; verify payment in background
+        dispatch(clearCart()); // keep cart badge in sync
+        handleVerifyCartOrder(response)
+          .then((isValid) => {
+            if (!isValid) handleGetCart(); // restore cart if verification failed
+          })
+          .catch(() => handleGetCart());
+        navigate(`/order-success?order_id=${response?.razorpay_order_id}`);
       },
       prefill: {
         name: user?.fullname,

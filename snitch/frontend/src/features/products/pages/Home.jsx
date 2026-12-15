@@ -101,7 +101,7 @@ const Home = () => {
   const [productsError, setProductsError] = useState("");
   const [cartError, setCartError] = useState(null);
   const [isAuthPromptOpen, setIsAuthPromptOpen] = useState(false);
-  const [pendingProductId, setPendingProductId] = useState(null);
+  const [pendingCartKey, setPendingCartKey] = useState(null); // track single cart action
   const [toast, setToast] = useState(null);
   const toastSequence = useRef(0);
   const categoryCarouselRef = useRef(null);
@@ -281,6 +281,8 @@ const Home = () => {
       )?.quantity ?? 0,
     );
 
+  const cartActionKey = (productId, variantId) => `${String(productId)}:${String(variantId)}`;
+
   const handleAddToCart = async (product, variant) => {
     setCartError(null);
     if (!variant) {
@@ -298,12 +300,10 @@ const Home = () => {
       return;
     }
 
-    setPendingProductId(product._id);
+    const actionKey = cartActionKey(product._id, variant._id);
+    setPendingCartKey(actionKey);
     try {
-      await handleAddItem({
-        productId: product._id,
-        variantId: variant._id,
-      });
+      await handleAddItem({ productId: product._id, variantId: variant._id });
       if (Number.isFinite(stock) && currentQuantity + 1 >= stock) {
         showToast(SOLD_OUT_MESSAGE, "error");
       } else {
@@ -318,15 +318,12 @@ const Home = () => {
         showToast(SOLD_OUT_MESSAGE, "error");
         return;
       }
-
       setCartError({
         productId: product._id,
-        message:
-          error.response?.data?.message ||
-          "Unable to add this item to cart. Please try again.",
+        message: error.response?.data?.message || "Unable to add this item to cart. Please try again.",
       });
     } finally {
-      setPendingProductId(null);
+      setPendingCartKey((current) => (current === actionKey ? null : current));
     }
   };
 
@@ -334,32 +331,22 @@ const Home = () => {
     setCartError(null);
     const currentQuantity = getCartQuantity(product, variant);
     const stock = Number(variant?.stock);
-    if (
-      direction === "increase" &&
-      Number.isFinite(stock) &&
-      currentQuantity >= stock
-    ) {
+    if (direction === "increase" && Number.isFinite(stock) && currentQuantity >= stock) {
       showToast(SOLD_OUT_MESSAGE, "error");
       return;
     }
 
-    setPendingProductId(product._id);
+    const payload = { productId: product._id, variantId: variant?._id };
+    const actionKey = cartActionKey(product._id, variant?._id);
+    setPendingCartKey(actionKey);
     try {
-      const item = { productId: product._id, variantId: variant._id };
       if (direction === "increase") {
-        await handleIncrementCartItem(item);
-      } else if (getCartQuantity(product, variant) === 1) {
-        await handleRemoveCartItem(item);
+        await handleIncrementCartItem(payload);
+        if (Number.isFinite(stock) && currentQuantity + 1 >= stock) showToast(SOLD_OUT_MESSAGE, "error");
+        else showToast("Cart updated successfully");
       } else {
-        await handleDecrementCartItem(item);
-      }
-      if (
-        direction === "increase" &&
-        Number.isFinite(stock) &&
-        currentQuantity + 1 >= stock
-      ) {
-        showToast(SOLD_OUT_MESSAGE, "error");
-      } else {
+        if (currentQuantity <= 1) await handleRemoveCartItem(payload);
+        else await handleDecrementCartItem(payload);
         showToast("Cart updated successfully");
       }
     } catch (error) {
@@ -371,15 +358,12 @@ const Home = () => {
         showToast(SOLD_OUT_MESSAGE, "error");
         return;
       }
-
       setCartError({
         productId: product._id,
-        message:
-          error.response?.data?.message ||
-          "Unable to update this item. Please try again.",
+        message: error.response?.data?.message || "Unable to update this cart item. Please try again.",
       });
     } finally {
-      setPendingProductId(null);
+      setPendingCartKey((current) => (current === actionKey ? null : current));
     }
   };
 
@@ -668,7 +652,8 @@ const Home = () => {
                     stock !== null &&
                     Number.isFinite(Number(stock)) &&
                     Number(stock) <= quantity;
-                  const isPending = pendingProductId !== null;
+                  const actionKey = cartActionKey(product._id, variant?._id);
+                  const isPending = pendingCartKey === actionKey;
                   const isWishlisted = wishlistItems.some(
                     (item) => String(item._id) === String(product._id),
                   );
