@@ -868,7 +868,7 @@ const Home = () => {
               <div className="space-y-2.5">
                 <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
                 <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
-                <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
+                <FooterItem onClick={() => navigate("/orders")}>Track Order</FooterItem>
               </div>
 
               <div className="max-w-md">

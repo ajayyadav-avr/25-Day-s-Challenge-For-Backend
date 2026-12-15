@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { getMyOrders } from "../../cart/service/cart.api";
-import { useCart } from "../../cart/hook/useCart";
+import Toast from "../../Shared/Components/Toast";
+
 
 const CATEGORY_IMAGES = [
   { name: "Shoes", image: "/shoes.jpg" },
@@ -31,15 +32,28 @@ const formatCurrency = (amount, currency = "INR") =>
 
 const Orders = () => {
   const user = useSelector((state) => state.auth.user);
+  const location = useLocation();
   const navigate = useNavigate();
-  const { handleAddItem, handleGetCart } = useCart();
+
   const [orders, setOrders] = useState([]);
   const [loadedFor, setLoadedFor] = useState("");
-  const [reorderingId, setReorderingId] = useState("");
-  const [reorderMsg, setReorderMsg] = useState("");
+  const [toast, setToast] = useState(null);
+  const toastSeq = useRef(0);
+
   const trackRef = useRef(null);
 
   const requestKey = user ? `${user.id || user._id || "u"}:all` : "";
+
+  const showToast = useCallback((message, variant = "success") => {
+    setToast({ id: ++toastSeq.current, message, variant });
+  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
+
+  useEffect(() => {
+    if (!location.state?.toastMessage) return;
+    showToast(location.state.toastMessage);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate, showToast]);
 
   useEffect(() => {
     if (!user) return;
@@ -48,7 +62,17 @@ const Orders = () => {
       try {
         const res = await getMyOrders("");
         if (!active) return;
-        setOrders(res.orders || []);
+        let cancelled = [];
+        try {
+          const raw = localStorage.getItem("snitch-cancelled-orders");
+          const parsed = raw ? JSON.parse(raw) : [];
+          cancelled = Array.isArray(parsed) ? parsed : [];
+        } catch { cancelled = []; }
+        const filtered = (res.orders || []).filter((o) => {
+          const id = o?.razorpay?.orderId || o?._id;
+          return !cancelled.includes(id);
+        });
+        setOrders(filtered);
       } catch {
         if (active) setOrders([]);
       } finally {
@@ -94,27 +118,7 @@ const Orders = () => {
   const handleFooterHelpClick = () => navigate("/help");
   const loopImages = useMemo(() => [...CATEGORY_IMAGES, ...CATEGORY_IMAGES], []);
 
-  const handleReorder = async (order) => {
-    const items = order?.orderItems || [];
-    const key = order?.razorpay?.orderId || order?._id || "";
-    if (!items.length || reorderingId) return;
-    setReorderingId(key);
-    setReorderMsg("");
-    try {
-      for (const item of items) {
-        const qty = Math.max(1, Number(item.quantity || 1));
-        for (let i = 0; i < qty; i += 1) {
-          await handleAddItem({ productId: item.productId, variantId: item.variantId });
-        }
-      }
-      await handleGetCart();
-      navigate("/cart");
-    } catch {
-      setReorderMsg("Unable to reorder right now. Please try again.");
-    } finally {
-      setReorderingId("");
-    }
-  };
+
 
   if (!user) {
     return (
@@ -130,6 +134,7 @@ const Orders = () => {
 
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6]" style={{ fontFamily: "'Inter', sans-serif" }}>
+      <Toast key={toast?.id} message={toast?.message} onDismiss={dismissToast} variant={toast?.variant} />
       <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-10">
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1c1a] sm:text-3xl">Order History</h1>
       </div>
@@ -164,7 +169,7 @@ const Orders = () => {
               const total = Number(order?.price?.amount ?? items.reduce((s, it) => s + Number(it.price?.amount || 0) * Number(it.quantity || 0), 0));
               const displayOrderId = order?.razorpay?.orderId || order?._id || "";
               const key = displayOrderId || order?._id;
-              const isReordering = reorderingId === key;
+
               const orderLink = displayOrderId ? `/order-success?order_id=${encodeURIComponent(displayOrderId)}` : "/order-success";
               return (
                 <div
@@ -196,16 +201,15 @@ const Orders = () => {
                     </div>
                   </div>
 
-                  {reorderMsg && reorderingId === "" && <p className="mt-4 text-xs text-[#a4473f]">{reorderMsg}</p>}
+
 
                   <div className="mt-6">
                     <button
                       type="button"
-                      onClick={(e) => { e.stopPropagation(); handleReorder(order); }}
-                      disabled={!!reorderingId}
-                      className="inline-flex items-center justify-center rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+                      onClick={(e) => { e.stopPropagation(); navigate(orderLink); }}
+                      className="inline-flex items-center justify-center rounded-full bg-[#1b1c1a] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#fbf9f6] transition-opacity hover:opacity-90"
                     >
-                      {isReordering ? "Adding..." : "Reorder"}
+                      Track Order
                     </button>
                   </div>
                 </div>
@@ -221,7 +225,7 @@ const Orders = () => {
             <div className="space-y-2.5">
               <FooterItem onClick={handleFooterHelpClick}>Customer Service</FooterItem>
               <FooterItem onClick={handleFooterHelpClick}>Help &amp; Support</FooterItem>
-              <FooterItem onClick={handleFooterHelpClick}>Track Order</FooterItem>
+              <FooterItem onClick={() => navigate("/orders")}>Track Order</FooterItem>
             </div>
             <div className="max-w-md">
               <h2 className="text-base font-semibold tracking-wide text-[#1b1c1a] sm:text-lg" style={{ fontFamily: "'Inter', sans-serif" }}>Stay Connected</h2>

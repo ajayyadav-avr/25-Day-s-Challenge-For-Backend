@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { useSelector } from "react-redux";
 import { getMyOrders } from "../service/cart.api";
 import { getAddressesApi } from "../../address/service/address.api";
+import { useCart } from "../hook/useCart";
+import Toast from "../../Shared/Components/Toast";
 
 const formatCurrency = (amount, currency = "INR") =>
   `${currency} ${Number(amount || 0).toLocaleString("en-IN")}`;
@@ -26,9 +28,20 @@ const formatArrival = (seed) => {
 const OrderSuccess = () => {
   const user = useSelector((state) => state.auth.user);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { handleAddItem, handleGetCart } = useCart();
   const [order, setOrder] = useState(null);
   const [address, setAddress] = useState(null);
   const [loadedFor, setLoadedFor] = useState("");
+  const [reordering, setReordering] = useState(false);
+  const [actionMsg, setActionMsg] = useState("");
+  const [toast, setToast] = useState(null);
+  const toastSeq = useRef(0);
+
+  const showToast = useCallback((message, variant = "success") => {
+    setToast({ id: ++toastSeq.current, message, variant });
+  }, []);
+  const dismissToast = useCallback(() => setToast(null), []);
 
   const orderId = useMemo(
     () => new URLSearchParams(location.search).get("order_id"),
@@ -37,7 +50,7 @@ const OrderSuccess = () => {
 
   useEffect(() => {
     if (orderId) {
-      try { localStorage.setItem("snitch-last-order-id", orderId); } catch {}
+      try { localStorage.setItem("snitch-last-order-id", orderId); } catch { /* ignore */ }
     }
   }, [orderId]);
   const requestKey = user ? `${user.id || user._id || "u"}:${orderId || "latest"}` : "";
@@ -65,6 +78,41 @@ const OrderSuccess = () => {
   }, [user, orderId, requestKey]);
 
   const loading = !!user && loadedFor !== requestKey;
+
+  const handleReorder = async () => {
+    const list = order?.orderItems || [];
+    if (!list.length || reordering) return;
+    setReordering(true);
+    setActionMsg("");
+    try {
+      for (const item of list) {
+        const qty = Math.max(1, Number(item.quantity || 1));
+        for (let i = 0; i < qty; i += 1) {
+          await handleAddItem({ productId: item.productId, variantId: item.variantId });
+        }
+      }
+      await handleGetCart();
+      navigate("/cart");
+    } catch {
+      setActionMsg("Unable to reorder right now. Please try again.");
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  const handleCancelOrder = () => {
+    const key = order?.razorpay?.orderId || order?._id || orderId;
+    try {
+      const raw = localStorage.getItem("snitch-cancelled-orders");
+      const list = raw ? JSON.parse(raw) : [];
+      const next = Array.isArray(list) ? list : [];
+      if (key && !next.includes(key)) next.push(key);
+      localStorage.setItem("snitch-cancelled-orders", JSON.stringify(next));
+      if (key) localStorage.setItem("snitch-last-cancelled-order-id", key);
+    } catch { /* ignore */ }
+    showToast("Order cancelled");
+    navigate("/orders", { replace: true, state: { toastMessage: "Order cancelled" } });
+  };
 
   if (!user) {
     return (
@@ -119,8 +167,23 @@ const OrderSuccess = () => {
   const steps = ["Order placed", "In Transit", "Out for delivery", "Delivered"];
   const activeStep = 0;
 
+  const cancelledKey = order?.razorpay?.orderId || order?._id || orderId;
+  let isOrderCancelled = false;
+  try {
+    const raw = localStorage.getItem("snitch-cancelled-orders");
+    const parsed = raw ? JSON.parse(raw) : [];
+    const cancelledList = Array.isArray(parsed) ? parsed : [];
+    isOrderCancelled = Boolean(cancelledKey) && cancelledList.includes(cancelledKey);
+  } catch {
+    isOrderCancelled = false;
+  }
+  if (isOrderCancelled) {
+    return <Navigate to="/orders" replace state={{ toastMessage: "Order cancelled" }} />;
+  }
+
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-[#fbf9f6] pb-10" style={{ fontFamily: "'Inter', sans-serif" }}>
+      <Toast key={toast?.id} message={toast?.message} onDismiss={dismissToast} variant={toast?.variant} />
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1c1a] sm:text-3xl">My Order</h1>
 
@@ -165,7 +228,7 @@ const OrderSuccess = () => {
             </div>
           </section>
 
-          <section className="flex h-[320px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
+          <section className="flex h-[340px] flex-col rounded-2xl border border-[#e4e2df] bg-white p-5 sm:p-6">
             <p className="text-sm font-semibold text-[#1b1c1a]">
               {items.length} {items.length === 1 ? "product" : "products"}
             </p>
@@ -192,6 +255,28 @@ const OrderSuccess = () => {
                   </div>
                 );
               })}
+            </div>
+
+            {actionMsg && (
+              <p className={`mt-3 text-xs ${actionMsg === "Order canceled." ? "text-[#2e7d32]" : "text-[#a4473f]"}`}>{actionMsg}</p>
+            )}
+
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={handleReorder}
+                disabled={reordering}
+                className="inline-flex flex-1 items-center justify-center rounded-full bg-[#1b1c1a] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fbf9f6] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {reordering ? "Adding..." : "Reorder"}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelOrder}
+                className="inline-flex flex-1 items-center justify-center rounded-full border border-[#d0c5b5] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#a4473f] transition-opacity hover:opacity-90"
+              >
+                Cancel Order
+              </button>
             </div>
           </section>
 
