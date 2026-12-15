@@ -167,16 +167,17 @@ const OrderSuccess = () => {
   const steps = ["Order placed", "In Transit", "Out for delivery", "Delivered"];
   const activeStep = 0;
 
+  // Redirect cancelled orders back to order history
   const cancelledKey = order?.razorpay?.orderId || order?._id || orderId;
-  let isOrderCancelled = false;
-  try {
-    const raw = localStorage.getItem("snitch-cancelled-orders");
-    const parsed = raw ? JSON.parse(raw) : [];
-    const cancelledList = Array.isArray(parsed) ? parsed : [];
-    isOrderCancelled = Boolean(cancelledKey) && cancelledList.includes(cancelledKey);
-  } catch {
-    isOrderCancelled = false;
-  }
+  const isOrderCancelled = (() => {
+    try {
+      const raw = localStorage.getItem("snitch-cancelled-orders");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Boolean(cancelledKey) && Array.isArray(parsed) && parsed.includes(cancelledKey);
+    } catch {
+      return false;
+    }
+  })();
   if (isOrderCancelled) {
     return <Navigate to="/orders" replace state={{ toastMessage: "Order cancelled" }} />;
   }

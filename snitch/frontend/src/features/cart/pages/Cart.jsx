@@ -123,7 +123,6 @@ const Cart = () => {
 
   async function handleCheckout() {
     const order = await handleCreateCartOrder();
-    console.log(order);
 
     const options = {
       key: "rzp_test_U9KPOgzgtj2Bwa",

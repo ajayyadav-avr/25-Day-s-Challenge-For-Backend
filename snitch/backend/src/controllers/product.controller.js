@@ -1,82 +1,49 @@
 import productModel from "../models/product.model.js";
 import { uploadFile } from "../services/storage.services.js";
 
+// Create product (seller)
 export async function createProduct(req, res) {
   const { title, description, category, priceAmount, priceCurrency } = req.body;
   const seller = req.user;
 
   const images = await Promise.all(
-    req.files.map(async (file) => {
-      return await uploadFile({
-        buffer: file.buffer,
-        fileName: file.originalname,
-      });
-    }),
+    (req.files || []).map((file) =>
+      uploadFile({ buffer: file.buffer, fileName: file.originalname }),
+    ),
   );
 
   const product = await productModel.create({
     title,
     description,
     category,
-    price: {
-      amount: priceAmount,
-      currency: priceCurrency || "INR",
-    },
+    price: { amount: priceAmount, currency: priceCurrency || "INR" },
     images,
     seller: seller._id,
   });
 
-  res.status(201).json({
-    message: "Product created successfully",
-    success: true,
-    product,
-  });
+  res.status(201).json({ message: "Product created successfully", success: true, product });
 }
 
+// List seller's own products
 export async function getSellerProducts(req, res) {
-  const seller = req.user;
-
-  const products = await productModel.find({ seller: seller._id });
-
-  res.status(200).json({
-    message: "Products fetched successfully",
-    success: true,
-    products,
-  });
+  const products = await productModel.find({ seller: req.user._id });
+  res.status(200).json({ message: "Products fetched successfully", success: true, products });
 }
 
-export async function getAllProducts(req, res) {
+// List all products
+export async function getAllProducts(_req, res) {
   const products = await productModel.find();
-
-  return res.status(200).json({
-    message: "Products fetched successfully",
-    success: true,
-    products,
-  });
+  return res.status(200).json({ message: "Products fetched successfully", success: true, products });
 }
 
+// Search products by text fields + variant attributes
 export async function searchProducts(req, res) {
   const query = typeof req.query.query === "string" ? req.query.query.trim() : "";
+  if (!query) return res.status(400).json({ message: "A search query is required", success: false });
 
-  if (!query) {
-    return res.status(400).json({
-      message: "A search query is required",
-      success: false,
-    });
-  }
-
-  const searchTerms = query
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
+  const searchTerms = query.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean);
   if (searchTerms.length === 0) {
-    return res.status(400).json({
-      message: "A search query is required",
-      success: false,
-    });
+    return res.status(400).json({ message: "A search query is required", success: false });
   }
 
   const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -90,112 +57,57 @@ export async function searchProducts(req, res) {
           " ",
           {
             $reduce: {
-              input: {
-                $objectToArray: { $ifNull: ["$$this.attributes", {}] },
-              },
+              input: { $objectToArray: { $ifNull: ["$$this.attributes", {}] } },
               initialValue: "",
-              in: {
-                $concat: ["$$value", " ", "$$this.k", " ", "$$this.v"],
-              },
+              in: { $concat: ["$$value", " ", "$$this.k", " ", "$$this.v"] },
             },
           },
         ],
       },
     },
   };
+
   const products = await productModel.aggregate([
     {
       $addFields: {
         searchableText: {
           $concat: [
-            { $ifNull: ["$title", ""] },
-            " ",
-            { $ifNull: ["$description", ""] },
-            " ",
-            { $ifNull: ["$category", ""] },
-            " ",
-            { $ifNull: ["$brand", ""] },
-            " ",
+            { $ifNull: ["$title", ""] }, " ",
+            { $ifNull: ["$description", ""] }, " ",
+            { $ifNull: ["$category", ""] }, " ",
+            { $ifNull: ["$brand", ""] }, " ",
             variantAttributeText,
           ],
         },
       },
     },
-    {
-      $match: {
-        $and: searchTerms.map((term) => ({
-          searchableText: {
-            $regex: escapeRegex(term),
-            $options: "i",
-          },
-        })),
-      },
-    },
+    { $match: { $and: searchTerms.map((term) => ({ searchableText: { $regex: escapeRegex(term), $options: "i" } })) } },
     { $project: { searchableText: 0 } },
   ]);
 
-  return res.status(200).json({
-    message: "Products searched successfully",
-    success: true,
-    products,
-  });
+  return res.status(200).json({ message: "Products searched successfully", success: true, products });
 }
 
+// Get single product details
 export async function getProductDetails(req, res) {
-  const { id } = req.params;
-
-  const product = await productModel.findById(id);
-
-  if (!product) {
-    return res.status(404).json({
-      message: "Product not found",
-      success: false,
-    });
-  }
-
-  return res.status(200).json({
-    message: "Product details fetched successfully",
-    success: true,
-    product,
-  });
+  const product = await productModel.findById(req.params.id);
+  if (!product) return res.status(404).json({ message: "Product not found", success: false });
+  return res.status(200).json({ message: "Product details fetched successfully", success: true, product });
 }
 
+// Add variant to seller's product
 export async function addProductVariant(req, res) {
-  const productId = req.params.productId;
+  const product = await productModel.findOne({ _id: req.params.productId, seller: req.user._id });
+  if (!product) return res.status(404).json({ message: "Product not found", success: false });
 
-  const product = await productModel.findOne({
-    _id: productId,
-    seller: req.user._id,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      message: "Product not found",
-      success: false,
-    });
-  }
-
-  const files = req.files;
-  const images = [];
-  if (files || files.length !== 0) {
-    (
-      await Promise.all(
-        files.map(async (file) => {
-          const image = await uploadFile({
-            buffer: file.buffer,
-            fileName: file.originalname,
-          });
-          return image;
-        }),
-      )
-    ).map((image) => images.push(image));
-  }
+  const files = Array.isArray(req.files) ? req.files : [];
+  const images = await Promise.all(
+    files.map((file) => uploadFile({ buffer: file.buffer, fileName: file.originalname })),
+  );
 
   const price = req.body.priceAmount;
   const stock = req.body.stock;
   const attributes = JSON.parse(req.body.attributes || "{}");
-
-  console.log(price);
 
   product.variants.push({
     images,
@@ -206,12 +118,7 @@ export async function addProductVariant(req, res) {
     stock,
     attributes,
   });
-
   await product.save();
 
-  return res.status(200).json({
-    message: "Product variant added successfully",
-    success: true,
-    product,
-  });
+  return res.status(200).json({ message: "Product variant added successfully", success: true, product });
 }

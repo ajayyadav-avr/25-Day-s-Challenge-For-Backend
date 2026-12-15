@@ -13,6 +13,7 @@ import { config } from "./config/config.js";
 
 const app = express();
 
+// Core middleware
 app.use(helmet());
 app.use(morgan("dev"));
 app.use(express.json());
@@ -26,8 +27,8 @@ app.use(
   }),
 );
 
+// Google OAuth strategy
 app.use(passport.initialize());
-
 passport.use(
   new GoogleStrategy(
     {
@@ -35,21 +36,19 @@ passport.use(
       clientSecret: config.GOOGLE_CLIENT_SECRET,
       callbackURL: "/api/auth/google/callback",
     },
-    (accessToken, refreshToken, profile, done) => {
-      return done(null, profile);
-    },
+    (_accessToken, _refreshToken, profile, done) => done(null, profile),
   ),
 );
 
-app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "Server is Running on Port",
-  });
+// Health check
+app.get("/", (_req, res) => {
+  res.status(200).json({ message: "Server is running" });
 });
 
+// API routes
 app.use("/api/auth", authRouter);
-app.use("/api/products", productrouter)
-app.use("/api/cart", cartrouter)
-app.use("/api/address", addressRouter)
+app.use("/api/products", productrouter);
+app.use("/api/cart", cartrouter);
+app.use("/api/address", addressRouter);
 
 export default app;

@@ -17,88 +17,29 @@ import OrderSuccess from "../features/cart/pages/OrderSuccess";
 import Profile from "../features/profile/pages/Profile";
 import AddressBook from "../features/address/pages/AddressBook";
 
+// App routes
 export const routes = createBrowserRouter([
-  {
-    path: "/register",
-    element: <Register />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
+  { path: "/register", element: <Register /> },
+  { path: "/login", element: <Login /> },
   {
     element: <AppLayout />,
     children: [
-      {
-        path: "/",
-        element: <Home />,
-      },
-      {
-        path: "/product/:productId",
-        element: <ProductDetail />,
-      },
-      {
-        path: "/search",
-        element: <SearchResults />,
-      },
-      {
-        path: "/cart",
-        element: <Protected roles={["buyer", "seller"]}> <Cart /> </Protected>,
-      },
-      {
-        path: "/order-success",
-        element: <OrderSuccess />,
-      },
-      {
-        path: "/orders",
-        element: <Orders />,
-      },
-      {
-        path: "/profile",
-        element: (
-          <Protected roles={["buyer", "seller"]}>
-            <Profile />
-          </Protected>
-        ),
-      },
-      {
-        path: "/address",
-        element: (
-          <Protected roles={["buyer", "seller"]}>
-            <AddressBook />
-          </Protected>
-        ),
-      },
-      {
-        path: "/help",
-        element: <Help />,
-      },
-      {
-        path: "/wishlist",
-        element: <Wishlist />,
-      },
+      { path: "/", element: <Home /> },
+      { path: "/product/:productId", element: <ProductDetail /> },
+      { path: "/search", element: <SearchResults /> },
+      { path: "/cart", element: <Protected roles={["buyer", "seller"]}> <Cart /> </Protected> },
+      { path: "/order-success", element: <OrderSuccess /> },
+      { path: "/orders", element: <Orders /> },
+      { path: "/profile", element: <Protected roles={["buyer", "seller"]}><Profile /></Protected> },
+      { path: "/address", element: <Protected roles={["buyer", "seller"]}><AddressBook /></Protected> },
+      { path: "/help", element: <Help /> },
+      { path: "/wishlist", element: <Wishlist /> },
       {
         path: "/seller",
         children: [
-          {
-            path: "/seller/create-product",
-
-            element: <Protected role="seller">
-                <CreateProduct />
-              </Protected>
-          },
-          {
-            path: "/seller/dashboard",
-            element: <Protected role="seller">
-                <Dashboard />
-              </Protected>
-          },
-          {
-            path: "/seller/product/:productId",
-            element: <Protected role="seller">
-                <SellerProductDetails />
-              </Protected>
-          },
+          { path: "/seller/create-product", element: <Protected role="seller"><CreateProduct /></Protected> },
+          { path: "/seller/dashboard", element: <Protected role="seller"><Dashboard /></Protected> },
+          { path: "/seller/product/:productId", element: <Protected role="seller"><SellerProductDetails /></Protected> },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateUser } from '../middlewares/auth.middleware.js';
+import { authenticateUser } from "../middlewares/auth.middleware.js";
 import {
   validateAddToCart,
   validateDecreaseCartItemQuantity,
@@ -19,20 +19,16 @@ import {
 
 const cartrouter = Router();
 
-cartrouter.post("/add/:productId/:variantId", authenticateUser, validateAddToCart, addToCart)
+// Cart routes
+cartrouter.post("/add/:productId/:variantId", authenticateUser, validateAddToCart, addToCart);
+cartrouter.get("/", authenticateUser, getCart);
+cartrouter.delete("/remove/:productId/:variantId", authenticateUser, validateRemoveCartItem, removeCartItem);
+cartrouter.patch("/quantity/increment/:productId/:variantId", authenticateUser, validateIncrementCartItemQuantity, incrementCartItemQuantity);
+cartrouter.patch("/quantity/decrease/:productId/:variantId", authenticateUser, validateDecreaseCartItemQuantity, decreaseCartItemQuantity);
 
-cartrouter.get("/", authenticateUser, getCart)
+// Payment/order routes
+cartrouter.post("/payment/create/order", authenticateUser, createOrderController);
+cartrouter.post("/payment/verify/order", authenticateUser, verifyOrderController);
+cartrouter.get("/orders/my", authenticateUser, getMyOrdersController);
 
-cartrouter.delete("/remove/:productId/:variantId", authenticateUser, validateRemoveCartItem, removeCartItem)
-
-cartrouter.patch("/quantity/increment/:productId/:variantId", authenticateUser, validateIncrementCartItemQuantity, incrementCartItemQuantity)
-
-cartrouter.patch("/quantity/decrease/:productId/:variantId", authenticateUser, validateDecreaseCartItemQuantity, decreaseCartItemQuantity)
-
-cartrouter.post("/payment/create/order", authenticateUser, createOrderController)
-
-cartrouter.post("/payment/verify/order", authenticateUser, verifyOrderController)
-
-cartrouter.get("/orders/my", authenticateUser, getMyOrdersController)
-
-export default cartrouter
+export default cartrouter;

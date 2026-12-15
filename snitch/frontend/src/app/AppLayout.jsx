@@ -6,6 +6,7 @@ const AppLayout = () => {
   const { pathname, hash } = useLocation();
   const prevPathnameRef = useRef(pathname);
 
+  // Scroll to top on route change (except hash navigation)
   useEffect(() => {
     if (prevPathnameRef.current === pathname) return;
     prevPathnameRef.current = pathname;

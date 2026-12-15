@@ -1,14 +1,11 @@
 import cartModel from "../models/cart.model.js";
 import mongoose from "mongoose";
 
+// Build cart with populated items and total price
 export async function getCartDetails(userId) {
-  let cart = (
+  const cart = (
     await cartModel.aggregate([
-      {
-        $match: {
-          user: new mongoose.Types.ObjectId(userId),
-        },
-      },
+      { $match: { user: new mongoose.Types.ObjectId(userId) } },
       { $unwind: { path: "$items" } },
       {
         $lookup: {
@@ -19,25 +16,12 @@ export async function getCartDetails(userId) {
         },
       },
       { $unwind: { path: "$items.product" } },
-      {
-        $unwind: { path: "$items.product.variants" },
-      },
-      {
-        $match: {
-          $expr: {
-            $eq: ["$items.variant", "$items.product.variants._id"],
-          },
-        },
-      },
+      { $unwind: { path: "$items.product.variants" } },
+      { $match: { $expr: { $eq: ["$items.variant", "$items.product.variants._id"] } } },
       {
         $addFields: {
           itemPrice: {
-            price: {
-              $multiply: [
-                "$items.quantity",
-                "$items.product.variants.price.amount",
-              ],
-            },
+            price: { $multiply: ["$items.quantity", "$items.product.variants.price.amount"] },
             currency: "$items.product.variants.price.currency",
           },
         },
@@ -46,9 +30,7 @@ export async function getCartDetails(userId) {
         $group: {
           _id: "$_id",
           totalPrice: { $sum: "$itemPrice.price" },
-          currency: {
-            $first: "$itemPrice.currency",
-          },
+          currency: { $first: "$itemPrice.currency" },
           items: { $push: "$items" },
         },
       },

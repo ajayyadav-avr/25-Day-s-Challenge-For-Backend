@@ -2,12 +2,10 @@ import addressModel from "../models/address.model.js";
 
 const MAX_ADDRESSES = 5;
 
+// Create address (max 5 per user)
 export const addAddress = async (req, res) => {
   const { fullName, address, contact, pincode, city, state } = req.body;
-
-  const addressCount = await addressModel.countDocuments({
-    user: req.user._id,
-  });
+  const addressCount = await addressModel.countDocuments({ user: req.user._id });
 
   if (addressCount >= MAX_ADDRESSES) {
     return res.status(400).json({
@@ -26,41 +24,18 @@ export const addAddress = async (req, res) => {
     state,
   });
 
-  return res.status(201).json({
-    message: "Address added successfully",
-    success: true,
-    address: newAddress,
-  });
+  return res.status(201).json({ message: "Address added successfully", success: true, address: newAddress });
 };
 
+// List current user's addresses
 export const getAddresses = async (req, res) => {
-  const addresses = await addressModel
-    .find({ user: req.user._id })
-    .sort({ createdAt: -1 });
-
-  return res.status(200).json({
-    success: true,
-    addresses,
-  });
+  const addresses = await addressModel.find({ user: req.user._id }).sort({ createdAt: -1 });
+  return res.status(200).json({ success: true, addresses });
 };
 
+// Delete current user's address
 export const deleteAddress = async (req, res) => {
-  const { id } = req.params;
-
-  const deleted = await addressModel.findOneAndDelete({
-    _id: id,
-    user: req.user._id,
-  });
-
-  if (!deleted) {
-    return res.status(404).json({
-      message: "Address not found",
-      success: false,
-    });
-  }
-
-  return res.status(200).json({
-    message: "Address removed successfully",
-    success: true,
-  });
+  const deleted = await addressModel.findOneAndDelete({ _id: req.params.id, user: req.user._id });
+  if (!deleted) return res.status(404).json({ message: "Address not found", success: false });
+  return res.status(200).json({ message: "Address removed successfully", success: true });
 };

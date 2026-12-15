@@ -1,6 +1,5 @@
 import cartModel from "../models/cart.model.js";
 import productModel from "../models/product.model.js";
-import mongoose from "mongoose";
 import { stockOfVariant } from "../dao/product.dao.js";
 import { getCartDetails } from "../dao/cart.dao.js";
 import { createOrder } from "../services/payment.service.js";
@@ -8,137 +7,66 @@ import { config } from "../config/config.js";
 import paymentModel from "../models/payment.model.js";
 import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils.js";
 
+// Add item to cart (or increase quantity)
 export const addToCart = async (req, res) => {
   const { productId, variantId } = req.params;
   const { quantity = 1 } = req.body;
 
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      message: "Product or variant not found",
-      success: false,
-    });
-  }
+  const product = await productModel.findOne({ _id: productId, "variants._id": variantId });
+  if (!product) return res.status(404).json({ message: "Product or variant not found", success: false });
 
   const stock = await stockOfVariant(productId, variantId);
-
   const cart =
-    (await cartModel.findOne({ user: req.user._id })) ||
-    (await cartModel.create({ user: req.user._id }));
+    (await cartModel.findOne({ user: req.user._id })) || (await cartModel.create({ user: req.user._id }));
 
-  const isProductAlreadyInCart = cart.items.some(
-    (item) =>
-      item.product.toString() === productId &&
-      item.variant?.toString() === variantId,
+  const existingItem = cart.items.find(
+    (item) => item.product.toString() === productId && item.variant?.toString() === variantId,
   );
 
-  if (isProductAlreadyInCart) {
-    const quantityInCart = cart.items.find(
-      (item) =>
-        item.product.toString() === productId &&
-        item.variant?.toString() === variantId,
-    ).quantity;
-    if (quantityInCart + quantity > stock) {
+  if (existingItem) {
+    if (existingItem.quantity + quantity > stock) {
       return res.status(400).json({
-        message: `Only ${stock} items left in stock. and you already have ${quantityInCart} items in your cart`,
+        message: `Only ${stock} items left in stock. and you already have ${existingItem.quantity} items in your cart`,
         success: false,
       });
     }
-
     await cartModel.findOneAndUpdate(
-      {
-        user: req.user._id,
-        "items.product": productId,
-        "items.variant": variantId,
-      },
+      { user: req.user._id, "items.product": productId, "items.variant": variantId },
       { $inc: { "items.$.quantity": quantity } },
     );
-
     const updatedCart = await getCartDetails(req.user._id);
-    return res.status(200).json({
-      message: "Cart updated successfully",
-      success: true,
-      cart: updatedCart,
-    });
+    return res.status(200).json({ message: "Cart updated successfully", success: true, cart: updatedCart });
   }
 
   if (quantity > stock) {
-    return res.status(400).json({
-      message: `Only ${stock} items left in stock`,
-      success: false,
-    });
+    return res.status(400).json({ message: `Only ${stock} items left in stock`, success: false });
   }
 
-  cart.items.push({
-    product: productId,
-    variant: variantId,
-    quantity,
-    price: product.price,
-  });
-
+  cart.items.push({ product: productId, variant: variantId, quantity, price: product.price });
   await cart.save();
   const updatedCart = await getCartDetails(req.user._id);
-
-  return res.status(200).json({
-    message: "Product added to cart successfully",
-    success: true,
-    cart: updatedCart,
-  });
+  return res.status(200).json({ message: "Product added to cart successfully", success: true, cart: updatedCart });
 };
 
+// Get current user's cart
 export const getCart = async (req, res) => {
-  const user = req.user;
-
-  let cart = await getCartDetails(user._id);
-
-  if (!cart) {
-    cart = await cartModel.create({ user: user._id });
-  }
-
-  return res.status(200).json({
-    message: "Cart fetched successfully",
-    success: true,
-    cart,
-  });
+  let cart = await getCartDetails(req.user._id);
+  if (!cart) cart = await cartModel.create({ user: req.user._id });
+  return res.status(200).json({ message: "Cart fetched successfully", success: true, cart });
 };
 
+// Increment cart item quantity
 export const incrementCartItemQuantity = async (req, res) => {
   const { productId, variantId } = req.params;
-
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      message: "Product or variant not found",
-      success: false,
-    });
-  }
+  const product = await productModel.findOne({ _id: productId, "variants._id": variantId });
+  if (!product) return res.status(404).json({ message: "Product or variant not found", success: false });
 
   const cart = await cartModel.findOne({ user: req.user._id });
-
-  if (!cart) {
-    return res.status(404).json({
-      message: "Cart not found",
-      success: false,
-    });
-  }
+  if (!cart) return res.status(404).json({ message: "Cart not found", success: false });
 
   const stock = await stockOfVariant(productId, variantId);
-
   const itemQuantityInCart =
-    cart.items.find(
-      (item) =>
-        item.product.toString() === productId &&
-        item.variant?.toString() === variantId,
-    )?.quantity || 0;
-
+    cart.items.find((item) => item.product.toString() === productId && item.variant?.toString() === variantId)?.quantity || 0;
   if (itemQuantityInCart + 1 > stock) {
     return res.status(400).json({
       message: `Only ${stock} items left in stock. and you already have ${itemQuantityInCart} items in your cart`,
@@ -147,154 +75,64 @@ export const incrementCartItemQuantity = async (req, res) => {
   }
 
   await cartModel.findOneAndUpdate(
-    {
-      user: req.user._id,
-      "items.product": productId,
-      "items.variant": variantId,
-    },
+    { user: req.user._id, "items.product": productId, "items.variant": variantId },
     { $inc: { "items.$.quantity": 1 } },
     { new: true },
   );
-
-  return res.status(200).json({
-    message: "Cart item quantity incremented successfully",
-    success: true,
-  });
+  return res.status(200).json({ message: "Cart item quantity incremented successfully", success: true });
 };
 
+// Decrease cart item quantity
 export const decreaseCartItemQuantity = async (req, res) => {
   const { productId, variantId } = req.params;
-
-  const product = await productModel.findOne({
-    _id: productId,
-    "variants._id": variantId,
-  });
-
-  if (!product) {
-    return res.status(404).json({
-      message: "Product or variant not found",
-      success: false,
-    });
-  }
+  const product = await productModel.findOne({ _id: productId, "variants._id": variantId });
+  if (!product) return res.status(404).json({ message: "Product or variant not found", success: false });
 
   const cart = await cartModel.findOne({ user: req.user._id });
-
-  if (!cart) {
-    return res.status(404).json({
-      message: "Cart not found",
-      success: false,
-    });
-  }
+  if (!cart) return res.status(404).json({ message: "Cart not found", success: false });
 
   const itemInCart = cart.items.find(
-    (item) =>
-      item.product.toString() === productId &&
-      item.variant?.toString() === variantId,
+    (item) => item.product.toString() === productId && item.variant?.toString() === variantId,
   );
-
-  if (!itemInCart) {
-    return res.status(404).json({
-      message: "Cart item not found",
-      success: false,
-    });
-  }
-
+  if (!itemInCart) return res.status(404).json({ message: "Cart item not found", success: false });
   if (itemInCart.quantity <= 1) {
-    return res.status(400).json({
-      message: "Cart item quantity cannot be less than 1",
-      success: false,
-    });
+    return res.status(400).json({ message: "Cart item quantity cannot be less than 1", success: false });
   }
 
   const updatedCart = await cartModel.findOneAndUpdate(
-    {
-      user: req.user._id,
-      items: {
-        $elemMatch: {
-          product: productId,
-          variant: variantId,
-          quantity: { $gt: 1 },
-        },
-      },
-    },
+    { user: req.user._id, items: { $elemMatch: { product: productId, variant: variantId, quantity: { $gt: 1 } } } },
     { $inc: { "items.$.quantity": -1 } },
     { returnDocument: "after" },
   );
-
   if (!updatedCart) {
-    return res.status(409).json({
-      message: "Cart item changed. Refresh the cart and try again.",
-      success: false,
-    });
+    return res.status(409).json({ message: "Cart item changed. Refresh the cart and try again.", success: false });
   }
-
-  return res.status(200).json({
-    message: "Cart item quantity decreased successfully",
-    success: true,
-  });
+  return res.status(200).json({ message: "Cart item quantity decreased successfully", success: true });
 };
 
+// Remove cart item
 export const removeCartItem = async (req, res) => {
   const { productId, variantId } = req.params;
-
   const updatedCart = await cartModel.findOneAndUpdate(
-    {
-      user: req.user._id,
-      items: {
-        $elemMatch: {
-          product: productId,
-          variant: variantId,
-        },
-      },
-    },
-    {
-      $pull: {
-        items: {
-          product: productId,
-          variant: variantId,
-        },
-      },
-    },
+    { user: req.user._id, items: { $elemMatch: { product: productId, variant: variantId } } },
+    { $pull: { items: { product: productId, variant: variantId } } },
     { returnDocument: "after" },
   );
-
-  if (!updatedCart) {
-    return res.status(404).json({
-      message: "Cart item not found",
-      success: false,
-    });
-  }
-
-  return res.status(200).json({
-    message: "Cart item removed successfully",
-    success: true,
-  });
+  if (!updatedCart) return res.status(404).json({ message: "Cart item not found", success: false });
+  return res.status(200).json({ message: "Cart item removed successfully", success: true });
 };
 
+// Create Razorpay order from cart
 export const createOrderController = async (req, res) => {
   const cart = await getCartDetails(req.user._id);
+  if (!cart) return res.status(400).json({ message: "Cart is empty", success: false });
 
-  if (!cart) {
-    return res.status(400).json({
-      message: "Cart is empty",
-      success: false,
-    });
-  }
+  const order = await createOrder({ amount: cart.totalPrice, currency: cart.currency });
 
-  const order = await createOrder({
-    amount: cart.totalPrice,
-    currency: cart.currency,
-  });
-
-  const payment = await paymentModel.create({
+  await paymentModel.create({
     user: req.user._id,
-    razorpay: {
-      orderId: order.id,
-    },
-    price: {
-      amount: cart.totalPrice,
-      currency: cart.currency,
-    },
+    razorpay: { orderId: order.id },
+    price: { amount: cart.totalPrice, currency: cart.currency },
     orderItems: cart.items.map((item) => {
       const variantImages = item.product?.variants?.images;
       const productImages = item.product?.images;
@@ -321,34 +159,17 @@ export const createOrderController = async (req, res) => {
     }),
   });
 
-  return res.status(200).json({
-    message: "Order created successfully",
-    success: true,
-    order,
-  });
+  return res.status(200).json({ message: "Order created successfully", success: true, order });
 };
 
+// Verify Razorpay payment and clear cart
 export const verifyOrderController = async (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-    req.body;
-
-  const payment = await paymentModel.findOne({
-    "razorpay.orderId": razorpay_order_id,
-    status: "pending",
-  });
-
-  if (!payment) {
-    return res.status(400).json({
-      message: "Payment not found",
-      success: false,
-    });
-  }
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+  const payment = await paymentModel.findOne({ "razorpay.orderId": razorpay_order_id, status: "pending" });
+  if (!payment) return res.status(400).json({ message: "Payment not found", success: false });
 
   const isPaymentValid = validatePaymentVerification(
-    {
-      order_id: razorpay_order_id,
-      payment_id: razorpay_payment_id,
-    },
+    { order_id: razorpay_order_id, payment_id: razorpay_payment_id },
     razorpay_signature,
     config.RAZORPAY_KEY_SECRET,
   );
@@ -356,11 +177,7 @@ export const verifyOrderController = async (req, res) => {
   if (!isPaymentValid) {
     payment.status = "failed";
     await payment.save();
-
-    return res.status(400).json({
-      message: "Payment verification failed",
-      success: false,
-    });
+    return res.status(400).json({ message: "Payment verification failed", success: false });
   }
 
   payment.status = "paid";
@@ -368,32 +185,16 @@ export const verifyOrderController = async (req, res) => {
   payment.razorpay.signature = razorpay_signature;
   await payment.save();
 
-  await cartModel.findOneAndUpdate(
-    { user: req.user._id },
-    { $set: { items: [] } },
-  );
-
-  return res.status(200).json({
-    message: "Payment verified successfully",
-    success: true,
-  });
+  await cartModel.findOneAndUpdate({ user: req.user._id }, { $set: { items: [] } });
+  return res.status(200).json({ message: "Payment verified successfully", success: true });
 };
 
+// Get paid orders for current user
 export const getMyOrdersController = async (req, res) => {
   const { order_id } = req.query;
-
   const filter = { user: req.user._id, status: "paid" };
-  if (order_id) {
-    filter["razorpay.orderId"] = order_id;
-  }
+  if (order_id) filter["razorpay.orderId"] = order_id;
 
-  const orders = await paymentModel
-    .find(filter)
-    .sort({ createdAt: -1, _id: -1 })
-    .lean();
-
-  return res.status(200).json({
-    success: true,
-    orders,
-  });
+  const orders = await paymentModel.find(filter).sort({ createdAt: -1, _id: -1 }).lean();
+  return res.status(200).json({ success: true, orders });
 };

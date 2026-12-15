@@ -1,13 +1,12 @@
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
+import { config } from "./src/config/config.js";
 
-const port = process.env.PORT ?? 3000;
-
+// Start HTTP server after DB connection
 async function startServer() {
   await connectDB();
-
-  app.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
+  app.listen(config.PORT, () => {
+    console.log(`Server listening on port ${config.PORT}`);
   });
 }
 
