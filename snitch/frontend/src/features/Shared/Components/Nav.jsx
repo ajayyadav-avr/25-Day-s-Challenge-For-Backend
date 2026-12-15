@@ -336,7 +336,7 @@ const Nav = () => {
           className="justify-self-start inline-flex items-center transition-opacity hover:opacity-75"
         >
           <img
-            src="/snitch-brand-mark.png"
+            src={isThemeToggled ? "/snitch-logo-white.png" : "/snitch-logo-black.png"}
             alt="Snitch logo mark"
             className="snitch-brand-mark h-9 w-9 object-contain sm:h-10 sm:w-10"
           />

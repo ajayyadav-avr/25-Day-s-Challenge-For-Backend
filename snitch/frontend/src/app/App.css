@@ -48,7 +48,7 @@ html.dark {
 }
 
 html.dark .snitch-brand-mark {
-  filter: brightness(0) invert(1);
+  /* Dynamic logo handles dark/light sources directly */
 }
 
 /* Global dark mode mapping for shared Tailwind arbitrary palette classes */
