@@ -42,10 +42,11 @@ export async function getMe() {
     return response.data
 }
 
-export async function updateProfile({ firstName, lastName }) {
+export async function updateProfile({ firstName, lastName, contact }) {
     const response = await authApiInstance.put("/profile", {
         firstName,
         lastName,
+        contact,
     });
     return response.data;
 }

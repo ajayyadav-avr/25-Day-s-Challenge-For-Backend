@@ -26,25 +26,31 @@ const Profile = () => {
   const [isAccountDetailsOpen, setIsAccountDetailsOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [phoneNumberInput, setPhoneNumberInput] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
-  const [fieldErrors, setFieldErrors] = useState({ firstName: "", lastName: "" });
+  const [fieldErrors, setFieldErrors] = useState({ firstName: "", lastName: "", phoneNumber: "" });
+
+  // Check if user already has a phone number
+  const hasExistingPhone = user && user.contact && user.contact.trim() !== "";
 
   const handleAccountDetailsClick = () => {
     if (user) {
       const nameParts = user.fullName?.trim().split(" ") || ["", ""];
       setFirstName((nameParts[0] || "").slice(0, 50));
       setLastName((nameParts.slice(1).join(" ") || "").slice(0, 50));
+      setPhoneNumberInput(user.contact || "");
     }
     setIsAccountDetailsOpen(true);
     setSaveMessage("");
-    setFieldErrors({ firstName: "", lastName: "" });
+    setFieldErrors({ firstName: "", lastName: "", phoneNumber: "" });
   };
 
   const handleSaveAccountDetails = async () => {
     const trimmedFirst = firstName.trim();
     const trimmedLast = lastName.trim();
-    const nextErrors = { firstName: "", lastName: "" };
+    const trimmedPhone = phoneNumberInput.trim();
+    const nextErrors = { firstName: "", lastName: "", phoneNumber: "" };
 
     if (!trimmedFirst) nextErrors.firstName = "First name is required";
     else if (!/^[A-Za-z]+$/.test(trimmedFirst)) nextErrors.firstName = "First name should only contain letters";
@@ -53,8 +59,16 @@ const Profile = () => {
     if (trimmedLast && !/^[A-Za-z]+$/.test(trimmedLast)) nextErrors.lastName = "Last name should only contain letters";
     else if (trimmedLast.length > 50) nextErrors.lastName = "name cannot be more than a 50 character";
 
+    // Validate phone number if provided and not already set
+    if (!hasExistingPhone && trimmedPhone) {
+      // Must be 10 digits and start with 6, 7, 8, or 9 (typical for Indian mobile numbers)
+      if (!/^[6-9]\d{9}$/.test(trimmedPhone)) {
+        nextErrors.phoneNumber = "Please enter a valid 10-digit Indian mobile number";
+      }
+    }
+
     setFieldErrors(nextErrors);
-    if (nextErrors.firstName || nextErrors.lastName) return;
+    if (nextErrors.firstName || nextErrors.lastName || nextErrors.phoneNumber) return;
 
     setIsSaving(true);
     setSaveMessage("");
@@ -66,7 +80,7 @@ const Profile = () => {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ firstName: trimmedFirst, lastName: trimmedLast }),
+        body: JSON.stringify({ firstName: trimmedFirst, lastName: trimmedLast, contact: trimmedPhone }),
       });
 
       const data = await response.json();
@@ -356,7 +370,7 @@ const Profile = () => {
                 </div>
               </div>
 
-              {/* Phone Number - Read Only */}
+              {/* Phone Number - Editable if not set, otherwise read-only */}
               <div>
                 <label htmlFor="phoneNumber" className="block text-xs font-medium mb-1.5" style={{ color: tokens.secondary }}>
                   Phone Number
@@ -364,17 +378,43 @@ const Profile = () => {
                 <input
                   type="tel"
                   id="phoneNumber"
-                  value={phoneNumber}
-                  readOnly
-                  className="w-full rounded-lg border px-4 py-2.5 text-sm"
-                  style={{
-                    backgroundColor: tokens.surfaceLow,
-                    borderColor: tokens.outlineVariant,
-                    color: tokens.onSurface,
-                    cursor: "not-allowed",
+                  value={phoneNumberInput}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const digitsOnly = raw.replace(/\D/g, "");
+                    if (raw !== digitsOnly) {
+                      setPhoneNumberInput(digitsOnly.slice(0, 10));
+                      setFieldErrors((prev) => ({ ...prev, phoneNumber: "Phone number must be 10 digits" }));
+                      return;
+                    }
+                    if (digitsOnly.length > 10) {
+                      setPhoneNumberInput(digitsOnly.slice(0, 10));
+                      setFieldErrors((prev) => ({ ...prev, phoneNumber: "Phone number must be 10 digits" }));
+                      return;
+                    }
+                    setPhoneNumberInput(digitsOnly);
+                    if (fieldErrors.phoneNumber) setFieldErrors((prev) => ({ ...prev, phoneNumber: "" }));
                   }}
+                  readOnly={hasExistingPhone}
+                  className="w-full rounded-lg border px-4 py-2.5 text-sm transition-colors"
+                  style={{
+                    backgroundColor: hasExistingPhone ? tokens.surfaceLow : tokens.surface,
+                    borderColor: fieldErrors.phoneNumber ? tokens.error : tokens.outlineVariant,
+                    color: tokens.onSurface,
+                    cursor: hasExistingPhone ? "not-allowed" : "text",
+                  }}
+                  placeholder="Enter 10-digit phone number"
+                  disabled={isSaving}
+                  maxLength={10}
                 />
-                <p className="mt-1 text-[11px]" style={{ color: tokens.secondary }}>Phone number cannot be changed</p>
+                {fieldErrors.phoneNumber && (
+                  <p className="mt-1 text-xs" style={{ color: tokens.error }}>
+                    {fieldErrors.phoneNumber}
+                  </p>
+                )}
+                <p className="mt-1 text-[11px]" style={{ color: tokens.secondary }}>
+                  {hasExistingPhone ? "Phone number cannot be changed" : "Phone number can only be set once"}
+                </p>
               </div>
 
               {/* Email - Read Only */}

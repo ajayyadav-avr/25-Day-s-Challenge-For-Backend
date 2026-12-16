@@ -93,10 +93,10 @@ export const getMe = async (req, res) => {
   });
 };
 
-// Update profile name
+// Update profile name and phone number
 export const profile = async (req, res) => {
   const user = req.user;
-  const { firstName, lastName } = req.body;
+  const { firstName, lastName, contact } = req.body;
   if (!user) return res.status(401).json({ success: false, message: "Not authenticated" });
 
   const trimmedFirst = firstName ? firstName.trim() : "";
@@ -106,6 +106,20 @@ export const profile = async (req, res) => {
   if (trimmedFirst.length > 50) return res.status(400).json({ success: false, message: "name cannot be more than a 50 character" });
   if (trimmedLast && !/^[A-Za-z]+$/.test(trimmedLast)) return res.status(400).json({ success: false, message: "Last name should only contain letters" });
   if (trimmedLast.length > 50) return res.status(400).json({ success: false, message: "name cannot be more than a 50 character" });
+
+  // Validate phone number if provided
+  if (contact !== undefined) {
+    const trimmedContact = contact.trim();
+    // Only allow setting phone number if it's not already set
+    if (user.contact && user.contact.trim() !== "") {
+      return res.status(400).json({ success: false, message: "Phone number cannot be changed once set" });
+    }
+    // Validate phone number format (10 digits)
+    if (trimmedContact && !/^\d{10}$/.test(trimmedContact)) {
+      return res.status(400).json({ success: false, message: "Phone number must be 10 digits" });
+    }
+    user.contact = trimmedContact;
+  }
 
   try {
     user.firstName = trimmedFirst;
