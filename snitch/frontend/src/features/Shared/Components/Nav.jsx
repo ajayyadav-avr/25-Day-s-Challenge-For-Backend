@@ -346,7 +346,7 @@ const Nav = () => {
           aria-label="Snitch home"
           onClick={handleHomeClick}
           className="justify-self-center text-xl font-semibold leading-none tracking-[0.22em] text-[#1b1c1a] transition-opacity hover:opacity-75 sm:text-2xl"
-          style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          style={{ fontFamily: "'Marker Felt', fantasy" }}
         >
           SNITCH
         </Link>
