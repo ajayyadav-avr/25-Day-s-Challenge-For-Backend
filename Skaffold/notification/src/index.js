@@ -13,9 +13,9 @@ app.use(morgan('dev'))
 
 app.get('/api/notification', async (req,res)=>{
    const response = await axios.get("http://core-service/")
-   res.send(response.data)
+   res.send(`Notification service says: ${response.data}`)
 })
 
 app.listen(PORT, () => {
-  console.log(`core listening on ${PORT}`);
+  console.log(`notification listening on ${PORT}`);
 })

@@ -15,7 +15,7 @@ app.get('/',(req,res)=>{
     for(let i=0; i<1000000; i++){
         sum += i
     }
-    res.send(`hello world! sum is ${sum}`)
+    res.send(`hello from updated core! sum is ${sum}`)
 })
 
 app.listen(PORT, () => {

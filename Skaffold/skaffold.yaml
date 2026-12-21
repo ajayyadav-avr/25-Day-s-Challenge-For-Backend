@@ -9,26 +9,26 @@ build:
     push: false        # use local images, don't push to registry
   artifacts:
 
-    - image: core
+    - image: core_img
       context: core      # build context = ./core folder
       docker:
-        dockerfile: dockerfile.dev
+        dockerfile: dockerfile
       sync:
         manual:             # paths are relative to ./core context
-          - src: '**/*.js'     # NOT 'core/**/*.js' ← that would fail
+          - src: 'src/**/*.js'     # NOT 'core/**/*.js' ← that would fail
             dest: /app
-          - src: '**/*.json'
+          - src: 'src/**/*.json'
             dest: /app
 
-    - image: notification
+    - image: notification_img
       context: notification
       docker:
-        dockerfile: dockerfile.dev
+        dockerfile: dockerfile
       sync:
         manual:
-          - src: '**/*.js'
+          - src: 'src/**/*.js'
             dest: /app
-          - src: '**/*.json'
+          - src: 'src/**/*.json'
             dest: /app
 
 # ── Manifests ──────────────────────────────────────
