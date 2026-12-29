@@ -3,19 +3,15 @@ import { tool } from "langchain";
 import * as z from "zod";
 
 export const listFiles = tool(
-  async ({}) => {
+  async ({},config) => {
 
-    console.log("---------");
-    console.log("Using list files tool");
-    console.log("---------");
+    const writer = config.writer
 
-    const response = await axios.get(
-      "http://sandbox-service-01a2b82c-82ec-742d-83af-404c11286dd9:3000/list-files",
-    );
+    writer("Listing files in project directory...\n");
 
-    console.log("---------");
-    console.log("response from list files tool", response.data);
-    console.log("---------");
+    const response = await axios.get(`http://sandbox-service-${config.context.projectId}:3000/list-files`);
+
+    writer("Files listed successfully." + "Files: " + response.data.files.join(",") + "\n");
 
     return JSON.stringify(response.data.files);
   },
@@ -28,27 +24,21 @@ export const listFiles = tool(
 );
 
 export const readFiles = tool(
-  async ({}) => {
+  async ({files =[]}, config) => {
 
-    console.log("---------");
-    console.log("Using read files tool with files", files);
-    console.log("---------");
+     const writer = config.writer
 
-    const response = await axios.get(
-      "http://sandbox-service-01a2b82c-82ec-742d-83af-404c11286dd9:3000/read-files?files=" +
-        files.join(","),
-    );
+     writer("Reading files..." + files.join(",") + "\n");
 
-    console.log("---------");
-    console.log("respones from read files tool", response.data);
-    console.log("---------");
+    const response = await axios.get(`http://sandbox-service-${config.context.projectId}:3000/read-files?files=` + files.join(","));
 
+    writer("Files read successfully.\n");
+    
     return JSON.stringify(response.data);
   },
   {
     name: "read_files",
-    description:
-      "Read the contents of specified files. This is useful for understanding the content of files that are relevant to the task at hand.",
+    description: "Read the contents of specified files. This is useful for understanding the content of files that are relevant to the task at hand.",
     schema: z.object({
       files: z
         .array(z.string())
@@ -60,20 +50,15 @@ export const readFiles = tool(
 );
 
 export const updateFiles = tool(
-  async ({}) => {
+  async ({files}, config) => {
 
-    console.log("---------");
-    console.log("Using update files tool with files", files);
-    console.log("---------");
-    
-    const response = await axios.patch(
-      "http://sandbox-service-01a2b82c-82ec-742d-83af-404c11286dd9:3000/update-files",
-      { updates: files },
-    );
+    const writer = config.writer
 
-    console.log("---------");
-    console.log("respones from update files tool", response.data);
-    console.log("---------");
+    writer("Updating files..." + files.map(f => f.file).join(",") + "\n");
+
+    const response = await axios.patch(`http://sandbox-service-${config.context.projectId}:3000/update-files`,{ updates: files });
+
+     writer("Files updated successfully.\n");
 
     return JSON.stringify(response.data.results);
   },
