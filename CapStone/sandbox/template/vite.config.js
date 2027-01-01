@@ -12,7 +12,6 @@ export default defineConfig({
       clientPort: 80,
       protocol: 'ws',
     },
-    
     watch: {
       usePolling: true,
       interval: 300,
