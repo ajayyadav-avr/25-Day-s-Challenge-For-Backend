@@ -37,11 +37,13 @@ router.get('/google/callback', passport.authenticate('google', {
         })
 
         // Generate JWT token
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
         // Set token in cookie
-        res.cookie('token', token, { httpOnly: true });
-        res.redirect('/'); // Redirect to your frontend after successful login
+        res.cookie('token', token, { 
+            httpOnly: true, 
+            maxAge: 7 * 24 * 60 * 60 * 1000 });
+        res.redirect('http://localhost:5173'); // Redirect to your frontend after successful login
     } catch (err) {
         console.error('Error during Google authentication:', err);
         res.redirect('/'); // Redirect to your frontend on error
